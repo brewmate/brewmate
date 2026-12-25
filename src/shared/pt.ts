@@ -379,6 +379,7 @@ export const pt = {
   'No changes.': 'Nenhuma mudança.',
   'no count': 'sem contagem',
   'No finished threads': 'Nenhuma thread concluída',
+  'No microphone was found.': 'Nenhum microfone foi encontrado.',
   'No model with that name.': 'Nenhum modelo com esse nome.',
   'No newline at end of file': 'Sem quebra de linha no fim do arquivo',
   'No open comments': 'Nenhum comentário em aberto',
