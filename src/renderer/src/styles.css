@@ -599,7 +599,7 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .avatar-preview { display: grid; place-items: center; flex: 1; min-height: 172px; }
 .avatar-preview .bot-avatar { width: 148px; height: 148px; transition: scale 260ms var(--ease); }
 .avatar-preview .gaze { transition: transform 140ms ease-out; }
-.avatar-preview .eyes { animation: blink 5s infinite; }
+:is(.avatar-preview, .bot-header) .eyes { animation: blink 5s infinite; }
 @keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.08); } }
 @starting-style { .avatar-preview .bot-avatar { scale: 0.86; } }
 .avatar-picker { display: flex; flex-direction: column; gap: 16px; }
@@ -628,7 +628,7 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .bot-state { position: absolute; top: 7px; right: 7px; }
 .bot-header { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: var(--column); padding: 0 20px; text-align: center; }
 .row-agent .bot-avatar { width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; }
-.bot-header .bot-avatar { width: 72px; height: 72px; }
+.bot-header .bot-avatar { width: 96px; height: 96px; margin-bottom: 14px; }
 .bot-header h2 { padding: 0; }
 .bot-header p { font-size: 13px; }
 .bot-role { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
