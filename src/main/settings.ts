@@ -1,5 +1,5 @@
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { DEFAULT_SETTINGS, isProvider, MODES, ZOOMS, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, isProvider, MODES, ZOOMS, type Settings } from '@brewmate/contracts/types'
 
 /** Preferências da pessoa; um valor ausente ou estranho volta ao padrão. */
 export class SettingsStore {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import type { ChatItem, ImageAttachment, PromptAnswer } from '../../shared/types'
+import type { ChatItem, ImageAttachment, PromptAnswer } from '@brewmate/contracts/types'
 import { AgentSession } from './agent-session'
 import { AppServer } from './codex/app-server'
 import { editsInside } from './codex/edits'

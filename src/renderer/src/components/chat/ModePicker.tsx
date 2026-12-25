@@ -1,5 +1,5 @@
 import { FilePen, ListTodo, ShieldCheck, Zap } from 'lucide-react'
-import { engineOf, MODES, type Engine, type Mode, type Provider } from '../../../../shared/types'
+import { engineOf, MODES, type Engine, type Mode, type Provider } from '@brewmate/contracts/types'
 import { Option, Picker } from '../ui/Picker'
 import { t, type Label } from '../../../../shared/i18n'
 

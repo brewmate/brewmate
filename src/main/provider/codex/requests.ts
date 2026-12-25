@@ -1,4 +1,4 @@
-import type { Prompt, PromptAnswer, Question } from '../../../shared/types'
+import type { Prompt, PromptAnswer, Question } from '@brewmate/contracts/types'
 import type {
   CommandApprovalParams,
   CommandDecision,

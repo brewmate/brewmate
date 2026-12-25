@@ -1,4 +1,4 @@
-import type { ChatItem } from './types'
+import type { ChatItem } from '@brewmate/contracts/types'
 
 /** Só leem: terminar uma delas não muda nada na pasta. */
 export const READ_ONLY_TOOLS = ['Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch']

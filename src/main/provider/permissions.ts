@@ -1,6 +1,6 @@
 // Adaptado do T3 Code (MIT, ver THIRD_PARTY_NOTICES.md).
 import type { CanUseTool, PermissionResult, PermissionUpdate } from '@anthropic-ai/claude-agent-sdk'
-import type { Prompt, PromptAnswer, Question } from '../../shared/types'
+import type { Prompt, PromptAnswer, Question } from '@brewmate/contracts/types'
 import { t } from '../../shared/i18n'
 
 type Options = Parameters<CanUseTool>[2]

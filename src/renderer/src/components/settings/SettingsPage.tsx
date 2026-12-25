@@ -8,7 +8,7 @@ import {
   type Provider,
   type Settings,
   type Theme
-} from '../../../../shared/types'
+} from '@brewmate/contracts/types'
 import { AgentRow } from './AgentRow'
 import { AGENT } from '../../lib/agents'
 import { errorMessage } from '../../lib/format'

@@ -1,8 +1,8 @@
 // Os textos de uma revisão: o pedido a quem revisa e a volta a quem escreveu.
 import { isAbsolute, relative } from 'node:path'
-import type { Changes } from '../../shared/changes'
+import type { Changes } from '@brewmate/contracts/changes'
 import { editedFiles } from '../../shared/edits'
-import { PROVIDER_NAME, type ChatItem, type Provider } from '../../shared/types'
+import { PROVIDER_NAME, type ChatItem, type Provider } from '@brewmate/contracts/types'
 import { findCodex } from '../provider/codex/find-codex'
 import { agentEnv } from '../process/env'
 import { t } from '../../shared/i18n'

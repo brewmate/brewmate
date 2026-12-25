@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import type { ImageAttachment, PromptAnswer } from '../../shared/types'
+import type { ImageAttachment, PromptAnswer } from '@brewmate/contracts/types'
 import { AgentSession } from './agent-session'
 import { RpcError, type AppServer } from './codex/app-server'
 import { editsInside } from './codex/edits'

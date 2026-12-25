@@ -1,6 +1,6 @@
 import { BookText, CalendarClock, Settings2 } from 'lucide-react'
-import { avatarOf } from '../../../../shared/avatar'
-import type { Bot } from '../../../../shared/types'
+import { avatarOf } from '@brewmate/contracts/avatar'
+import type { Bot } from '@brewmate/contracts/types'
 import { AgentName } from '../AgentLogo'
 import { BotAvatar } from './BotAvatar'
 import { describeSchedule } from '../../lib/bots'

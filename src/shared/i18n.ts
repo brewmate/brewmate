@@ -1,5 +1,5 @@
 import { pt } from './pt'
-import type { Language } from './types'
+import type { Language } from '@brewmate/contracts/types'
 
 /** Todo texto do app, em inglês. O português vem de `pt.ts`. */
 export type Text = keyof typeof pt

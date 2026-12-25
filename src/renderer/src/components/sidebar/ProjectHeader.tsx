@@ -1,4 +1,4 @@
-import type { Summary } from '../../../../shared/types'
+import type { Summary } from '@brewmate/contracts/types'
 import { ago, folderName } from '../../lib/format'
 import { Matrix } from '../ui/Matrix'
 import { ProjectBadge } from '../ProjectBadge'

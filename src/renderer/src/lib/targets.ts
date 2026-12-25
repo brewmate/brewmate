@@ -1,5 +1,5 @@
-import { avatarOf, type Avatar } from '../../../shared/avatar'
-import type { Bot, Mention, Summary } from '../../../shared/types'
+import { avatarOf, type Avatar } from '@brewmate/contracts/avatar'
+import type { Bot, Mention, Summary } from '@brewmate/contracts/types'
 import { folderName } from './format'
 import { mention } from './suggest'
 import { newest } from '../state/queue'

@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from 'react'
 import { isGateway } from '../../../../shared/gateways'
-import type { ModelOption, Provider } from '../../../../shared/types'
+import type { ModelOption, Provider } from '@brewmate/contracts/types'
 import { AgentName } from '../AgentLogo'
 import { modelName } from '../../lib/format'
 import { Option, Picker } from '../ui/Picker'

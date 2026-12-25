@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Pull } from '../../../shared/pulls'
+import type { Pull } from '@brewmate/contracts/pulls'
 import { errorMessage } from './format'
 import { t, type Label } from '../../../shared/i18n'
 

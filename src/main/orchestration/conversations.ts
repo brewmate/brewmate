@@ -24,9 +24,9 @@ import type {
   Provider,
   Summary,
   Worktree
-} from '../../shared/types'
+} from '@brewmate/contracts/types'
 import { isGateway } from '../../shared/gateways'
-import { engineOf, MODES, type Gateway } from '../../shared/types'
+import { engineOf, MODES, type Gateway } from '@brewmate/contracts/types'
 import type { AgentSession, SavedSession } from '../provider/agent-session'
 import { getChanges, getPatch } from '../git/changes'
 import { ClaudeSession } from '../provider/claude-session'

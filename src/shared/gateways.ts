@@ -1,5 +1,5 @@
 import type { Label } from './i18n'
-import type { Gateway, GatewayPlan } from './types'
+import type { Gateway, GatewayPlan } from '@brewmate/contracts/types'
 
 /** Serviços que dão acesso a vários modelos com uma chave. Quem trabalha na pasta é o Claude Code. */
 export const GATEWAYS: Record<

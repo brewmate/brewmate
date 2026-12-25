@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react'
 import { GATEWAYS } from '../../../../shared/gateways'
-import { PROVIDER_NAME, type Gateway, type GatewayInfo, type GatewayPlan } from '../../../../shared/types'
+import { PROVIDER_NAME, type Gateway, type GatewayInfo, type GatewayPlan } from '@brewmate/contracts/types'
 import { AgentLogo } from '../AgentLogo'
 import { errorMessage } from '../../lib/format'
 import { Choice } from './SettingsPage'

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useSyncExternalStore } from 'react'
-import type { Confirmation } from '../../../../shared/types'
+import type { Confirmation } from '@brewmate/contracts/types'
 import { t } from '../../../../shared/i18n'
 
 /** Sem `confirm`, é só um aviso. */

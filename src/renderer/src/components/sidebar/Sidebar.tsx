@@ -18,8 +18,8 @@ import {
   Trash2
 } from 'lucide-react'
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
-import { avatarOf } from '../../../../shared/avatar'
-import type { Bot, Summary } from '../../../../shared/types'
+import { avatarOf } from '@brewmate/contracts/avatar'
+import type { Bot, Summary } from '@brewmate/contracts/types'
 import { AgentLogo } from '../AgentLogo'
 import { AGENT } from '../../lib/agents'
 import { BotAvatar } from '../bots/BotAvatar'

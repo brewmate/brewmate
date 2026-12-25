@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Place, Provider, SlashCommand } from '../../../shared/types'
+import type { Place, Provider, SlashCommand } from '@brewmate/contracts/types'
 import type { Target } from '../lib/targets'
 import { matchCommands, matchMentions, type Suggestion, type Token } from '../lib/suggest'
 import { t } from '../../../shared/i18n'

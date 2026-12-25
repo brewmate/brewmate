@@ -1,5 +1,5 @@
 import { app, Notification } from 'electron'
-import type { SessionStatus, Summary } from '../shared/types'
+import type { SessionStatus, Summary } from '@brewmate/contracts/types'
 import { t } from '../shared/i18n'
 
 const last = new Map<string, SessionStatus>()

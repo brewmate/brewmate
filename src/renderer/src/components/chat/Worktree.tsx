@@ -1,6 +1,6 @@
 import { GitBranch } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import type { CreateOptions, Isolation, Summary } from '../../../../shared/types'
+import type { CreateOptions, Isolation, Summary } from '@brewmate/contracts/types'
 import { errorMessage } from '../../lib/format'
 import { t } from '../../../../shared/i18n'
 

@@ -1,5 +1,5 @@
-import { DEFAULT_SETTINGS } from '../../../shared/types'
-import type { AppEvent, AppState, Conversation, ConversationEvent, Summary } from '../../../shared/types'
+import { DEFAULT_SETTINGS } from '@brewmate/contracts/types'
+import type { AppEvent, AppState, Conversation, ConversationEvent, Summary } from '@brewmate/contracts/types'
 
 export type State = AppState & {
   /** Thread aberta; `null` mostra a caixa de entrada ou a tela de nova thread. */

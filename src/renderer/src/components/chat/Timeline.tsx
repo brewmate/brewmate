@@ -1,6 +1,6 @@
 import { ChevronRight, ListChecks } from 'lucide-react'
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { ChatItem, Conversation } from '../../../../shared/types'
+import type { ChatItem, Conversation } from '@brewmate/contracts/types'
 import { ChangedFilesCard } from './ChangedFilesCard'
 import { describeSteps } from '../../lib/steps'
 import { duration } from '../../lib/format'

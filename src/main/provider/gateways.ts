@@ -1,6 +1,6 @@
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { isGateway } from '../../shared/gateways'
-import type { ConnectedGateways, Gateway } from '../../shared/types'
+import type { ConnectedGateways, Gateway } from '@brewmate/contracts/types'
 import { checkKey, parseAccess, type GatewayAccess } from './gateway'
 import { t } from '../../shared/i18n'
 
