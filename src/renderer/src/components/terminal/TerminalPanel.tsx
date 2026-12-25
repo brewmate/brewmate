@@ -3,9 +3,9 @@ import { Terminal } from '@xterm/xterm'
 import '@xterm/xterm/css/xterm.css'
 import { RotateCw, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import type { TerminalEvent } from '../../shared/types'
-import { TERMINAL_KEY, errorMessage, folderName } from './lib/format'
-import { t } from '../../shared/i18n'
+import type { TerminalEvent } from '../../../../shared/types'
+import { TERMINAL_KEY, errorMessage, folderName } from '../../lib/format'
+import { t } from '../../../../shared/i18n'
 
 const MIN_HEIGHT = 120
 

@@ -43,7 +43,7 @@ import { locale, setLanguage, t } from '../../shared/i18n'
 import { LanguageContext } from './i18n/useLanguage'
 
 // O xterm é um quarto do código da tela; só é lido quando alguém abre o terminal.
-const TerminalPanel = lazy(() => import('./TerminalPanel').then((module) => ({ default: module.TerminalPanel })))
+const TerminalPanel = lazy(() => import('./components/terminal/TerminalPanel').then((module) => ({ default: module.TerminalPanel })))
 
 /** Por quanto tempo dá para desfazer uma conclusão. */
 const UNDO_MS = 8000
