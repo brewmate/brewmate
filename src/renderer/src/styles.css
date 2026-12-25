@@ -67,8 +67,10 @@ main > .topbar { height: 40px; }
 /* As barras do topo também servem para arrastar a janela. */
 .topbar { height: 52px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 20px; -webkit-app-region: drag; }
 .topbar button { -webkit-app-region: no-drag; }
-/* Espaço dos botões de janela do macOS. */
-.sidebar-top, .topbar.inset { padding-left: 80px; }
+/* Espaço dos botões de janela do macOS, que não acompanham o zoom. */
+.sidebar-top { padding-left: calc(90px / var(--zoom, 1)); }
+/* O botão da barra lateral fica no mesmo lugar da janela com ela à mostra ou não. */
+.topbar.inset { padding-left: calc(90px / var(--zoom, 1) - 7px); }
 .topbar h1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .topbar-actions { margin-left: auto; display: flex; gap: 4px; }
 button.icon.push { margin-left: auto; }
@@ -90,7 +92,8 @@ button.icon.push { margin-left: auto; }
 .sidebar { width: 264px; flex: none; display: flex; flex-direction: column; background: var(--sidebar); }
 /* Escondida, sai do caminho sem sair da página: desmontada, tudo nela entraria de novo. */
 .sidebar[inert] { position: absolute; inset: 0 auto 0 0; visibility: hidden; }
-.sidebar-top { padding-right: 10px; gap: 2px; }
+/* O processo principal centraliza os botões de janela pela metade desta altura. */
+.sidebar-top { height: 54px; padding-right: 10px; gap: 2px; }
 .search { flex: none; margin: 0 8px 6px; display: flex; align-items: center; gap: 8px; padding: 0 5px 0 10px; height: 32px; border-radius: 9px; background: var(--hover); color: var(--muted); }
 .search:focus-within { background: var(--selected); }
 .search button { flex: none; padding: 0 5px; border: 0; border-radius: 5px; font-size: 11px; line-height: 18px; }

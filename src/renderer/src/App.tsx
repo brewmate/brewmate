@@ -1,5 +1,5 @@
 import { Folder, GitBranch, MessageSquare, PanelLeft, PanelRight, SquarePen, SquareTerminal, TableOfContents, X } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { avatarOf } from '../../shared/avatar'
 import { editedFiles, READ_ONLY_TOOLS } from '../../shared/edits'
 import { isGateway } from '../../shared/gateways'
@@ -334,6 +334,7 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = locale()
   }, [language])
+  useLayoutEffect(() => document.documentElement.style.setProperty('--zoom', String(settings.zoom)), [settings.zoom])
   if (!ready) return null
   const recent = newest(conversations.filter(({ archived }) => !archived)).slice(0, 8)
 

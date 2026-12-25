@@ -122,6 +122,11 @@ async function runSchedule(bot: Bot, { cwd, prompt }: Bot['schedules'][number]):
 /** O que o processo principal precisa aplicar; o resto é da tela. */
 const systemLanguage = (): Language => languageOf(app.getPreferredSystemLanguages()[0])
 
+/** O meio da barra do topo, em pixels de CSS: metade da altura de `.sidebar-top`. */
+const TOPBAR_MIDDLE = 27
+/** Os botões de janela do macOS têm 14 px e não acompanham o zoom da tela. */
+const windowButtons = (zoom: number): { x: number; y: number } => ({ x: 16, y: Math.round(TOPBAR_MIDDLE * zoom - 7) })
+
 function applySettings({ theme, language, zoom, notifications, badge }: Settings): void {
   const next = language === 'system' ? systemLanguage() : language
   // As descrições dos modelos guardadas estão no idioma anterior.
@@ -129,6 +134,7 @@ function applySettings({ theme, language, zoom, notifications, badge }: Settings
   setLanguage(next)
   nativeTheme.themeSource = theme
   window?.webContents.setZoomFactor(zoom)
+  if (process.platform === 'darwin') window?.setWindowButtonPosition(windowButtons(zoom))
   setNotifyPreferences({ notifications, badge })
 }
 
@@ -382,7 +388,7 @@ function createWindow(): void {
     minHeight: 440,
     icon: logo,
     titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 16, y: 19 },
+    trafficLightPosition: windowButtons(settings.get().zoom),
     webPreferences: { preload: join(import.meta.dirname, '../preload/index.cjs'), sandbox: true }
   })
   // Links da thread abrem no navegador; a janela nunca sai do app.
