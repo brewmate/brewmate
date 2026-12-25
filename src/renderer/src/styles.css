@@ -222,3 +222,39 @@ pre { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-rad
 .removed { color: var(--error); }
 .path { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
 
+/* Uma ferramenta: a linha diz o que foi feito; aberta, a entrada e o resultado dividem uma moldura só. */
+.tool, .steps { font-size: 13px; }
+.tool.nested { margin-left: 22px; }
+.tool > summary, .steps > summary { display: flex; align-items: center; gap: 8px; min-height: 24px; list-style: none; border-radius: 6px; color: var(--muted); }
+:is(.tool, .steps) > summary:hover, .tool.running .tool-name { color: var(--foreground); }
+:is(.tool, .steps) > summary > .matrix { width: 14px; justify-content: center; }
+:is(.tool, .steps) .chevron, .worked svg { transition: transform 150ms var(--ease); }
+.tool-name, .tool-status { flex: none; }
+.tool-summary { flex: 0 1 auto; min-width: 0; font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Aberta, a moldura já traz por inteiro o que o resumo cortava. */
+.tool[open] .tool-summary { visibility: hidden; width: 0; margin-left: -8px; }
+.tool-summary:empty { display: none; }
+.tool-status { font-size: 12px; }
+.tool.error .tool-status { color: var(--error); }
+.tool[open] > .panel { margin: 6px 0 8px; }
+.steps > .steps-list { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 0 6px; padding-left: 15px; border-left: 1px solid var(--border); }
+.panel { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.panel pre { border: 0; border-radius: 0; background: none; }
+.panel > :not(:first-child), .panel .path + pre { border-top: 1px solid var(--border); }
+.panel .path { padding: 7px 12px; color: var(--muted); font-size: 12px; }
+.panel > .prose { padding: 12px 14px; }
+.panel .result { max-height: 320px; overflow-y: auto; color: var(--muted); }
+/* O sinal fica fora do texto copiado. */
+.command::before { content: '$ '; color: var(--muted); }
+.diff { line-height: 1.6; }
+pre.diff { padding: 6px 0; }
+/* Uma linha quebrada continua alinhada ao código, não ao sinal. */
+.diff > span { display: block; padding: 0 12px 0 calc(12px + 2ch); text-indent: -2ch; }
+.diff > .added { background: color-mix(in srgb, var(--success) 14%, transparent); color: inherit; }
+.diff > .removed { background: color-mix(in srgb, var(--error) 14%, transparent); color: inherit; }
+.diff > :is(.context, .hunk) { color: var(--muted); }
+.fields { display: grid; gap: 6px; margin: 0; padding: 9px 12px; }
+.fields > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.fields dt { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.fields dd { margin: 0; font-family: var(--mono); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
