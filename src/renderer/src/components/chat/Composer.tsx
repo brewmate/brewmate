@@ -1,14 +1,16 @@
-import { ArrowUp, FileText, MessageSquare, Plus, X } from 'lucide-react'
+import { ArrowUp, Check, FileText, MessageSquare, Mic, Plus, X } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { engineOf, type ImageAttachment, type Mention, type Place, type Prompt, type Provider, type SessionStatus } from '../../../../shared/types'
 import { BotAvatar } from '../bots/BotAvatar'
-import { errorMessage } from '../../lib/format'
+import { errorMessage, IS_MAC } from '../../lib/format'
 import { isImage, readImage } from '../../lib/images'
 import { ProjectBadge } from '../ProjectBadge'
 import { StopButton } from './StopButton'
+import { VoiceBar } from './VoiceBar'
 import { mention, tokenAt } from '../../lib/suggest'
 import { mentionsIn, targetKey, type Target } from '../../lib/targets'
 import { useSuggestions } from '../../hooks/useSuggestions'
+import { useVoice } from '../../hooks/useVoice'
 import { t } from '../../../../shared/i18n'
 
 const MAX_IMAGES = 8
@@ -71,7 +73,38 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
     setDraftState(latest.current)
   }
 
-  const token = prompt || dismissed === text ? null : tokenAt(text, caret)
+  /** O texto de antes do ditado, partido onde estava o cursor. */
+  const spoken = useRef({ before: '', after: '', end: 0 })
+  const voice = useVoice({
+    onStart: () => {
+      const at = input.current?.selectionStart ?? latest.current.text.length
+      spoken.current = { before: latest.current.text.slice(0, at), after: latest.current.text.slice(at), end: at }
+      setDraft({ error: undefined })
+      input.current?.focus()
+    },
+    onText: (said) => {
+      const { before, after } = spoken.current
+      const start = before + (said && before && !/\s$/.test(before) ? ' ' : '') + said
+      spoken.current.end = start.length
+      setDraft({ text: start + (said && after && !/^\s/.test(after) ? ' ' : '') + after })
+    },
+    onEnd: (error) => {
+      if (error) setDraft({ error })
+      const { end } = spoken.current
+      requestAnimationFrame(() => {
+        input.current?.focus()
+        input.current?.setSelectionRange(end, end)
+        setCaret(end)
+      })
+    },
+    onCancel: () => {
+      setDraft({ text: spoken.current.before + spoken.current.after })
+      input.current?.focus()
+    }
+  })
+  const dictating = voice.phase !== 'off'
+
+  const token = prompt || dictating || dismissed === text ? null : tokenAt(text, caret)
   const { suggestions, note } = useSuggestions(token, place, provider, targets)
   const chosen = Math.min(active, suggestions.length - 1)
 
@@ -80,6 +113,8 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
     if (!element) return
     element.style.height = 'auto'
     element.style.height = `${element.scrollHeight}px`
+    // No ditado, o texto novo fica à vista.
+    if (dictating) element.scrollTop = element.scrollHeight
   }, [text])
 
   /** Troca um trecho do texto e deixa o cursor depois dele. */
@@ -142,7 +177,7 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
 
   const send = async () => {
     const value = text.trim()
-    if (empty || blocked || sending) return
+    if (empty || blocked || sending || dictating) return
     if (prompt && images.length > 0) {
       return setDraft({ error: t('Answer the request above before sending images.') })
     }
@@ -169,7 +204,7 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
 
   return (
     <div
-      className="composer"
+      className={dictating ? 'composer dictating' : 'composer'}
       onDragOver={(event) => {
         if (!blocked && event.dataTransfer.types.includes('Files')) event.preventDefault()
       }}
@@ -245,7 +280,7 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
           rows={1}
           value={text}
           disabled={blocked}
-          readOnly={sending}
+          readOnly={sending || dictating}
           role="combobox"
           aria-expanded={suggestions.length > 0}
           aria-controls={listId}
@@ -267,6 +302,16 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
           }}
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing) return
+            if (dictating) {
+              if (event.key === 'Escape') {
+                event.stopPropagation()
+                voice.cancel()
+              } else if (event.key === 'Enter') {
+                event.preventDefault()
+                voice.finish()
+              }
+              return
+            }
             if (suggestions.length > 0) {
               const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
               if (step) {
@@ -295,18 +340,38 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
             }
           }}
         />
-        {status !== 'idle' && empty ? (
-          <StopButton stopping={stopping} onStop={stop} />
-        ) : (
-          <button
-            className="round"
-            title={prompt ? t('Deny and send') : t('Send')}
-            disabled={empty || blocked || sending}
-            onClick={() => void send()}
-          >
-            <ArrowUp />
-          </button>
-        )}
+        <span className="composer-send">
+          {dictating ? (
+            <>
+              <button type="button" className="icon" title={t('Cancel (Esc)')} onClick={voice.cancel}>
+                <X />
+              </button>
+              <button type="button" className="round" title={t('Finish (Enter)')} disabled={voice.phase === 'finishing'} onClick={voice.finish}>
+                <Check />
+              </button>
+            </>
+          ) : (
+            <>
+              {IS_MAC && (
+                <button type="button" className="icon" title={t('Dictate')} disabled={blocked || sending} onClick={voice.start}>
+                  <Mic />
+                </button>
+              )}
+              {status !== 'idle' && empty ? (
+                <StopButton stopping={stopping} onStop={stop} />
+              ) : (
+                <button
+                  className="round"
+                  title={prompt ? t('Deny and send') : t('Send')}
+                  disabled={empty || blocked || sending}
+                  onClick={() => void send()}
+                >
+                  <ArrowUp />
+                </button>
+              )}
+            </>
+          )}
+        </span>
       </div>
       {error && (
         <p className="composer-message error" role="alert">
@@ -314,10 +379,14 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
         </p>
       )}
       {sending && sendingLabel && <p className="composer-message">{sendingLabel}</p>}
-      <div className="composer-row">
-        <span className="composer-footer truncate">{footer}</span>
-        {picker}
-      </div>
+      {dictating ? (
+        <VoiceBar voice={voice} onPicked={() => input.current?.focus()} />
+      ) : (
+        <div className="composer-row">
+          <span className="composer-footer truncate">{footer}</span>
+          {picker}
+        </div>
+      )}
     </div>
   )
 }

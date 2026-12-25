@@ -311,6 +311,7 @@ button.attach { flex: none; padding: 8px; }
 .voice-wave { flex: 1; min-width: 0; height: 22px; color: var(--foreground); }
 .voice-message { flex: 1; min-width: 0; }
 .voice-time { flex: none; font-variant-numeric: tabular-nums; }
+.composer-send { flex: none; display: flex; align-items: center; gap: 4px; }
 .attachments, .thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
 .attachments { padding: 10px 12px 2px; }
 .attachments > span { position: relative; }
@@ -386,7 +387,10 @@ button.round.stop:disabled svg { scale: 0.7; opacity: 0.6; }
 .composer-pickers > .model { padding: 0 12px; }
 /* O nome de um modelo de serviço pode ser longo. */
 .composer-pickers .picker-button > .truncate { max-width: 180px; }
-.draft .round { grid-area: 3 / 4; width: 34px; height: 34px; border-radius: 50%; }
+.draft .composer-send { grid-area: 3 / 4; }
+.draft .composer .voice-bar { grid-area: 3 / 1 / 4 / 4; display: flex; min-height: 34px; padding: 0 8px 0 4px; border: 0; font-size: 12.5px; }
+.draft .dictating .attach { display: none; }
+.draft .round { width: 34px; height: 34px; border-radius: 50%; }
 .draft .composer-message { grid-row: 4; padding-top: 8px; }
 
 .starters { width: calc(100% - 40px); max-width: var(--column); display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
@@ -397,7 +401,7 @@ button.round.stop:disabled svg { scale: 0.7; opacity: 0.6; }
   .draft .composer { grid-template-columns: auto minmax(0, 1fr) auto; }
   .draft .composer-footer { grid-column: 2 / -1; }
   .composer-pickers { grid-area: 4 / 1 / 5 / 3; }
-  .draft .round { grid-area: 4 / 3; }
+  .draft .composer-send { grid-area: 4 / 3; }
   .draft .composer-message { grid-row: 5; }
 }
 
