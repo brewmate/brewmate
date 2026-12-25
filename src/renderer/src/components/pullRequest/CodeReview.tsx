@@ -25,7 +25,7 @@ import { blockers, groupOf, GROUPS, pullKey, reason, type PullGroup, type PullsS
 import { rowState, useNow } from '../sidebar/Sidebar'
 import { allTargets, calledBot } from '../../lib/targets'
 import { Totals } from '../diffs/ChangesPanel'
-import { t } from '../../../../shared/i18n'
+import { t } from '@brewmate/shared/i18n'
 
 type Props = {
   data: PullsState

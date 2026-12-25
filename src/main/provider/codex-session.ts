@@ -17,7 +17,7 @@ import type {
 } from './codex/protocol'
 import { buildAsk, patchInput, type Known } from './codex/requests'
 import { agentEnv } from '../process/env'
-import { t, type Label } from '../../shared/i18n'
+import { t, type Label } from '@brewmate/shared/i18n'
 
 const MAX_RESULT_CHARS = 20_000
 const HANDSHAKE_MS = 30_000

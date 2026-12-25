@@ -9,7 +9,7 @@ import { StopButton } from './StopButton'
 import { mention, tokenAt } from '../../lib/suggest'
 import { mentionsIn, targetKey, type Target } from '../../lib/targets'
 import { useSuggestions } from '../../hooks/useSuggestions'
-import { t } from '../../../../shared/i18n'
+import { t } from '@brewmate/shared/i18n'
 
 const MAX_IMAGES = 8
 /** Se o agente não reagir nesse tempo, dá para pedir de novo. */

@@ -10,7 +10,7 @@ import type {
   SessionStatus,
   Usage
 } from '@brewmate/contracts/types'
-import { t } from '../../shared/i18n'
+import { t } from '@brewmate/shared/i18n'
 
 type PendingPrompt = { prompt: Prompt; settle: (answer: PromptAnswer) => void }
 

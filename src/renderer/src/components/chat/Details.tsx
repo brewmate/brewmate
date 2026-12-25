@@ -4,7 +4,7 @@ import type { Changes } from '@brewmate/contracts/changes'
 import type { Limit, Summary, Usage } from '@brewmate/contracts/types'
 import { Totals } from '../diffs/ChangesPanel'
 import { errorMessage, folderName } from '../../lib/format'
-import { locale, t } from '../../../../shared/i18n'
+import { locale, t } from '@brewmate/shared/i18n'
 
 type Props = {
   summary: Summary

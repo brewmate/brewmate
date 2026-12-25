@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react'
-import { t } from '../../../../shared/i18n'
+import { t } from '@brewmate/shared/i18n'
 
 type Props = { stopping: boolean; onStop: () => void }
 

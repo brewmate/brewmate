@@ -7,7 +7,7 @@ import { Matrix } from '../ui/Matrix'
 import { Prose } from './Prose'
 import { ToolInput, ToolSummary } from './ToolInput'
 import { Workspace } from '../../state/workspace'
-import { t, type Label } from '../../../../shared/i18n'
+import { t, type Label } from '@brewmate/shared/i18n'
 import { useLanguage } from '../../i18n/useLanguage'
 
 type ToolStatus = Extract<ChatItem, { kind: 'tool' }>['status']

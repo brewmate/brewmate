@@ -1,8 +1,8 @@
 // O que vai junto de uma mensagem que cita uma thread ou um projeto com `@`.
 import { basename } from 'node:path'
-import { editedFiles } from '../../shared/edits'
+import { editedFiles } from '@brewmate/shared/edits'
 import { PROVIDER_NAME, type ChatItem, type Summary } from '@brewmate/contracts/types'
-import { t, type Label } from '../../shared/i18n'
+import { t, type Label } from '@brewmate/shared/i18n'
 
 const MAX_START_CHARS = 2000
 const MAX_THREAD_CHARS = 12_000

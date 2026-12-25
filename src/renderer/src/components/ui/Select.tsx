@@ -1,6 +1,6 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { t } from '../../../../shared/i18n'
+import { t } from '@brewmate/shared/i18n'
 
 export type SelectOption = {
   value: string

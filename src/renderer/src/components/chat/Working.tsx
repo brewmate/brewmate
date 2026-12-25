@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { duration } from '../../lib/format'
 import { Matrix } from '../ui/Matrix'
-import { t } from '../../../../shared/i18n'
+import { t } from '@brewmate/shared/i18n'
 
 /** `since`: quando o turno começou. */
 export function Working({ since }: { since: number }) {

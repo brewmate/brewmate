@@ -5,7 +5,7 @@ import { AgentLogo } from '../AgentLogo'
 import { AGENT } from '../../lib/agents'
 import { errorMessage, IS_MAC } from '../../lib/format'
 import { Working } from './Working'
-import { t, type Label } from '../../../../shared/i18n'
+import { t, type Label } from '@brewmate/shared/i18n'
 
 type Props = {
   summary: Summary

@@ -32,7 +32,7 @@ import { ProjectBadge } from '../ProjectBadge'
 import { warn } from '../chat/Questions'
 import { needsYou, newest, pinnedFirst } from '../../state/queue'
 import { runThreadMenu, threadMenu, type ThreadActions } from './threadMenu'
-import { locale, t } from '../../../../shared/i18n'
+import { locale, t } from '@brewmate/shared/i18n'
 import { useLanguage } from '../../i18n/useLanguage'
 
 type Props = {

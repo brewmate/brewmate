@@ -1,11 +1,11 @@
 import { useContext, useState } from 'react'
-import { GATEWAYS } from '../../../../shared/gateways'
+import { GATEWAYS } from '@brewmate/shared/gateways'
 import { PROVIDER_NAME, type Gateway, type GatewayInfo, type GatewayPlan } from '@brewmate/contracts/types'
 import { AgentLogo } from '../AgentLogo'
 import { errorMessage } from '../../lib/format'
 import { Choice } from './SettingsPage'
 import { Workspace } from '../../state/workspace'
-import { t } from '../../../../shared/i18n'
+import { t } from '@brewmate/shared/i18n'
 
 /** Conectar serviços que dão acesso a outros modelos; cada um conectado vira uma opção de agente. */
 export function Providers() {

@@ -1,6 +1,6 @@
 import { execFileSync, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import type { RequestId } from './protocol'
-import { t } from '../../../shared/i18n'
+import { t } from '@brewmate/shared/i18n'
 
 const KILL_AFTER_MS = 2000
 const STDERR_CHARS = 2000

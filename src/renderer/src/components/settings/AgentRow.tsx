@@ -2,7 +2,7 @@ import type { Provider } from '@brewmate/contracts/types'
 import { AgentLogo, AgentName } from '../AgentLogo'
 import { AGENT, useProviders } from '../../lib/agents'
 import { Choice, SelectRow } from './SettingsPage'
-import { t } from '../../../../shared/i18n'
+import { t } from '@brewmate/shared/i18n'
 
 type Props = { value: Provider; onChange: (provider: Provider) => void }
 
