@@ -1,11 +1,11 @@
 import { ChevronRight, MessageSquarePlus, Trash2, X } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
-import type { Changes, DiffLine, FileChange, FileDiff, FileStatus } from '../../shared/changes'
-import type { SessionStatus } from '../../shared/types'
-import type { LineComment } from './lib/comments'
-import { errorMessage } from './lib/format'
+import type { Changes, DiffLine, FileChange, FileDiff, FileStatus } from '../../../../shared/changes'
+import type { SessionStatus } from '../../../../shared/types'
+import type { LineComment } from '../../lib/comments'
+import { errorMessage } from '../../lib/format'
 import { Publish } from './Publish'
-import { t, type Label } from '../../shared/i18n'
+import { t, type Label } from '../../../../shared/i18n'
 
 export function Totals({ additions, deletions }: { additions: number; deletions: number }) {
   return (

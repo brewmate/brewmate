@@ -1,9 +1,9 @@
 import { ArrowUpFromLine, GitCommitHorizontal, GitPullRequest } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { GitState } from '../../shared/changes'
-import type { SessionStatus } from '../../shared/types'
-import { errorMessage } from './lib/format'
-import { t } from '../../shared/i18n'
+import type { GitState } from '../../../../shared/changes'
+import type { SessionStatus } from '../../../../shared/types'
+import { errorMessage } from '../../lib/format'
+import { t } from '../../../../shared/i18n'
 
 type Props = {
   id: string

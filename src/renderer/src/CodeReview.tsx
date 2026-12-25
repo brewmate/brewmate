@@ -24,7 +24,7 @@ import { ModePicker } from './components/chat/ModePicker'
 import { blockers, groupOf, GROUPS, pullKey, reason, type PullGroup, type PullsState } from './lib/pulls'
 import { rowState, useNow } from './Sidebar'
 import { allTargets, calledBot } from './lib/targets'
-import { Totals } from './ChangesPanel'
+import { Totals } from './components/diffs/ChangesPanel'
 import { t } from '../../shared/i18n'
 
 type Props = {

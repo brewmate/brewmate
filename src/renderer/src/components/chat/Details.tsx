@@ -2,7 +2,7 @@ import { CalendarDays, Clock, Folder, FolderOpen, Gauge, GitBranch, SquarePlus }
 import { useState, type ReactNode } from 'react'
 import type { Changes } from '../../../../shared/changes'
 import type { Limit, Summary, Usage } from '../../../../shared/types'
-import { Totals } from '../../ChangesPanel'
+import { Totals } from '../diffs/ChangesPanel'
 import { errorMessage, folderName } from '../../lib/format'
 import { locale, t } from '../../../../shared/i18n'
 
