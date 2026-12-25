@@ -216,8 +216,9 @@ export function SelectRow({
   value,
   options,
   onChange,
+  disabled,
   ...text
-}: RowProps & { value: string; options: SelectOption[]; onChange: (value: string) => void }) {
+}: RowProps & { value: string; options: SelectOption[]; onChange: (value: string) => void; disabled?: boolean }) {
   const id = useId()
   return (
     <div className="setting">
@@ -228,6 +229,7 @@ export function SelectRow({
         aria-describedby={text.hint && `${id}-hint`}
         value={value}
         options={options}
+        disabled={disabled}
         onChange={onChange}
       />
     </div>
