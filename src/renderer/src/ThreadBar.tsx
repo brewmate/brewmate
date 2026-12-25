@@ -5,6 +5,7 @@ import { AgentLogo } from './AgentLogo'
 import { AGENT } from './agents'
 import { errorMessage, IS_MAC } from './format'
 import { Working } from './Working'
+import { t, type Label } from '../../shared/i18n'
 
 type Props = {
   summary: Summary
@@ -57,17 +58,17 @@ export function ThreadBar(props: Props) {
           disabled={busy || reviewed.status !== 'idle'}
           title={
             reviewed.status === 'idle'
-              ? `Manda a revisão para "${reviewed.title}" e conclui esta thread`
-              : 'Espere o agente terminar na thread revisada'
+              ? t('Sends the review to "{title}" and finishes this thread', { title: reviewed.title })
+              : t('Wait for the agent to finish in the reviewed thread')
           }
           onClick={() => void run(async () => onOpen(await window.ade.applyReview(id)))}
         >
-          <AgentLogo provider={reviewed.provider} /> Enviar ao {AGENT[reviewed.provider].subject}
+          <AgentLogo provider={reviewed.provider} /> {t('Send to {subject}', { subject: AGENT[reviewed.provider].subject })}
         </button>
       )}
       {summary.askedBy && (
-        <button title="A thread que chamou este bot" onClick={() => onOpen(summary.askedBy!)}>
-          <CornerUpLeft /> Thread de origem
+        <button title={t('The thread that called this bot')} onClick={() => onOpen(summary.askedBy!)}>
+          <CornerUpLeft /> {t('Original thread')}
         </button>
       )}
       {canReview && reviewer && (
@@ -75,33 +76,36 @@ export function ThreadBar(props: Props) {
           disabled={busy}
           title={
             reviewer === provider
-              ? 'O Codex não está instalado: quem revisa é outro agente do mesmo tipo, que não viu esta thread'
-              : `O ${AGENT[reviewer].subject} lê o seu pedido e as mudanças, sem alterar nada`
+              ? t('Codex is not installed: the reviewer is another agent of the same kind, which has not seen this thread')
+              : t('{subject} reads your request and the changes, without changing anything', { subject: AGENT[reviewer].subject })
           }
           onClick={() => void run(() => window.ade.review(id))}
         >
-          <AgentLogo provider={reviewer} /> Revisar com {reviewer === provider ? 'outro' : 'o'} {AGENT[reviewer].subject}
+          <AgentLogo provider={reviewer} /> {' '}
+          {reviewer === provider
+            ? t('Review with another {subject}', { subject: AGENT[reviewer].subject })
+            : t('Review with {subject}', { subject: AGENT[reviewer].subject })}
         </button>
       )}
       {review && (
         <button title={review.title} onClick={() => onOpen(review.id)}>
-          <ScanSearch /> {REVIEW[review.status]}
+          <ScanSearch /> {t(REVIEW[review.status])}
         </button>
       )}
       {status === 'idle' &&
         !summary.asking &&
         (archived ? (
           <button onClick={onReopen}>
-            <RotateCcw /> Reabrir
+            <RotateCcw /> {t('Reopen')}
           </button>
         ) : (
-          <button title="Concluir e ir para a próxima (Enter com a caixa vazia)" onClick={onConclude}>
-            <Check /> Concluir <kbd>↵</kbd>
+          <button title={t('Finish and go to the next one (Enter with an empty box)')} onClick={onConclude}>
+            <Check /> {t('Finish')} <kbd>↵</kbd>
           </button>
         ))}
       {hasNext && (
-        <button title="Ir para a próxima sem concluir" onClick={onNext}>
-          Próxima <ArrowRight /> <kbd>{IS_MAC ? '⌘J' : 'Ctrl J'}</kbd>
+        <button title={t('Go to the next one without finishing')} onClick={onNext}>
+          {t('Next')} <ArrowRight /> <kbd>{IS_MAC ? '⌘J' : 'Ctrl J'}</kbd>
         </button>
       )}
       {error && (
@@ -113,8 +117,8 @@ export function ThreadBar(props: Props) {
   )
 }
 
-const REVIEW: Record<Summary['status'], string> = {
-  running: 'Revisando…',
-  waiting: 'Revisão espera você',
-  idle: 'Ver revisão'
+const REVIEW: Record<Summary['status'], Label> = {
+  running: 'Reviewing…',
+  waiting: 'The review is waiting for you',
+  idle: 'View review'
 }

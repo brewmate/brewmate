@@ -2,6 +2,7 @@ import type { Summary } from '../../shared/types'
 import { errorMessage } from './format'
 import type { MenuItem } from './Menu'
 import { warn } from './Questions'
+import { t } from '../../shared/i18n'
 
 /** O que o menu pede à tela; o resto vai direto ao processo principal. */
 export type ThreadActions = {
@@ -20,10 +21,10 @@ function snoozeTimes(now: Date): { id: string; label: string; until: number }[] 
   // De segunda, a próxima é daqui a sete dias.
   const monday = (8 - now.getDay()) % 7 || 7
   return [
-    { id: 'hour', label: 'Por 1 hora', until: now.getTime() + HOUR },
-    { id: 'evening', label: 'Por 4 horas', until: now.getTime() + 4 * HOUR },
-    { id: 'tomorrow', label: 'Até amanhã, às 9h', until: at(1) },
-    { id: 'week', label: 'Até segunda, às 9h', until: at(monday) }
+    { id: 'hour', label: t('For 1 hour'), until: now.getTime() + HOUR },
+    { id: 'evening', label: t('For 4 hours'), until: now.getTime() + 4 * HOUR },
+    { id: 'tomorrow', label: t('Until tomorrow at 9:00'), until: at(1) },
+    { id: 'week', label: t('Until Monday at 9:00'), until: at(monday) }
   ]
 }
 
@@ -34,34 +35,34 @@ export function threadMenu(summary: Summary): MenuItem[] {
   return [
     {
       id: 'new',
-      label: inWorktree ? 'Nova thread nesta worktree' : 'Nova thread nesta pasta',
+      label: inWorktree ? t('New thread in this worktree') : t('New thread in this folder'),
       disabled: worktree?.removed !== undefined || worktree?.missing
     },
     { separator: true },
     ...(archived
-      ? [{ id: 'reopen', label: 'Reabrir' }]
+      ? [{ id: 'reopen', label: t('Reopen') }]
       : [
-          { id: 'pin', label: pinned ? 'Desafixar' : 'Fixar', shortcut: 'p' },
+          { id: 'pin', label: pinned ? t('Unpin') : t('Pin'), shortcut: 'p' },
           snoozedUntil
-            ? { id: 'wake', label: 'Trazer de volta agora' }
+            ? { id: 'wake', label: t('Bring back now') }
             : busy
-              ? { id: 'snooze', label: 'Adiar', disabled: true }
-              : { label: 'Adiar', items: snoozeTimes(new Date()).map(({ id, label }) => ({ id, label })) },
-          { id: 'conclude', label: 'Concluir', shortcut: 's', disabled: busy },
-          { id: 'unread', label: 'Marcar como não lida', disabled: busy }
+              ? { id: 'snooze', label: t('Snooze'), disabled: true }
+              : { label: t('Snooze'), items: snoozeTimes(new Date()).map(({ id, label }) => ({ id, label })) },
+          { id: 'conclude', label: t('Finish'), shortcut: 's', disabled: busy },
+          { id: 'unread', label: t('Mark as unread'), disabled: busy }
         ]),
     { separator: true },
-    { id: 'rename', label: 'Renomear…' },
+    { id: 'rename', label: t('Rename…') },
     {
-      label: 'Copiar',
+      label: t('Copy'),
       items: [
-        { id: 'copy-title', label: 'Título' },
-        { id: 'copy-folder', label: 'Caminho da pasta' },
-        { id: 'copy-branch', label: 'Nome da branch', disabled: !branch }
+        { id: 'copy-title', label: t('Title') },
+        { id: 'copy-folder', label: t('Folder path') },
+        { id: 'copy-branch', label: t('Branch name'), disabled: !branch }
       ]
     },
     { separator: true },
-    { id: 'delete', label: 'Apagar…', danger: true, disabled: busy }
+    { id: 'delete', label: t('Delete…'), danger: true, disabled: busy }
   ]
 }
 
@@ -87,7 +88,7 @@ export async function runThreadMenu(
     else if (chosen === 'copy-branch') await navigator.clipboard.writeText(branch ?? '')
     else if (chosen === 'delete') await erase(id, archived)
   } catch (error) {
-    warn('Não deu certo', errorMessage(error))
+    warn(t('That did not work'), errorMessage(error))
   }
 }
 
