@@ -1,6 +1,5 @@
 {
-  "name": "brewmate",
-  "version": "0.0.1",
+  "name": "@brewmate/monorepo",
   "private": true,
   "description": "A desktop app for running coding agents side by side",
   "license": "MIT",
@@ -11,29 +10,17 @@
   },
   "bugs": "https://github.com/brewmate/brewmate/issues",
   "type": "module",
-  "main": "./out/main/index.js",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "electron-vite dev",
-    "build": "pnpm typecheck && electron-vite build",
-    "start": "electron-vite preview",
-    "typecheck": "tsc --noEmit && pnpm -r typecheck"
-  },
-  "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "catalog:",
-    "node-pty": "catalog:"
+    "dev": "pnpm --filter @brewmate/desktop dev",
+    "build": "pnpm typecheck && pnpm --filter @brewmate/desktop build",
+    "start": "pnpm --filter @brewmate/desktop start",
+    "typecheck": "pnpm -r typecheck"
   },
   "devDependencies": {
-    "@brewmate/contracts": "workspace:*",
-    "@brewmate/server": "workspace:*",
-    "@brewmate/shared": "workspace:*",
     "@types/node": "^26.6.12",
-    "@vitejs/plugin-react": "^6.4.0",
-    "electron": "^45.8.2",
-    "electron-vite": "^6.0.0",
-    "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "typescript": "^7.1.2"
   }
 }

@@ -2,14 +2,19 @@ import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
 
-const webRoot = resolve(import.meta.dirname, 'apps/web')
+const webRoot = resolve(import.meta.dirname, '../web')
 
 export default defineConfig({
-  main: {},
+  main: {
+    build: { rollupOptions: { input: resolve(import.meta.dirname, 'src/main.ts') } }
+  },
   preload: {
     build: {
       // Um preload em sandbox precisa ser CommonJS.
-      rollupOptions: { output: { format: 'cjs', entryFileNames: 'index.cjs' } }
+      rollupOptions: {
+        input: resolve(import.meta.dirname, 'src/preload.ts'),
+        output: { format: 'cjs', entryFileNames: '[name].cjs' }
+      }
     }
   },
   renderer: {

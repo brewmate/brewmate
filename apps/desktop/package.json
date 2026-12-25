@@ -1,0 +1,29 @@
+{
+  "name": "@brewmate/desktop",
+  "productName": "brewmate",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A desktop app for running coding agents side by side",
+  "type": "module",
+  "main": "./out/main/main.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "catalog:",
+    "node-pty": "catalog:"
+  },
+  "devDependencies": {
+    "@brewmate/contracts": "workspace:*",
+    "@brewmate/server": "workspace:*",
+    "@brewmate/shared": "workspace:*",
+    "@brewmate/web": "workspace:*",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-vite": "^6.0.0",
+    "vite": "^8.4.5"
+  }
+}
