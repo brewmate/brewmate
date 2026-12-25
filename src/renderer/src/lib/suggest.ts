@@ -1,4 +1,4 @@
-import type { SlashCommand } from '../../shared/types'
+import type { SlashCommand } from '../../../shared/types'
 import { citation, matchTargets, type Target } from './targets'
 
 const MAX_RESULTS = 8

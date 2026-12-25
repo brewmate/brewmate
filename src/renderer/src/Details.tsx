@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import type { Changes } from '../../shared/changes'
 import type { Limit, Summary, Usage } from '../../shared/types'
 import { Totals } from './ChangesPanel'
-import { errorMessage, folderName } from './format'
+import { errorMessage, folderName } from './lib/format'
 import { locale, t } from '../../shared/i18n'
 
 type Props = {

@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
-import { isGateway } from '../../shared/gateways'
-import { PROVIDER_NAME, PROVIDERS, type Provider } from '../../shared/types'
-import { Workspace } from './state/workspace'
+import { isGateway } from '../../../shared/gateways'
+import { PROVIDER_NAME, PROVIDERS, type Provider } from '../../../shared/types'
+import { Workspace } from '../state/workspace'
 
 export const AGENT: Record<Provider, { name: string; subject: string }> = {
   claude: { name: 'Claude Code', subject: PROVIDER_NAME.claude },

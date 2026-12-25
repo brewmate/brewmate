@@ -1,5 +1,5 @@
 import type { Summary } from '../../shared/types'
-import { ago, folderName } from './format'
+import { ago, folderName } from './lib/format'
 import { Matrix } from './Matrix'
 import { ProjectBadge } from './ProjectBadge'
 import { newest } from './state/queue'

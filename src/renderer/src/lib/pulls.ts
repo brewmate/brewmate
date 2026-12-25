@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Pull } from '../../shared/pulls'
+import type { Pull } from '../../../shared/pulls'
 import { errorMessage } from './format'
-import { t, type Label } from '../../shared/i18n'
+import { t, type Label } from '../../../shared/i18n'
 
 const STALE_MS = 60_000
 

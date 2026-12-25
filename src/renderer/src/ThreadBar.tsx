@@ -2,8 +2,8 @@ import { ArrowRight, Check, CornerUpLeft, RotateCcw, ScanSearch } from 'lucide-r
 import { useEffect, useState } from 'react'
 import type { Provider, Summary } from '../../shared/types'
 import { AgentLogo } from './AgentLogo'
-import { AGENT } from './agents'
-import { errorMessage, IS_MAC } from './format'
+import { AGENT } from './lib/agents'
+import { errorMessage, IS_MAC } from './lib/format'
 import { Working } from './Working'
 import { t, type Label } from '../../shared/i18n'
 

@@ -1,5 +1,5 @@
 import type { Summary } from '../../shared/types'
-import { errorMessage } from './format'
+import { errorMessage } from './lib/format'
 import type { MenuItem } from './Menu'
 import { warn } from './Questions'
 import { t } from '../../shared/i18n'

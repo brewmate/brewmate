@@ -1,5 +1,5 @@
-import type { Frequency, Schedule } from '../../shared/types'
-import { t, type Label } from '../../shared/i18n'
+import type { Frequency, Schedule } from '../../../shared/types'
+import { t, type Label } from '../../../shared/i18n'
 
 export const FREQUENCY: Record<Frequency, Label> = {
   hour: 'Every hour',

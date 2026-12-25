@@ -1,5 +1,5 @@
-import type { ChatItem } from '../../shared/types'
-import { t } from '../../shared/i18n'
+import type { ChatItem } from '../../../shared/types'
+import { t } from '../../../shared/i18n'
 
 type Tool = Extract<ChatItem, { kind: 'tool' }>
 

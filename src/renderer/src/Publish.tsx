@@ -2,7 +2,7 @@ import { ArrowUpFromLine, GitCommitHorizontal, GitPullRequest } from 'lucide-rea
 import { useEffect, useState } from 'react'
 import type { GitState } from '../../shared/changes'
 import type { SessionStatus } from '../../shared/types'
-import { errorMessage } from './format'
+import { errorMessage } from './lib/format'
 import { t } from '../../shared/i18n'
 
 type Props = {

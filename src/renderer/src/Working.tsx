@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { duration } from './format'
+import { duration } from './lib/format'
 import { Matrix } from './Matrix'
 import { t } from '../../shared/i18n'
 

@@ -1,7 +1,7 @@
 import { GitBranch } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import type { CreateOptions, Isolation, Summary } from '../../shared/types'
-import { errorMessage } from './format'
+import { errorMessage } from './lib/format'
 import { t } from '../../shared/i18n'
 
 /** Onde a próxima thread trabalha: sempre numa worktree, quando o projeto usa Git. */

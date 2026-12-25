@@ -1,4 +1,4 @@
-import { folderName } from './format'
+import { folderName } from './lib/format'
 
 export function ProjectBadge({ cwd }: { cwd: string }) {
   const name = folderName(cwd)

@@ -1,5 +1,5 @@
-import type { ImageAttachment, ImageType } from '../../shared/types'
-import { t } from '../../shared/i18n'
+import type { ImageAttachment, ImageType } from '../../../shared/types'
+import { t } from '../../../shared/i18n'
 
 const MAX_SIDE = 1568
 const THUMB_SIDE = 240

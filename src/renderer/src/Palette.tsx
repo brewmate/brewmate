@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Summary } from '../../shared/types'
-import { folderName } from './format'
-import { best } from './suggest'
+import { folderName } from './lib/format'
+import { best } from './lib/suggest'
 import { t } from '../../shared/i18n'
 
 export type Command = { label: string; shortcut?: string; run: () => void }

@@ -10,8 +10,8 @@ import {
   type Theme
 } from '../../shared/types'
 import { AgentRow } from './AgentRow'
-import { AGENT } from './agents'
-import { errorMessage } from './format'
+import { AGENT } from './lib/agents'
+import { errorMessage } from './lib/format'
 import { MODE_LABEL, modeDescription } from './ModePicker'
 import { Providers } from './Providers'
 import { Select, type SelectOption } from './Select'

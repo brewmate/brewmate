@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Place, Provider, SlashCommand } from '../../../shared/types'
-import type { Target } from '../targets'
-import { matchCommands, matchMentions, type Suggestion, type Token } from '../suggest'
+import type { Target } from '../lib/targets'
+import { matchCommands, matchMentions, type Suggestion, type Token } from '../lib/suggest'
 import { t } from '../../../shared/i18n'
 
 /** Os comandos demoram a abrir e quase não mudam: ficam guardados por pasta. */

@@ -1,6 +1,6 @@
 import type { Provider } from '../../shared/types'
 import { AgentLogo, AgentName } from './AgentLogo'
-import { AGENT, useProviders } from './agents'
+import { AGENT, useProviders } from './lib/agents'
 import { Choice, SelectRow } from './SettingsPage'
 import { t } from '../../shared/i18n'
 
