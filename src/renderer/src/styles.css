@@ -145,3 +145,17 @@ button.icon.push { margin-left: auto; }
 .row-actions svg { width: 14px; height: 14px; }
 .row.rename { padding: 6px; background: var(--selected); }
 .row.rename input { width: 100%; padding: 4px 8px; border: 1px solid var(--input); border-radius: 7px; background: var(--background); font-size: 13px; }
+.palette { width: min(560px, calc(100vw - 40px)); max-height: min(440px, 70vh); margin: 12vh auto auto; padding: 0; border: 1px solid var(--input); border-radius: 14px; background: var(--card); color: var(--foreground); box-shadow: 0 16px 48px rgb(0 0 0 / 30%); overflow: hidden; }
+.palette[open] { display: flex; flex-direction: column; }
+.palette::backdrop { background: rgb(0 0 0 / 35%); }
+.palette input { flex: none; padding: 13px 16px; border: 0; border-bottom: 1px solid var(--border); background: none; outline: none; }
+.palette ul { min-height: 0; margin: 0; padding: 4px; overflow-y: auto; list-style: none; }
+.palette li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 12px; border-radius: 8px; }
+.palette li[aria-selected='true'] { background: var(--selected); }
+.palette small { flex: none; color: var(--muted); font-size: 12px; }
+.palette p { padding: 4px 16px 14px; color: var(--muted); }
+.archived-toggle { flex: none; display: flex; align-items: center; gap: 6px; border: 0; padding: 6px 10px; margin-top: 8px; color: var(--muted); font-size: 13px; }
+.archived-toggle span { margin-left: auto; }
+[aria-expanded='true']:not(.picker-button, .select, .menu-item, .prompt-title, .more) > svg:last-child, details[open] > summary > .chevron { transform: rotate(90deg); }
+
+.timeline { flex: 1; overflow-y: auto; scrollbar-gutter: stable both-edges; mask-image: linear-gradient(transparent, #000 16px calc(100% - 24px), transparent); }
