@@ -18,6 +18,7 @@ import { DAYS, FREQUENCY } from './bots'
 import { errorMessage, folderName } from './format'
 import { Select } from './Select'
 import { modelOptions, modeOptions, SelectRow, Switch } from './SettingsPage'
+import { t } from '../../shared/i18n'
 
 type Props = {
   /** Ausente ao criar um bot. */
@@ -103,7 +104,7 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
     <dialog
       ref={dialog}
       className="bot-dialog"
-      aria-label={bot ? 'Editar bot' : 'Novo bot'}
+      aria-label={bot ? t('Edit bot') : t('New bot')}
       onClose={onClose}
       // O Escape daqui fecha só esta janela.
       onKeyDown={(event) => event.key === 'Escape' && event.stopPropagation()}
@@ -124,9 +125,9 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
             <AvatarPicker value={avatar} onChange={setAvatar} />
           </section>
           <div className="bot-fields">
-            <h2>{bot ? 'Editar bot' : 'Novo bot'}</h2>
+            <h2>{bot ? t('Edit bot') : t('New bot')}</h2>
             <label className="field">
-              Nome
+              {t('Name')}
               <input
                 ref={name}
                 required
@@ -136,77 +137,77 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
               />
             </label>
             <label className="field">
-              O que ele faz
+              {t('What it does')}
               <textarea
                 rows={3}
                 value={draft.role}
-                placeholder="Ex.: Cuida do backend. Antes de mudar uma API, confere quem usa."
+                placeholder={t('E.g.: Takes care of the backend. Before changing an API, checks who uses it.')}
                 onChange={(event) => set({ role: event.target.value })}
               />
             </label>
             <SelectRow
-              label="Projeto"
+              label={t('Project')}
               value={draft.cwd ?? ''}
-              options={[{ value: '', label: 'Todos os projetos' }, ...projectOptions]}
+              options={[{ value: '', label: t('All projects') }, ...projectOptions]}
               onChange={(cwd) => set({ cwd: cwd || undefined })}
             />
             <AgentRow value={draft.provider} onChange={chooseProvider} />
             <SelectRow
-              label="Modelo"
+              label={t('Model')}
               value={draft.model ?? ''}
               options={modelOptions(draft.provider, models, draft.model)}
               onChange={(model) => set({ model: model || undefined })}
             />
             <SelectRow
-              label="Permissão"
+              label={t('Permission')}
               value={draft.mode}
               options={modeOptions(draft.provider)}
               onChange={(mode) => set({ mode: mode as Mode })}
             />
             <div className="setting">
               <span className="setting-text">
-                Tarefas agendadas
-                <small>Rodam só com o Brewmate aberto. Se uma pedir aprovação, espera por você.</small>
+                {t('Scheduled tasks')}
+                <small>{t('They run only while Brewmate is open. If one needs approval, it waits for you.')}</small>
               </span>
               <button type="button" className="add-schedule" disabled={projects.length === 0} onClick={addSchedule}>
-                <Plus /> Adicionar
+                <Plus /> {t('Add')}
               </button>
             </div>
             {draft.schedules.map((schedule, index) => (
-              <fieldset key={schedule.id} aria-label={`Tarefa ${index + 1}`}>
+              <fieldset key={schedule.id} aria-label={t('Task {number}', { number: index + 1 })}>
                 <textarea
                   required
                   rows={2}
                   value={schedule.prompt}
-                  aria-label="O que fazer"
-                  placeholder="O que fazer"
+                  aria-label={t('What to do')}
+                  placeholder={t('What to do')}
                   onChange={(event) => setSchedule(schedule.id, { prompt: event.target.value })}
                 />
                 <div className="schedule-row">
                   <Select
-                    aria-label="Frequência"
+                    aria-label={t('Frequency')}
                     value={schedule.every}
-                    options={Object.entries(FREQUENCY).map(([value, label]) => ({ value, label }))}
+                    options={Object.entries(FREQUENCY).map(([value, label]) => ({ value, label: t(label) }))}
                     onChange={(every) => setSchedule(schedule.id, { every: every as Schedule['every'] })}
                   />
                   {schedule.every === 'week' && (
                     <Select
-                      aria-label="Dia"
+                      aria-label={t('Day')}
                       value={String(schedule.day)}
-                      options={DAYS.map((label, day) => ({ value: String(day), label }))}
+                      options={DAYS.map((label, day) => ({ value: String(day), label: t(label) }))}
                       onChange={(day) => setSchedule(schedule.id, { day: Number(day) })}
                     />
                   )}
                   <input
                     type="time"
                     required
-                    aria-label="Horário"
+                    aria-label={t('Time')}
                     value={schedule.time}
                     onChange={(event) => setSchedule(schedule.id, { time: event.target.value })}
                   />
                   {!draft.cwd && (
                     <Select
-                      aria-label="Projeto da tarefa"
+                      aria-label={t('Task project')}
                       value={schedule.cwd}
                       options={projectOptions}
                       onChange={(cwd) => setSchedule(schedule.id, { cwd })}
@@ -218,12 +219,12 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
                       checked={schedule.enabled}
                       onChange={(event) => setSchedule(schedule.id, { enabled: event.target.checked })}
                     />
-                    Ligada
+                    {t('On')}
                   </label>
                   <button
                     type="button"
                     className="icon push"
-                    title="Remover tarefa"
+                    title={t('Remove task')}
                     onClick={() => set({ schedules: draft.schedules.filter((item) => item !== schedule) })}
                   >
                     <Trash2 />
@@ -250,14 +251,14 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
                 )
               }
             >
-              Apagar bot
+              {t('Delete bot')}
             </button>
           )}
           <button type="button" className="push" onClick={onClose}>
-            Cancelar
+            {t('Cancel')}
           </button>
           <button className="primary" disabled={saving || !draft.name.trim()}>
-            {bot ? 'Salvar' : 'Criar bot'}
+            {bot ? t('Save') : t('Create bot')}
           </button>
         </footer>
       </form>

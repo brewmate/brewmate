@@ -1,6 +1,7 @@
 import { Dices } from 'lucide-react'
 import { COLORS, randomAvatar, SHAPES, type Avatar } from '../../shared/avatar'
 import { BotAvatar } from './BotAvatar'
+import { t, type Label } from '../../shared/i18n'
 
 type Props = { value: Avatar; onChange: (avatar: Avatar) => void }
 
@@ -8,30 +9,30 @@ type Props = { value: Avatar; onChange: (avatar: Avatar) => void }
 export function AvatarPicker({ value, onChange }: Props) {
   return (
     <div className="avatar-picker">
-      <div className="avatar-shapes" role="radiogroup" aria-label="Forma">
+      <div className="avatar-shapes" role="radiogroup" aria-label={t('Shape')}>
         {SHAPES.map((shape) => (
-          <label key={shape} title={SHAPE_NAME[shape]}>
+          <label key={shape} title={t(SHAPE_NAME[shape])}>
             <input
               type="radio"
               name="avatar-shape"
-              aria-label={SHAPE_NAME[shape]}
+              aria-label={t(SHAPE_NAME[shape])}
               checked={value.shape === shape}
               onChange={() => onChange({ ...value, shape })}
             />
             <BotAvatar avatar={{ ...value, shape }} />
           </label>
         ))}
-        <button type="button" title="Sortear" aria-label="Sortear" onClick={() => onChange(another(value))}>
+        <button type="button" title={t('Shuffle')} aria-label={t('Shuffle')} onClick={() => onChange(another(value))}>
           <Dices />
         </button>
       </div>
-      <div className="avatar-colors" role="radiogroup" aria-label="Cor">
+      <div className="avatar-colors" role="radiogroup" aria-label={t('Color')}>
         {COLORS.map((color) => (
-          <label key={color} title={COLOR_NAME[color]}>
+          <label key={color} title={t(COLOR_NAME[color])}>
             <input
               type="radio"
               name="avatar-color"
-              aria-label={COLOR_NAME[color]}
+              aria-label={t(COLOR_NAME[color])}
               checked={value.color === color}
               onChange={() => onChange({ ...value, color })}
             />
@@ -49,33 +50,33 @@ function another(current: Avatar): Avatar {
   return next.shape === current.shape ? another(current) : next
 }
 
-const SHAPE_NAME: Record<Avatar['shape'], string> = {
-  cuia: 'Cuia',
-  porongo: 'Porongo',
-  folha: 'Folha',
-  gota: 'Gota',
-  sol: 'Sol',
-  nuvem: 'Nuvem',
-  flor: 'Flor',
-  cogumelo: 'Cogumelo',
-  estrela: 'Estrela',
-  pedra: 'Pedra',
-  favo: 'Favo',
-  chaleira: 'Chaleira',
-  bergamota: 'Bergamota',
-  cacto: 'Cacto'
+const SHAPE_NAME: Record<Avatar['shape'], Label> = {
+  cuia: 'Mate cup',
+  porongo: 'Gourd',
+  folha: 'Leaf',
+  gota: 'Drop',
+  sol: 'Sun',
+  nuvem: 'Cloud',
+  flor: 'Flower',
+  cogumelo: 'Mushroom',
+  estrela: 'Star',
+  pedra: 'Stone',
+  favo: 'Honeycomb',
+  chaleira: 'Kettle',
+  bergamota: 'Tangerine',
+  cacto: 'Cactus'
 }
 
-const COLOR_NAME: Record<Avatar['color'], string> = {
-  papel: 'Papel',
-  barro: 'Barro',
-  vermelho: 'Vermelho',
-  laranja: 'Laranja',
-  amarelo: 'Amarelo',
-  erva: 'Erva',
-  menta: 'Menta',
-  azul: 'Azul',
-  roxo: 'Roxo',
-  rosa: 'Rosa',
-  cinza: 'Cinza'
+const COLOR_NAME: Record<Avatar['color'], Label> = {
+  papel: 'Paper',
+  barro: 'Clay',
+  vermelho: 'Red',
+  laranja: 'Orange',
+  amarelo: 'Yellow',
+  erva: 'Yerba',
+  menta: 'Mint',
+  azul: 'Blue',
+  roxo: 'Purple',
+  rosa: 'Pink',
+  cinza: 'Gray'
 }
