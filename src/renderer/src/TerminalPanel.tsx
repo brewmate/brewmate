@@ -5,6 +5,7 @@ import { RotateCw, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { TerminalEvent } from '../../shared/types'
 import { TERMINAL_KEY, errorMessage, folderName } from './format'
+import { t } from '../../shared/i18n'
 
 const MIN_HEIGHT = 120
 
@@ -111,17 +112,17 @@ export function TerminalPanel({ id, cwd, branch, height, onHeight, onClose }: Pr
         </span>
         {exited !== undefined && (
           <button className="terminal-restart" onClick={() => setRun(run + 1)}>
-            <RotateCw /> Encerrado ({exited}). Abrir outro
+            <RotateCw /> {t('Ended ({code}). Open another', { code: exited })}
           </button>
         )}
         <button
           className="icon push"
-          title="Encerrar o shell"
+          title={t('End the shell')}
           onClick={() => void window.ade.closeTerminal(id).then(onClose)}
         >
           <Trash2 />
         </button>
-        <button className="icon" title={`Esconder o terminal (${TERMINAL_KEY})`} onClick={onClose}>
+        <button className="icon" title={t('Hide the terminal ({keys})', { keys: TERMINAL_KEY })} onClick={onClose}>
           <X />
         </button>
       </header>
