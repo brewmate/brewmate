@@ -2,6 +2,7 @@ import { GitBranch } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import type { CreateOptions, Isolation, Summary } from '../../shared/types'
 import { errorMessage } from './format'
+import { t } from '../../shared/i18n'
 
 /** Onde a próxima thread trabalha: sempre numa worktree, quando o projeto usa Git. */
 export type Where =
@@ -95,21 +96,21 @@ export function WorktreeBar({ summary }: { summary: Summary }) {
       <GitBranch />
       {removed ? (
         <span>
-          Worktree removida.
-          {removed.kept.length > 0 && ` Branch mantida: ${removed.kept.join(', ')}`}
+          {t('Worktree removed.')}
+          {removed.kept.length > 0 && t(' Branch kept: {branches}', { branches: removed.kept.join(', ') })}
         </span>
       ) : missing ? (
         <span className="error" title={path}>
-          A pasta da worktree não foi encontrada.
+          {t('The worktree folder was not found.')}
         </span>
       ) : (
         <span className="truncate" title={path}>
-          Worktree própria · {branch ?? 'HEAD destacado'}
+          {t('Own worktree · {branch}', { branch: branch ?? t('detached HEAD') })}
         </span>
       )}
       {!removed && archived && status === 'idle' && (
         <button className="danger" disabled={busy} onClick={() => void remove()}>
-          Remover worktree
+          {t('Remove worktree')}
         </button>
       )}
       {error && (
