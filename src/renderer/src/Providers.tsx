@@ -5,16 +5,16 @@ import { AgentLogo } from './AgentLogo'
 import { errorMessage } from './format'
 import { Choice } from './SettingsPage'
 import { Workspace } from './workspace'
+import { t } from '../../shared/i18n'
 
 /** Conectar serviços que dão acesso a outros modelos; cada um conectado vira uma opção de agente. */
 export function Providers() {
   const { gateways } = useContext(Workspace)
   return (
     <section id="provedores">
-      <h2>Provedores</h2>
+      <h2>{t('Providers')}</h2>
       <p className="settings-note">
-        Conecte um serviço para usar os modelos dele como agente. Quem trabalha na pasta é o Claude Code, e o uso é
-        cobrado pelo serviço.
+        {t('Connect a service to use its models as an agent. Claude Code does the work in the folder, and the service charges for the usage.')}
       </p>
       {(Object.keys(GATEWAYS) as Gateway[]).map((id) => (
         <ProviderRow key={id} id={id} info={gateways[id]} />
@@ -41,18 +41,18 @@ function ProviderRow({ id, info }: { id: Gateway; info?: GatewayInfo }) {
         <span className="setting-text">
           {PROVIDER_NAME[id]}
           <small>
-            {info ? ['Conectado', plan, `chave …${info.hint}`].filter(Boolean).join(' · ') : description}
+            {info ? [t('Connected'), plan && t(plan), t('key …{hint}', { hint: info.hint })].filter(Boolean).join(' · ') : t(description)}
           </small>
         </span>
         {!editing && (
           <span className="provider-actions">
             {info && (
               <button type="button" className="danger" onClick={disconnect}>
-                Desconectar
+                {t('Disconnect')}
               </button>
             )}
             <button type="button" onClick={() => setEditing(true)}>
-              {info ? 'Trocar chave' : 'Conectar'}
+              {info ? t('Change key') : t('Connect')}
             </button>
           </span>
         )}
@@ -101,9 +101,9 @@ function KeyForm({ id, plan: current, onClose }: { id: Gateway; plan?: GatewayPl
         onClose()
       }}
     >
-      {plans && plan && <Choice label="Como você paga" options={plans} value={plan} onChange={setPlan} />}
+      {plans && plan && <Choice label={t('How you pay')} options={plans.map(([value, label]) => [value, t(label)])} value={plan} onChange={setPlan} />}
       <label className="field">
-        Chave de API
+        {t('API key')}
         <input
           type="password"
           autoFocus
@@ -116,9 +116,9 @@ function KeyForm({ id, plan: current, onClose }: { id: Gateway; plan?: GatewayPl
           onChange={(event) => setKey(event.target.value)}
         />
         <small>
-          Fica cifrada neste computador.{' '}
+          {t('Encrypted on this computer.')}{' '}
           <a href={keysUrl} target="_blank" rel="noreferrer">
-            Criar uma chave no {name}
+            {t('Create a key at {name}', { name })}
           </a>
         </small>
       </label>
@@ -129,10 +129,10 @@ function KeyForm({ id, plan: current, onClose }: { id: Gateway; plan?: GatewayPl
       )}
       <div className="provider-actions">
         <button type="button" onClick={onClose}>
-          Cancelar
+          {t('Cancel')}
         </button>
         <button className="primary" disabled={checking || !key.trim()}>
-          {checking ? 'Conferindo a chave…' : 'Conectar'}
+          {checking ? t('Checking the key…') : t('Connect')}
         </button>
       </div>
     </form>

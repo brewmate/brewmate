@@ -1,29 +1,30 @@
+import type { Label } from './i18n'
 import type { Gateway, GatewayPlan } from './types'
 
 /** Serviços que dão acesso a vários modelos com uma chave. Quem trabalha na pasta é o Claude Code. */
 export const GATEWAYS: Record<
   Gateway,
   {
-    description: string
+    description: Label
     /** Onde a pessoa cria a chave. */
     keysUrl: string
     keyExample: string
     /** Quando há mais de um jeito de pagar, cada um tem os próprios modelos. */
-    plans?: [GatewayPlan, string][]
+    plans?: [GatewayPlan, Label][]
   }
 > = {
   openrouter: {
-    description: 'Modelos de vários fornecedores, pagos com os créditos da sua conta.',
+    description: 'Models from several vendors, paid with the credits in your account.',
     keysUrl: 'https://openrouter.ai/settings/keys',
     keyExample: 'sk-or-…'
   },
   opencode: {
-    description: 'Modelos escolhidos pela equipe do OpenCode, por créditos ou pela assinatura Go.',
+    description: 'Models chosen by the OpenCode team, with credits or the Go subscription.',
     keysUrl: 'https://opencode.ai/docs/console/harnesses/#get-an-api-key',
     keyExample: 'oc_sk_…',
     plans: [
-      ['credits', 'Créditos'],
-      ['go', 'Assinatura Go']
+      ['credits', 'Credits'],
+      ['go', 'Go subscription']
     ]
   }
 }

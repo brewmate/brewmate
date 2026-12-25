@@ -2,6 +2,7 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { isGateway } from '../shared/gateways'
 import type { ConnectedGateways, Gateway } from '../shared/types'
 import { checkKey, parseAccess, type GatewayAccess } from './agent/gateway'
+import { t } from '../shared/i18n'
 
 /** O cofre do sistema; separado para esta classe não depender do Electron. */
 export type Vault = {
@@ -37,7 +38,7 @@ export class Gateways {
         this.connected.set(id, parseAccess(id, key, saved.plan))
       } catch (error) {
         // A chave continua no disco: o cofre pode só estar bloqueado agora.
-        console.error(`Não foi possível abrir a chave de ${id}`, error)
+        console.error(`Could not open the key for ${id}`, error)
       }
     }
   }
@@ -56,7 +57,7 @@ export class Gateways {
   async connect(id: Gateway, key: unknown, plan: unknown): Promise<void> {
     const access = parseAccess(id, key, plan)
     if (!(await this.vault.available())) {
-      throw new Error('O cofre de senhas do sistema não está disponível, então não guardei a chave.')
+      throw new Error(t('The system keychain is not available, so I did not save the key.'))
     }
     await checkKey(access)
     const data = await this.vault.encrypt(access.key)
