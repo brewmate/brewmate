@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Place, Provider, SlashCommand } from '../../shared/types'
 import type { Target } from './targets'
 import { matchCommands, matchMentions, type Suggestion, type Token } from './suggest'
+import { t } from '../../shared/i18n'
 
 /** Os comandos demoram a abrir e quase não mudam: ficam guardados por pasta. */
 const commandCache = new Map<string, Promise<SlashCommand[]>>()
@@ -45,9 +46,9 @@ export function useSuggestions(token: Token | null, place: Place, provider: Prov
   }, [kind])
 
   if (!token) return { suggestions: [] }
-  if (failed) return { suggestions: token.kind === 'file' ? matchMentions(targets, [], token.query) : [], note: 'Não foi possível carregar a lista.' }
+  if (failed) return { suggestions: token.kind === 'file' ? matchMentions(targets, [], token.query) : [], note: t('Could not load the list.') }
   if (token.kind === 'file') {
-    return { suggestions: matchMentions(targets, files ?? [], token.query), note: files ? undefined : 'Carregando…' }
+    return { suggestions: matchMentions(targets, files ?? [], token.query), note: files ? undefined : t('Loading…') }
   }
-  return commands ? { suggestions: matchCommands(commands, token.query) } : { suggestions: [], note: 'Carregando…' }
+  return commands ? { suggestions: matchCommands(commands, token.query) } : { suggestions: [], note: t('Loading…') }
 }

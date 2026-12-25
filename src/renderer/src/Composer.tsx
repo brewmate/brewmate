@@ -9,6 +9,7 @@ import { StopButton } from './StopButton'
 import { mention, tokenAt } from './suggest'
 import { mentionsIn, targetKey, type Target } from './targets'
 import { useSuggestions } from './useSuggestions'
+import { t } from '../../shared/i18n'
 
 const MAX_IMAGES = 8
 /** Se o agente não reagir nesse tempo, dá para pedir de novo. */
@@ -119,7 +120,7 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
       const all = [...latest.current.images, ...read]
       setDraft({
         images: all.slice(0, MAX_IMAGES),
-        error: all.length > MAX_IMAGES ? `São no máximo ${MAX_IMAGES} imagens por mensagem.` : undefined
+        error: all.length > MAX_IMAGES ? t('At most {max} images per message.', { max: MAX_IMAGES }) : undefined
       })
     } catch (cause) {
       setDraft({ error: errorMessage(cause) })
@@ -143,7 +144,7 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
     const value = text.trim()
     if (empty || blocked || sending) return
     if (prompt && images.length > 0) {
-      return setDraft({ error: 'Responda ao pedido acima antes de enviar imagens.' })
+      return setDraft({ error: t('Answer the request above before sending images.') })
     }
     setSending(true)
     setDraft({ error: undefined })
@@ -159,12 +160,12 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
   }
 
   const placeholder = disabledReason ?? (blocked
-    ? 'Responda à pergunta acima para continuar'
+    ? t('Answer the question above to continue')
     : prompt
-      ? 'Escreva para negar e dizer o que fazer em vez disso'
+      ? t('Write to deny and say what to do instead')
       : engineOf(provider) === 'claude'
-        ? 'Peça qualquer coisa. @ chama um bot ou cita algo, / abre comandos'
-        : 'Peça qualquer coisa. @ chama um bot ou cita algo')
+        ? t('Ask for anything. @ calls a bot or mentions something, / opens commands')
+        : t('Ask for anything. @ calls a bot or mentions something'))
 
   return (
     <div
@@ -180,7 +181,7 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
       {token && (suggestions.length > 0 || note) && (
         <div className="suggestions">
           {note && <p>{note}</p>}
-          <ul id={listId} role="listbox" aria-label={token.kind === 'file' ? 'Citar' : 'Comandos'}>
+          <ul id={listId} role="listbox" aria-label={token.kind === 'file' ? t('Mention') : t('Commands')}>
             {suggestions.map(({ value, label, detail, target }, index) => (
               <li
                 key={target ? targetKey(target) : value}
@@ -206,10 +207,10 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
         <div className="attachments">
           {images.map(({ thumb }, index) => (
             <span key={index}>
-              <img src={thumb} alt={`Imagem ${index + 1}`} />
+              <img src={thumb} alt={t('Image {number}', { number: index + 1 })} />
               <button
-                title="Remover imagem"
-                aria-label={`Remover imagem ${index + 1}`}
+                title={t('Remove image')}
+                aria-label={t('Remove image {number}', { number: index + 1 })}
                 onClick={() => setDraft({ images: images.filter((_, position) => position !== index) })}
               >
                 <X />
@@ -221,8 +222,8 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
       <div className="composer-input">
         <button
           className="icon attach"
-          title="Anexar imagens ou citar arquivos"
-          aria-label="Anexar"
+          title={t('Attach images or mention files')}
+          aria-label={t('Attach')}
           disabled={blocked || prompt !== undefined}
           onClick={() => files.current?.click()}
         >
@@ -249,7 +250,7 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
           aria-expanded={suggestions.length > 0}
           aria-controls={listId}
           aria-activedescendant={suggestions.length > 0 ? `${listId}-${chosen}` : undefined}
-          aria-label="Mensagem"
+          aria-label={t('Message')}
           placeholder={placeholder}
           onChange={(event) => {
             setDraft({ text: event.target.value, error: undefined })
@@ -299,7 +300,7 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
         ) : (
           <button
             className="round"
-            title={prompt ? 'Negar e enviar' : 'Enviar'}
+            title={prompt ? t('Deny and send') : t('Send')}
             disabled={empty || blocked || sending}
             onClick={() => void send()}
           >

@@ -1,4 +1,5 @@
 import type { ImageAttachment, ImageType } from '../../shared/types'
+import { t } from '../../shared/i18n'
 
 const MAX_SIDE = 1568
 const THUMB_SIDE = 240
@@ -9,7 +10,7 @@ export const isImage = (file: File): boolean => /^image\/(png|jpeg|webp|gif)$/.t
 /** Reduz ao tamanho que os modelos aproveitam e faz a miniatura da thread. */
 export async function readImage(file: File): Promise<ImageAttachment> {
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error(`Não consegui ler a imagem ${file.name}.`)
+    throw new Error(t('Could not read the image {name}.', { name: file.name }))
   })
   const thumb = draw(bitmap, THUMB_SIDE).toDataURL('image/webp', 0.8)
   const canvas = draw(bitmap, MAX_SIDE)
