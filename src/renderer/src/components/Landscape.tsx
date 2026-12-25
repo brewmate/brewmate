@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { porongal } from './lib/porongal'
+import { porongal } from '../lib/porongal'
 
 /** Lado de cada ponto da grade, em pixels de CSS. */
 const CELL = 3

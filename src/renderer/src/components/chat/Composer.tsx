@@ -4,7 +4,7 @@ import { engineOf, type ImageAttachment, type Mention, type Place, type Prompt, 
 import { BotAvatar } from '../bots/BotAvatar'
 import { errorMessage } from '../../lib/format'
 import { isImage, readImage } from '../../lib/images'
-import { ProjectBadge } from '../../ProjectBadge'
+import { ProjectBadge } from '../ProjectBadge'
 import { StopButton } from './StopButton'
 import { mention, tokenAt } from '../../lib/suggest'
 import { mentionsIn, targetKey, type Target } from '../../lib/targets'

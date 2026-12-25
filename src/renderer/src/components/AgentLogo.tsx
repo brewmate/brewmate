@@ -1,5 +1,5 @@
-import type { Provider } from '../../shared/types'
-import { AGENT } from './lib/agents'
+import type { Provider } from '../../../shared/types'
+import { AGENT } from '../lib/agents'
 
 /** As marcas de cada agente, só para dizer qual agente é. */
 export function AgentLogo({ provider }: { provider: Provider }) {

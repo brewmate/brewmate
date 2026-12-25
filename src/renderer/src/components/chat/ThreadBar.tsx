@@ -1,7 +1,7 @@
 import { ArrowRight, Check, CornerUpLeft, RotateCcw, ScanSearch } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Provider, Summary } from '../../../../shared/types'
-import { AgentLogo } from '../../AgentLogo'
+import { AgentLogo } from '../AgentLogo'
 import { AGENT } from '../../lib/agents'
 import { errorMessage, IS_MAC } from '../../lib/format'
 import { Working } from './Working'
