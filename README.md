@@ -29,6 +29,8 @@ and no Brewmate server.
 - **Pull requests.** Commit, push and open a pull request, and follow the ones that involve you.
 - **Bots.** Give an agent a role and a memory, call it with `@` in any thread, or put it on a schedule. Schedules run
   while the app is open.
+- **Dictation.** Speak and watch the message take shape, with the microphone in use on screen. The transcription runs on
+  your Mac (macOS 26 or later).
 - **English and Portuguese.** The interface follows your system language, or the one you choose in Settings.
 - **Terminal.** A shell for each thread, in the folder where the agent is working.
 
@@ -45,7 +47,8 @@ and no Brewmate server.
 ## Run it
 
 You need [Node.js](https://nodejs.org) 22.12 or later, [pnpm](https://pnpm.io) and Git. The pull request list also needs the
-[GitHub CLI](https://cli.github.com), signed in.
+[GitHub CLI](https://cli.github.com), signed in. Dictation inside the app needs Xcode 26 or later to compile; without it, the
+microphone button opens the macOS Dictation.
 
 ```bash
 git clone https://github.com/brewmate/brewmate.git
@@ -60,6 +63,9 @@ See the [shortcuts](docs/user/shortcuts.md) once it is open.
 
 Threads, bots, settings and worktrees stay on your computer. On macOS they are in
 `~/Library/Application Support/Brewmate`. API keys are encrypted with the system keychain through Electron's `safeStorage`.
+
+Dictation is transcribed on the Mac and the audio is not saved. macOS downloads each language from Apple the first time you
+use it.
 
 Agents still talk to their own providers, as they do in a terminal. Brewmate also contacts OpenRouter or OpenCode when you
 connect them, and GitHub through your own `gh` and `git`.
