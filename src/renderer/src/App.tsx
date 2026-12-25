@@ -18,7 +18,8 @@ import { ChangesPanel } from './components/diffs/ChangesPanel'
 import { formatComments, type LineComment } from './lib/comments'
 import { Composer } from './components/chat/Composer'
 import { Details } from './components/chat/Details'
-import { IS_MAC, TERMINAL_KEY, folderName } from './lib/format'
+import { errorMessage, IS_MAC, TERMINAL_KEY, folderName } from './lib/format'
+import { warn } from './lib/questions'
 import { Inbox } from './components/Inbox'
 import { Logo } from './components/Logo'
 import { ModePicker } from './components/chat/ModePicker'
@@ -147,7 +148,12 @@ export function App() {
 
   /** `start` leva à tela de nova thread do projeto. */
   const addProject = async (start = true) => {
-    const cwd = await window.ade.addProject()
+    let cwd: string | null
+    try {
+      cwd = await window.ade.addProject()
+    } catch (error) {
+      return warn(t('Could not add the project'), errorMessage(error))
+    }
     if (!cwd) return
     dispatch({ type: 'project', cwd })
     if (!start) return

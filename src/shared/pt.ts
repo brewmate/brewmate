@@ -145,6 +145,7 @@ export const pt = {
   Context: 'Contexto',
   'Conversations chosen by the person:\n\n{threads}': 'Conversas escolhidas pela pessoa:\n\n{threads}',
   Copy: 'Copiar',
+  'Could not add the project': 'Não foi possível adicionar o projeto',
   'Could not change the mode.\n{detail}': 'Não foi possível trocar o modo.\n{detail}',
   'Could not change the model.\n{detail}': 'Não foi possível trocar o modelo.\n{detail}',
   'Could not create the worktree. {message}': 'Não foi possível criar a worktree. {message}',
