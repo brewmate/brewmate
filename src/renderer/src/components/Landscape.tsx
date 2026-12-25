@@ -64,7 +64,8 @@ export function Landscape({ place }: { place?: 'quiet' | 'low' }) {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => draw(canvas))
     }
-    const observer = new ResizeObserver(redraw)
+    // Já neste quadro: um depois, o desenho antigo apareceria esticado no tamanho novo.
+    const observer = new ResizeObserver(() => draw(canvas))
     observer.observe(canvas)
     const theme = matchMedia('(prefers-color-scheme: dark)')
     theme.addEventListener('change', redraw)
