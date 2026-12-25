@@ -31,7 +31,7 @@ import { Conversations } from './orchestration/conversations'
 import { forgetModels, listCommands, listGatewayModels, listModels } from './provider/models'
 import { currentBranch, isolation } from './git/worktrees'
 import type { PullPrompt, PullRef } from '@brewmate/contracts/pulls'
-import { isGateway } from '@brewmate/shared/gateways'
+import { isGateway } from '../shared/gateways'
 import { Bots } from './bots/bots'
 import { Gateways } from './provider/gateways'
 import { fetchPullBranch, listPulls, projectOf, pullContext, readPull } from './pullRequest/pulls'
@@ -43,7 +43,7 @@ import { listFiles } from './workspace/files'
 import { forget, notify, setNotifyPreferences } from './notify'
 import { Projects } from './workspace/projects'
 import { commit, gitState, pullRequestUrl, push } from './git/publish'
-import { getLanguage, languageOf, setLanguage, t } from '@brewmate/shared/i18n'
+import { getLanguage, languageOf, setLanguage, t } from '../shared/i18n'
 
 app.setName('Brewmate')
 

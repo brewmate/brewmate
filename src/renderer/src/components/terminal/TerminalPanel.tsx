@@ -5,7 +5,7 @@ import { RotateCw, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { TerminalEvent } from '@brewmate/contracts/types'
 import { TERMINAL_KEY, errorMessage, folderName } from '../../lib/format'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../../shared/i18n'
 
 const MIN_HEIGHT = 120
 

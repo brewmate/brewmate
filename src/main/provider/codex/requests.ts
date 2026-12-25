@@ -8,7 +8,7 @@ import type {
   PermissionsApprovalParams,
   UserInputParams
 } from './protocol'
-import { t, type Label } from '@brewmate/shared/i18n'
+import { t, type Label } from '../../../shared/i18n'
 
 /** Um pedido do Codex: o que mostrar à pessoa e o que responder a ele. */
 export type Ask =

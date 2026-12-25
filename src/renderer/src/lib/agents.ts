@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { isGateway } from '@brewmate/shared/gateways'
+import { isGateway } from '../../../shared/gateways'
 import { PROVIDER_NAME, PROVIDERS, type Provider } from '@brewmate/contracts/types'
 import { Workspace } from '../state/workspace'
 

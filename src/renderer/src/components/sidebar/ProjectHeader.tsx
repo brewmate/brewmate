@@ -4,7 +4,7 @@ import { Matrix } from '../ui/Matrix'
 import { ProjectBadge } from '../ProjectBadge'
 import { newest } from '../../state/queue'
 import { rowState, useNow } from './Sidebar'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../../shared/i18n'
 
 const MAX_THREADS = 5
 

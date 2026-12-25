@@ -3,7 +3,7 @@ import { lstat, readFile, readlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Changes, DiffLine, FileChange, FileDiff, FileStatus } from '@brewmate/contracts/changes'
 import { agentEnv } from '../process/env'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../shared/i18n'
 
 const MAX_FILES = 500
 const MAX_UNTRACKED_BYTES = 1_000_000

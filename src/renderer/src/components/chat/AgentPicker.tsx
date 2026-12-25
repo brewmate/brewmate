@@ -1,12 +1,12 @@
 import { Plus } from 'lucide-react'
 import { useContext } from 'react'
-import { GATEWAYS } from '@brewmate/shared/gateways'
+import { GATEWAYS } from '../../../../shared/gateways'
 import type { Provider } from '@brewmate/contracts/types'
 import { AgentLogo, AgentName } from '../AgentLogo'
 import { AGENT, useProviders } from '../../lib/agents'
 import { Option, Picker } from '../ui/Picker'
 import { Workspace } from '../../state/workspace'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../../shared/i18n'
 
 type Props = { value: Provider; onChange: (provider: Provider) => void }
 

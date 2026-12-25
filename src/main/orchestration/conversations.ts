@@ -25,7 +25,7 @@ import type {
   Summary,
   Worktree
 } from '@brewmate/contracts/types'
-import { isGateway } from '@brewmate/shared/gateways'
+import { isGateway } from '../../shared/gateways'
 import { engineOf, MODES, type Gateway } from '@brewmate/contracts/types'
 import type { AgentSession, SavedSession } from '../provider/agent-session'
 import { getChanges, getPatch } from '../git/changes'
@@ -42,7 +42,7 @@ import {
   inspectWorktree,
   removeWorktree
 } from '../git/worktrees'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../shared/i18n'
 
 const SAVE_DELAY_MS = 500
 const MAX_SAVE_DELAY_MS = 5000

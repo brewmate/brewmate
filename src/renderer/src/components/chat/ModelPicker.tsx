@@ -1,11 +1,11 @@
 import { useCallback, useContext, useEffect, useState } from 'react'
-import { isGateway } from '@brewmate/shared/gateways'
+import { isGateway } from '../../../../shared/gateways'
 import type { ModelOption, Provider } from '@brewmate/contracts/types'
 import { AgentName } from '../AgentLogo'
 import { modelName } from '../../lib/format'
 import { Option, Picker } from '../ui/Picker'
 import { Workspace } from '../../state/workspace'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../../shared/i18n'
 
 /** A entrada da lista que representa o padrão da pessoa. */
 const DEFAULT = 'default'

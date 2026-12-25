@@ -15,7 +15,7 @@ import { agentEnv, findClaude } from '../process/env'
 import { defaultModel, gatewayEnv, type GatewayAccess } from './gateway'
 import { MessageQueue } from './message-queue'
 import { buildPrompt, toPermissionResult } from './permissions'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../shared/i18n'
 
 const MAX_RESULT_CHARS = 20_000
 /** Sem Bash: leem sem pedir aprovação e não têm como gravar. */

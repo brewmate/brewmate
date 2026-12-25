@@ -10,7 +10,7 @@ import { needsYou, newest } from '../state/queue'
 import { Matrix } from './ui/Matrix'
 import { ProjectBadge } from './ProjectBadge'
 import { rowState, useNow } from './sidebar/Sidebar'
-import { t, type Label } from '@brewmate/shared/i18n'
+import { t, type Label } from '../../../shared/i18n'
 
 type Props = {
   conversations: Summary[]

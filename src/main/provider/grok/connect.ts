@@ -2,7 +2,7 @@ import { AppServer, type Cli } from '../codex/app-server'
 import { findGrok } from '../codex/find-codex'
 import { agentEnv } from '../../process/env'
 import type { InitializeResponse } from './protocol'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../shared/i18n'
 
 const HANDSHAKE_MS = 30_000
 

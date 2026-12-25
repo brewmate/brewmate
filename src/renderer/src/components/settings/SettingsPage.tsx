@@ -17,7 +17,7 @@ import { Providers } from './Providers'
 import { Select, type SelectOption } from '../ui/Select'
 import { useLanguage } from '../../i18n/useLanguage'
 import { Workspace } from '../../state/workspace'
-import { t, type Label } from '@brewmate/shared/i18n'
+import { t, type Label } from '../../../../shared/i18n'
 
 const THEMES: [Theme, Label][] = [
   ['system', 'System'],

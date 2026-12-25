@@ -3,7 +3,7 @@ import type { Bot, Mention, Summary } from '@brewmate/contracts/types'
 import { folderName } from './format'
 import { mention } from './suggest'
 import { newest } from '../state/queue'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../shared/i18n'
 
 /** Com quem ou sobre o que dá para falar além de arquivos: bots, threads e projetos. */
 export type Target = { name: string; detail: string; ref: Mention; avatar?: Avatar }

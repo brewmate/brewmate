@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import type { GitState } from '@brewmate/contracts/changes'
 import type { SessionStatus } from '@brewmate/contracts/types'
 import { errorMessage } from '../../lib/format'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../../shared/i18n'
 
 type Props = {
   id: string

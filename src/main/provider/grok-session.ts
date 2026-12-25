@@ -18,7 +18,7 @@ import type {
 } from './grok/protocol'
 import { buildAsk, fullCall } from './grok/requests'
 import { describeTool, toolFailed, toolResult } from './grok/tools'
-import { t, type Label } from '@brewmate/shared/i18n'
+import { t, type Label } from '../../shared/i18n'
 
 const MAX_RESULT_CHARS = 20_000
 const HANDSHAKE_MS = 30_000

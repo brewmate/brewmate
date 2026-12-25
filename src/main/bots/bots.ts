@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { join } from 'node:path'
 import { isAvatar } from '@brewmate/contracts/avatar'
 import { isProvider, MODES, type Bot, type BotInput, type Schedule } from '@brewmate/contracts/types'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../shared/i18n'
 
 const MAX_NAME = 40
 const MAX_ROLE = 8000

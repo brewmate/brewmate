@@ -1,5 +1,5 @@
 import type { ImageAttachment, ImageType } from '@brewmate/contracts/types'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../shared/i18n'
 
 const MAX_SIDE = 1568
 const THUMB_SIDE = 240

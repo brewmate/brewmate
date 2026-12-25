@@ -1,8 +1,8 @@
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { isGateway } from '@brewmate/shared/gateways'
+import { isGateway } from '../../shared/gateways'
 import type { ConnectedGateways, Gateway } from '@brewmate/contracts/types'
 import { checkKey, parseAccess, type GatewayAccess } from './gateway'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../shared/i18n'
 
 /** O cofre do sistema; separado para esta classe não depender do Electron. */
 export type Vault = {

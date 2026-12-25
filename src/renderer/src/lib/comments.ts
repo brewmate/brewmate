@@ -1,4 +1,4 @@
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../shared/i18n'
 
 export type LineComment = {
   conversation: string

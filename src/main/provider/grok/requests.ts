@@ -1,7 +1,7 @@
 import type { Prompt, PromptAnswer } from '@brewmate/contracts/types'
 import type { PermissionParams, PlanParams, QuestionParams, ToolCall } from './protocol'
 import { describeTool } from './tools'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../shared/i18n'
 
 /** Um pedido do Grok: o que mostrar à pessoa e o que responder a ele. */
 export type Ask =

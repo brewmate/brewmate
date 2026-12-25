@@ -1,5 +1,5 @@
 import type { Frequency, Schedule } from '@brewmate/contracts/types'
-import { t, type Label } from '@brewmate/shared/i18n'
+import { t, type Label } from '../../../shared/i18n'
 
 export const FREQUENCY: Record<Frequency, Label> = {
   hour: 'Every hour',

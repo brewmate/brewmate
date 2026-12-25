@@ -1,5 +1,5 @@
 import { useDisplayPath } from '../../state/workspace'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../../shared/i18n'
 
 type Change = {
   path: string

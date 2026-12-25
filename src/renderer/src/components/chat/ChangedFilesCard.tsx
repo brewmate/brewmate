@@ -1,10 +1,10 @@
 import { FileDiff } from 'lucide-react'
 import { useContext } from 'react'
-import { editedFiles } from '@brewmate/shared/edits'
+import { editedFiles } from '../../../../shared/edits'
 import type { ChatItem } from '@brewmate/contracts/types'
 import { folderName } from '../../lib/format'
 import { useDisplayPath, Workspace } from '../../state/workspace'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../../shared/i18n'
 
 const MAX_SHOWN = 5
 

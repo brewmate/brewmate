@@ -1,4 +1,4 @@
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../shared/i18n'
 
 export const folderName = (path: string): string => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
 

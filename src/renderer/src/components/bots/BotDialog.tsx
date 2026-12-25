@@ -18,7 +18,7 @@ import { DAYS, FREQUENCY } from '../../lib/bots'
 import { errorMessage, folderName } from '../../lib/format'
 import { Select } from '../ui/Select'
 import { modelOptions, modeOptions, SelectRow, Switch } from '../settings/SettingsPage'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../../shared/i18n'
 
 type Props = {
   /** Ausente ao criar um bot. */

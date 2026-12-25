@@ -7,7 +7,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import type { Isolation } from '@brewmate/contracts/types'
 import { agentEnv } from '../process/env'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../shared/i18n'
 
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 const MAX_LISTED = 8

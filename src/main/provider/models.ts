@@ -5,7 +5,7 @@ import { agentEnv, findClaude } from '../process/env'
 import { gatewayModels, type GatewayAccess } from './gateway'
 import { initialize, startGrok } from './grok/connect'
 import { MessageQueue } from './message-queue'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../shared/i18n'
 
 const TIMEOUT_MS = 30_000
 const cache = new Map<Provider | GatewayAccess, Promise<ModelOption[]>>()

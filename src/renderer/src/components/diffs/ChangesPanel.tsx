@@ -5,7 +5,7 @@ import type { SessionStatus } from '@brewmate/contracts/types'
 import type { LineComment } from '../../lib/comments'
 import { errorMessage } from '../../lib/format'
 import { Publish } from './Publish'
-import { t, type Label } from '@brewmate/shared/i18n'
+import { t, type Label } from '../../../../shared/i18n'
 
 export function Totals({ additions, deletions }: { additions: number; deletions: number }) {
   return (

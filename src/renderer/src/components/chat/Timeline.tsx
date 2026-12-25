@@ -5,7 +5,7 @@ import { ChangedFilesCard } from './ChangedFilesCard'
 import { describeSteps } from '../../lib/steps'
 import { duration } from '../../lib/format'
 import { Item } from './Item'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../../shared/i18n'
 import { useLanguage } from '../../i18n/useLanguage'
 
 type Turn = { id: string; items: ChatItem[]; ms?: number }

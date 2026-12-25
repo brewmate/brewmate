@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Place, Provider, SlashCommand } from '@brewmate/contracts/types'
 import type { Target } from '../lib/targets'
 import { matchCommands, matchMentions, type Suggestion, type Token } from '../lib/suggest'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../shared/i18n'
 
 /** Os comandos demoram a abrir e quase não mudam: ficam guardados por pasta. */
 const commandCache = new Map<string, Promise<SlashCommand[]>>()

@@ -1,5 +1,5 @@
 import type { ChatItem } from '@brewmate/contracts/types'
-import { t } from '@brewmate/shared/i18n'
+import { t } from '../../../shared/i18n'
 
 type Tool = Extract<ChatItem, { kind: 'tool' }>
 
