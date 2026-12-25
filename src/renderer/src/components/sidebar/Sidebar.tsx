@@ -25,7 +25,6 @@ import { AGENT } from '../../lib/agents'
 import { BotAvatar } from '../bots/BotAvatar'
 import './agents.css'
 import { ago, errorMessage, folderName, IS_MAC } from '../../lib/format'
-import { Logo } from '../Logo'
 import { Matrix } from '../ui/Matrix'
 import { Menu } from '../ui/Menu'
 import { ProjectBadge } from '../ProjectBadge'
@@ -132,10 +131,6 @@ export const Sidebar = memo(function Sidebar(props: Props) {
         <button className="icon" title={t('New thread (⌘N)')} onClick={props.onNew}>
           <SquarePen />
         </button>
-      </div>
-      <div className="brand">
-        <Logo size={26} />
-        <strong>Brewmate</strong>
       </div>
       <label className="search">
         <Search />
