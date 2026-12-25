@@ -10,6 +10,7 @@ import { needsYou, newest } from './queue'
 import { Matrix } from './Matrix'
 import { ProjectBadge } from './ProjectBadge'
 import { rowState, useNow } from './Sidebar'
+import { t, type Label } from '../../shared/i18n'
 
 type Props = {
   conversations: Summary[]
@@ -34,9 +35,9 @@ export function Inbox({ conversations, bots, unread, onOpen, onConclude, onReope
     done: newest(conversations.filter(({ archived }) => archived))
   }
   const tabs: [Tab, string][] = [
-    ['needsYou', 'Precisa de você'],
-    ['running', 'Trabalhando'],
-    ['done', 'Concluídas']
+    ['needsYou', t('Needs you')],
+    ['running', t('Working')],
+    ['done', t('Finished')]
   ]
   const shown = lists[tab]
 
@@ -55,10 +56,10 @@ export function Inbox({ conversations, bots, unread, onOpen, onConclude, onReope
       </div>
       {shown.length === 0 ? (
         <div className="inbox-empty">
-          <h2>{EMPTY[tab]}</h2>
+          <h2>{t(EMPTY[tab])}</h2>
           {tab === 'needsYou' && (
             <button className="primary" onClick={onNew}>
-              Nova thread
+              {t('New thread')}
             </button>
           )}
         </div>
@@ -96,12 +97,12 @@ export function Inbox({ conversations, bots, unread, onOpen, onConclude, onReope
                   <span className="inbox-time">{ago(summary.updatedAt, now)}</span>
                 </button>
                 {archived ? (
-                  <button className="icon" title="Reabrir" onClick={() => onReopen(id)}>
+                  <button className="icon" title={t('Reopen')} onClick={() => onReopen(id)}>
                     <RotateCcw />
                   </button>
                 ) : (
                   status === 'idle' && (
-                    <button className="icon" title="Concluir" onClick={() => onConclude(id)}>
+                    <button className="icon" title={t('Finish')} onClick={() => onConclude(id)}>
                       <Check />
                     </button>
                   )
@@ -115,8 +116,8 @@ export function Inbox({ conversations, bots, unread, onOpen, onConclude, onReope
   )
 }
 
-const EMPTY: Record<Tab, string> = {
-  needsYou: 'Nada precisa de você',
-  running: 'Ninguém trabalhando agora',
-  done: 'Nenhuma thread concluída'
+const EMPTY: Record<Tab, Label> = {
+  needsYou: 'Nothing needs you',
+  running: 'Nobody is working right now',
+  done: 'No finished threads'
 }
