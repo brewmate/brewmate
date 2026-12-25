@@ -776,3 +776,74 @@ kbd { font: inherit; font-size: 11px; color: var(--muted); }
 @starting-style { .toast { translate: -50% -6px; opacity: 0; } }
 @container main (max-width: 620px) { .inbox-open { grid-template-columns: 12px 17px minmax(0, 1fr) 44px; } .inbox-who > .truncate { display: none; } }
 
+/* Code review: a lista pelo que cada PR precisa e o escolhido ao lado. */
+.review { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(230px, 310px) minmax(0, 1fr); }
+.review-list { min-height: 0; overflow-y: auto; padding: 0 8px 20px 10px; }
+.pull { width: 100%; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 2px 9px; padding: 8px 10px; border: 0; border-radius: 10px; text-align: left; font-size: 13px; line-height: 19px; }
+.pull + .pull { margin-top: 2px; }
+.pull[aria-current] { background: var(--selected); }
+.pull:active:not(:disabled) { scale: none; }
+.pull-icon { width: 15px; height: 15px; margin-top: 2px; color: var(--muted); }
+.pull-icon.is-act { color: var(--attention); }
+.pull-icon.is-ready { color: var(--success); }
+.pull-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.pull-time, .pull-why { color: var(--muted); font-size: 12px; }
+.pull-why { grid-column: 2 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pull-why > span { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-detail { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.review-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 28px 28px; }
+.review-scroll > * { max-width: 44rem; margin-inline: auto; }
+.review-scroll h2 { font-size: 20px; line-height: 27px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.review-scroll h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.review-scroll header .muted { margin-top: 5px; font-size: 13px; overflow-wrap: anywhere; }
+.review-branch { font-family: var(--mono); font-size: 12px; color: var(--foreground); }
+.review-back { display: none; align-items: center; gap: 6px; margin: 0 0 10px -10px; border: 0; color: var(--muted); font-size: 13px; }
+.review-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; font-size: 13px; }
+.review-facts > span { display: inline-flex; align-items: center; gap: 6px; }
+.review-facts .act svg { color: var(--attention); }
+.review-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.review-title button { flex: none; }
+.review-title button, .review-failing button { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.review-failing { display: flex; flex-wrap: wrap; align-items: center; color: var(--muted); gap: 6px; margin-top: 12px; font-size: 12.5px; }
+.review-failing :is(span, button) { color: var(--foreground); padding: 2px 9px; border: 1px solid color-mix(in srgb, var(--error) 35%, transparent); border-radius: 7px; }
+.review-scroll > :is(section:not(.review-failing), details, .review-loading, .error) { margin-top: 24px; }
+.review-working button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-color: var(--border); background: var(--card); font-size: 13px; text-align: left; }
+.review-working button + button { margin-top: 6px; }
+.review-working .truncate { flex: 1; }
+.review-working small { color: var(--muted); font-size: 12px; }
+.review-scroll summary { width: fit-content; color: var(--muted); font-size: 13px; cursor: default; }
+.review-scroll summary:hover { color: var(--foreground); }
+.review-body .prose { margin-top: 8px; font-size: 13.5px; }
+.review-comments details { margin-top: 14px; }
+.comment-thread { margin-top: 10px; padding: 10px 14px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.comment-thread[data-included] { border-color: var(--input); }
+.comment-head { display: flex; align-items: center; gap: 6px; min-height: 28px; font-size: 13px; }
+.comment-head > .truncate { font-weight: 500; }
+.comment-head svg { width: 13px; height: 13px; }
+.comment-head label { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; color: var(--muted); font-size: 12.5px; }
+.comment-head label:has(:checked) { color: var(--foreground); }
+.comment-head input { accent-color: var(--primary); margin: 0; }
+.comment { margin-top: 8px; font-size: 13.5px; }
+.comment p strong { font-weight: 600; }
+.comment small { color: var(--muted); }
+.comment .prose { margin-top: 2px; }
+.review-dock { flex: none; padding-top: 6px; }
+.review-suggestions { width: calc(100% - 40px); max-width: var(--column); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 auto 8px; font-size: 12.5px; }
+.review-suggestions button { padding: 3px 11px; border-color: var(--border); border-radius: 999px; background: var(--card); }
+.review-suggestions .muted { margin-left: auto; padding-right: 4px; }
+.review-missing { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 20px 20px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); font-size: 13px; }
+.review-missing p { flex: 1; min-width: 200px; }
+.review-missing button { display: flex; align-items: center; gap: 6px; }
+.review-loading { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.review-problem { max-width: 46ch; color: var(--muted); text-align: center; text-wrap: pretty; }
+.icon[aria-busy='true'] svg { animation: spin 900ms linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .icon[aria-busy='true'] svg { animation: none; } }
+/* Sem espaço para os dois, a lista dá lugar ao PR escolhido. */
+@container main (max-width: 700px) {
+  .review { grid-template-columns: minmax(0, 1fr); }
+  .review:not(.has-choice) .review-detail, .review.has-choice .review-list { display: none; }
+  .review-back { display: inline-flex; }
+  .review-scroll { padding-inline: 20px; }
+}
+
