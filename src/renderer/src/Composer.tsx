@@ -8,7 +8,7 @@ import { ProjectBadge } from './ProjectBadge'
 import { StopButton } from './StopButton'
 import { mention, tokenAt } from './suggest'
 import { mentionsIn, targetKey, type Target } from './targets'
-import { useSuggestions } from './useSuggestions'
+import { useSuggestions } from './hooks/useSuggestions'
 import { t } from '../../shared/i18n'
 
 const MAX_IMAGES = 8

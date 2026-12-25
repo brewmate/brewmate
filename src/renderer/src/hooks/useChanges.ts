@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Changes } from '../../shared/changes'
-import { errorMessage } from './format'
+import type { Changes } from '../../../shared/changes'
+import { errorMessage } from '../format'
 
 type Result = { id: string; changes: Changes; version: number }
 
