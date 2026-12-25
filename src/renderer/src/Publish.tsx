@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { GitState } from '../../shared/changes'
 import type { SessionStatus } from '../../shared/types'
 import { errorMessage } from './format'
+import { t } from '../../shared/i18n'
 
 type Props = {
   id: string
@@ -49,7 +50,7 @@ export function Publish({ id, title, status, version, onRefresh }: Props) {
   const canPush = ahead > 0 && branch !== undefined && remote !== undefined
   if (uncommitted === 0 && !canPush && !canOpenPullRequest) return null
   const waiting = status !== 'idle'
-  const files = `${uncommitted} ${uncommitted === 1 ? 'arquivo' : 'arquivos'}`
+  const files = `${uncommitted} ${uncommitted === 1 ? t('file') : t('files')}`
 
   return (
     <div className="publish">
@@ -57,41 +58,43 @@ export function Publish({ id, title, status, version, onRefresh }: Props) {
         <form
           onSubmit={(event) => {
             event.preventDefault()
-            void run('Gravando…', () => window.ade.commit(id, message))
+            void run(t('Committing…'), () => window.ade.commit(id, message))
           }}
         >
           <input
             value={message}
-            aria-label="Mensagem do commit"
-            placeholder="Mensagem do commit"
+            aria-label={t('Commit message')}
+            placeholder={t('Commit message')}
             onChange={(event) => setMessage(event.target.value)}
           />
           <button
             className="primary"
             disabled={waiting || busy !== undefined || !message.trim()}
-            title={waiting ? 'Espere o agente terminar' : `Commit de ${files} em ${branch ?? 'HEAD destacado'}`}
+            title={waiting ? t('Wait for the agent to finish') : t('Commit {files} on {branch}', { files, branch: branch ?? t('detached HEAD') })}
           >
-            <GitCommitHorizontal /> Commit de {files}
+            <GitCommitHorizontal /> {t('Commit {files}', { files })}
           </button>
         </form>
       )}
       {canPush && (
         <button
           disabled={waiting || busy !== undefined}
-          onClick={() => void run('Enviando…', () => window.ade.push(id))}
+          onClick={() => void run(t('Pushing…'), () => window.ade.push(id))}
         >
           <ArrowUpFromLine />
           <span className="truncate">
-            Enviar {ahead} {ahead === 1 ? 'commit' : 'commits'} para {remote}/{branch}
+            {ahead === 1
+              ? t('Push 1 commit to {target}', { target: `${remote}/${branch}` })
+              : t('Push {count} commits to {target}', { count: ahead, target: `${remote}/${branch}` })}
           </span>
         </button>
       )}
       {canOpenPullRequest && !canPush && (
         <button
           disabled={busy !== undefined}
-          onClick={() => void run('Abrindo…', () => window.ade.openPullRequest(id))}
+          onClick={() => void run(t('Opening…'), () => window.ade.openPullRequest(id))}
         >
-          <GitPullRequest /> Criar pull request no GitHub
+          <GitPullRequest /> {t('Create pull request on GitHub')}
         </button>
       )}
       {busy && <p>{busy}</p>}
