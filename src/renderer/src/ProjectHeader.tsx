@@ -4,6 +4,7 @@ import { Matrix } from './Matrix'
 import { ProjectBadge } from './ProjectBadge'
 import { newest } from './queue'
 import { rowState, useNow } from './Sidebar'
+import { t } from '../../shared/i18n'
 
 const MAX_THREADS = 5
 
@@ -19,11 +20,11 @@ export function ProjectHeader({ cwd, threads, unread, onOpen }: Props) {
       <h2>{folderName(cwd)}</h2>
       <p className="muted">
         {open.length === 0
-          ? 'Nenhuma thread aberta'
-          : `${open.length} ${open.length === 1 ? 'thread aberta' : 'threads abertas'}`}
+          ? t('No open threads')
+          : `${open.length} ${open.length === 1 ? t('open thread') : t('open threads')}`}
       </p>
       {open.length > 0 && (
-        <ul aria-label="Threads abertas">
+        <ul aria-label={t('Open threads')}>
           {open.slice(0, MAX_THREADS).map((thread) => {
             const [state, label] = rowState(thread, unread.has(thread.id))
             return (

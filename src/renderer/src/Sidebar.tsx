@@ -32,6 +32,8 @@ import { ProjectBadge } from './ProjectBadge'
 import { warn } from './Questions'
 import { needsYou, newest, pinnedFirst } from './queue'
 import { runThreadMenu, threadMenu, type ThreadActions } from './threadMenu'
+import { locale, t } from '../../shared/i18n'
+import { useLanguage } from './useLanguage'
 
 type Props = {
   conversations: Summary[]
@@ -78,6 +80,7 @@ function readCollapsed(): string[] {
 
 /** Com `memo`: enquanto um agente escreve, a tela renderiza várias vezes por segundo e nada muda aqui. */
 export const Sidebar = memo(function Sidebar(props: Props) {
+  useLanguage()
   const [search, setSearch] = useState('')
   const [showArchived, setShowArchived] = useState(false)
   const [showSnoozed, setShowSnoozed] = useState(false)
@@ -118,13 +121,13 @@ export const Sidebar = memo(function Sidebar(props: Props) {
   return (
     <aside className="sidebar">
       <div className="topbar sidebar-top">
-        <button className="icon" title="Ocultar barra lateral (⌘B)" onClick={props.onCollapse}>
+        <button className="icon" title={t('Hide sidebar (⌘B)')} onClick={props.onCollapse}>
           <PanelLeft />
         </button>
-        <button className="icon push" title="Adicionar projeto" onClick={props.onAddProject}>
+        <button className="icon push" title={t('Add project')} onClick={props.onAddProject}>
           <FolderPlus />
         </button>
-        <button className="icon" title="Nova thread (⌘N)" onClick={props.onNew}>
+        <button className="icon" title={t('New thread (⌘N)')} onClick={props.onNew}>
           <SquarePen />
         </button>
       </div>
@@ -136,28 +139,28 @@ export const Sidebar = memo(function Sidebar(props: Props) {
         <Search />
         <input
           value={search}
-          placeholder="Buscar"
-          aria-label="Buscar threads"
+          placeholder={t('Search')}
+          aria-label={t('Search threads')}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <button title="Buscar threads e comandos" onClick={props.onPalette}>
+        <button title={t('Search threads and commands')} onClick={props.onPalette}>
           {IS_MAC ? '⌘K' : 'Ctrl K'}
         </button>
       </label>
       <button
         className="inbox-button"
         aria-current={props.inbox || undefined}
-        title={`Caixa de entrada (${IS_MAC ? '⌘I' : 'Ctrl+I'})`}
+        title={t('Inbox ({keys})', { keys: IS_MAC ? '⌘I' : 'Ctrl+I' })}
         onClick={props.onInbox}
       >
         <Inbox />
-        Caixa de entrada
+        {t('Inbox')}
         {pending > 0 && <span>{pending}</span>}
       </button>
       <button
         className="inbox-button"
         aria-current={props.pulls || undefined}
-        title={`Os seus pull requests (${IS_MAC ? '⌘G' : 'Ctrl+G'})`}
+        title={t('Your pull requests ({keys})', { keys: IS_MAC ? '⌘G' : 'Ctrl+G' })}
         onClick={props.onPulls}
       >
         <GitPullRequest />
@@ -167,7 +170,7 @@ export const Sidebar = memo(function Sidebar(props: Props) {
       <div className="bots">
         <h2 className="group">
           Bots
-          <button className="icon" title="Novo bot" onClick={props.onNewBot}>
+          <button className="icon" title={t('New bot')} onClick={props.onNewBot}>
             <Plus />
           </button>
         </h2>
@@ -180,7 +183,7 @@ export const Sidebar = memo(function Sidebar(props: Props) {
               <button
                 key={bot.id}
                 className={`bot-row ${props.botId === bot.id ? 'selected' : ''}`}
-                title={`Falar com ${bot.name} (${bot.cwd ? folderName(bot.cwd) : 'todos os projetos'})`}
+                title={t('Talk to {name} ({place})', { name: bot.name, place: bot.cwd ? folderName(bot.cwd) : t('all projects') })}
                 aria-current={props.botId === bot.id || undefined}
                 onClick={() => props.onOpenBot(bot.id)}
               >
@@ -188,13 +191,13 @@ export const Sidebar = memo(function Sidebar(props: Props) {
                 <span className="truncate">{bot.name}</span>
                 {waiting ? (
                   <span className="bot-state row-dot waiting">
-                    <span className="visually-hidden">Precisa de você</span>
+                    <span className="visually-hidden">{t('Needs you')}</span>
                   </span>
                 ) : (
                   working && (
                     <span className="bot-state">
                       <Matrix />
-                      <span className="visually-hidden">Trabalhando</span>
+                      <span className="visually-hidden">{t('Working')}</span>
                     </span>
                   )
                 )}
@@ -204,7 +207,7 @@ export const Sidebar = memo(function Sidebar(props: Props) {
         </div>
       </div>
       <nav aria-label="Threads">
-        <h2 className="group">Projetos</h2>
+        <h2 className="group">{t('Projects')}</h2>
         {projects.map(({ cwd, threads }) => (
           <ProjectTree
             key={cwd}
@@ -220,12 +223,12 @@ export const Sidebar = memo(function Sidebar(props: Props) {
           </ProjectTree>
         ))}
         {projects.length === 0 && (
-          <p className="sidebar-empty">{term ? 'Nada encontrado.' : 'Seus projetos aparecem aqui.'}</p>
+          <p className="sidebar-empty">{term ? t('Nothing found.') : t('Your projects appear here.')}</p>
         )}
         {snoozed.length > 0 && (
           <>
             <button className="archived-toggle" aria-expanded={showSnoozed} onClick={() => setShowSnoozed(!showSnoozed)}>
-              Adiadas
+              {t('Snoozed')}
               <span>{snoozed.length}</span>
               <ChevronRight />
             </button>
@@ -239,7 +242,7 @@ export const Sidebar = memo(function Sidebar(props: Props) {
               aria-expanded={showArchived}
               onClick={() => setShowArchived(!showArchived)}
             >
-              Concluídas
+              {t('Finished')}
               <span>{archived.length}</span>
               <ChevronRight />
             </button>
@@ -247,9 +250,9 @@ export const Sidebar = memo(function Sidebar(props: Props) {
           </>
         )}
       </nav>
-      <button className="settings-button" aria-current={props.settings || undefined} title={`Configurações (${IS_MAC ? '⌘,' : 'Ctrl+,'})`} onClick={props.onSettings}>
+      <button className="settings-button" aria-current={props.settings || undefined} title={t('Settings ({keys})', { keys: IS_MAC ? '⌘,' : 'Ctrl+,' })} onClick={props.onSettings}>
         <Settings />
-        Configurações
+        {t('Settings')}
       </button>
     </aside>
   )
@@ -277,8 +280,8 @@ function ProjectTree({ cwd, threads, selected, open, onToggle, onOpen, children 
         <button
           className="icon"
           aria-expanded={open}
-          aria-label={`Threads de ${name}`}
-          title={open ? 'Recolher' : 'Expandir'}
+          aria-label={t('Threads of {name}', { name })}
+          title={open ? t('Collapse') : t('Expand')}
           disabled={threads.length === 0}
           onClick={onToggle}
         >
@@ -286,7 +289,7 @@ function ProjectTree({ cwd, threads, selected, open, onToggle, onOpen, children 
         </button>
         <button
           className="project-row"
-          title={`Falar com o projeto ${name}`}
+          title={t('Talk to the project {name}', { name })}
           aria-current={selected || undefined}
           onClick={onOpen}
         >
@@ -329,7 +332,7 @@ function Row({ summary, now, selected, unread, bot, onOpen, actions }: RowProps)
     >
       {menu && (
         <Menu
-          label={`Opções de ${title}`}
+          label={t('Options for {title}', { title })}
           at={menu}
           items={threadMenu(summary)}
           onPick={(chosen) => void runThreadMenu(chosen, summary, actions, () => setRenaming(true))}
@@ -346,7 +349,7 @@ function Row({ summary, now, selected, unread, bot, onOpen, actions }: RowProps)
         <span className="row-line">
           <ProjectBadge cwd={cwd} />
           <span className="row-title truncate">{title}</span>
-          {summary.pinned && <Pin className="row-pin" aria-label="Fixada" />}
+          {summary.pinned && <Pin className="row-pin" aria-label={t('Pinned')} />}
           <span className="row-status">
             <span className="visually-hidden">{label ?? time}</span>
             {status === 'idle' && !summary.asking && !failed ? (
@@ -367,13 +370,13 @@ function Row({ summary, now, selected, unread, bot, onOpen, actions }: RowProps)
         </span>
       </button>
       <span className="row-actions">
-        <button className="icon" title="Renomear (F2)" onClick={() => setRenaming(true)}>
+        <button className="icon" title={t('Rename (F2)')} onClick={() => setRenaming(true)}>
           <Pencil />
         </button>
         {status === 'idle' && (
           <button
             className="icon"
-            title={archived ? 'Reabrir' : 'Concluir'}
+            title={archived ? t('Reopen') : t('Finish')}
             onClick={() => void window.ade.setArchived(id, !archived)}
           >
             {archived ? <RotateCcw /> : <Check />}
@@ -382,8 +385,8 @@ function Row({ summary, now, selected, unread, bot, onOpen, actions }: RowProps)
         {status === 'idle' && archived && (
           <button
             className="icon"
-            title="Apagar thread"
-            onClick={() => window.ade.remove(id).catch((error) => warn('Não foi possível apagar a thread', errorMessage(error)))}
+            title={t('Delete thread')}
+            onClick={() => window.ade.remove(id).catch((error) => warn(t('Could not delete the thread'), errorMessage(error)))}
           >
             <Trash2 />
           </button>
@@ -408,7 +411,7 @@ function Rename({ summary, onDone }: { summary: Summary; onDone: () => void }) {
       <input
         autoFocus
         value={title}
-        aria-label="Nome da thread"
+        aria-label={t('Thread name')}
         onFocus={(event) => event.target.select()}
         onChange={(event) => setTitle(event.target.value)}
         onKeyDown={(event) => {
@@ -431,14 +434,14 @@ function Rename({ summary, onDone }: { summary: Summary; onDone: () => void }) {
 
 /** A cor do ponto e o que ele quer dizer, para quem não vê a cor. */
 export function rowState({ status, failed, asking }: Summary, unread: boolean): [string, string?] {
-  if (status === 'waiting' || asking === 'waiting') return ['waiting', 'Precisa de você']
-  if (status === 'running' || asking) return ['running', 'Trabalhando']
-  if (failed) return ['failed', 'Falhou']
-  return unread ? ['done', 'Concluído'] : ['']
+  if (status === 'waiting' || asking === 'waiting') return ['waiting', t('Needs you')]
+  if (status === 'running' || asking) return ['running', t('Working')]
+  if (failed) return ['failed', t('Failed')]
+  return unread ? ['done', t('Finished|status')] : ['']
 }
 
 const returnTime = (until: number): string =>
-  new Date(until).toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })
+  new Date(until).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })
 
 export function useNow(): number {
   const [now, setNow] = useState(Date.now)

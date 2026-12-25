@@ -3,6 +3,7 @@ import type { Bot, Mention, Summary } from '../../shared/types'
 import { folderName } from './format'
 import { mention } from './suggest'
 import { newest } from './queue'
+import { t } from '../../shared/i18n'
 
 /** Com quem ou sobre o que dá para falar além de arquivos: bots, threads e projetos. */
 export type Target = { name: string; detail: string; ref: Mention; avatar?: Avatar }
@@ -18,20 +19,20 @@ export function allTargets(bots: Bot[], threads: Summary[], projects: string[]):
     ...bots.map(({ id, name, role, cwd, avatar }): Target => ({
       name,
       avatar: avatarOf({ id, avatar }),
-      detail: role.split('\n')[0] || (cwd ? folderName(cwd) : 'Todos os projetos'),
+      detail: role.split('\n')[0] || (cwd ? folderName(cwd) : t('All projects')),
       ref: { kind: 'bot', id }
     })),
     ...newest(threads)
       .sort((a, b) => Number(a.archived) - Number(b.archived))
       .map(({ id, title, cwd }): Target => ({ name: title, detail: folderName(cwd), ref: { kind: 'thread', id } })),
-    ...projects.map((cwd): Target => ({ name: folderName(cwd), detail: 'Projeto', ref: { kind: 'project', cwd } }))
+    ...projects.map((cwd): Target => ({ name: folderName(cwd), detail: t('Project'), ref: { kind: 'project', cwd } }))
   ]
 }
 
 /** O bot chamado numa mensagem que abre uma thread, e o resto do que ela cita. */
 export function calledBot(mentions: Mention[], bots: Bot[]): { bot?: Bot; cited: Mention[] } {
   const called = mentions.flatMap((mention) => (mention.kind === 'bot' ? bots.filter(({ id }) => id === mention.id) : []))
-  if (called.length > 1) throw new Error('Chame um bot por vez.')
+  if (called.length > 1) throw new Error(t('Call one bot at a time.'))
   return { bot: called[0], cited: mentions.filter(({ kind }) => kind !== 'bot') }
 }
 
