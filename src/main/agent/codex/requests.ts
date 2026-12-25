@@ -8,6 +8,7 @@ import type {
   PermissionsApprovalParams,
   UserInputParams
 } from './protocol'
+import { t, type Label } from '../../../shared/i18n'
 
 /** Um pedido do Codex: o que mostrar à pessoa e o que responder a ele. */
 export type Ask =
@@ -26,7 +27,7 @@ export type Known = {
   changes?: FileUpdateChange[]
 }
 
-const WHILE_OPEN = 'sem perguntar de novo, enquanto o Codex desta thread estiver aberto'
+const WHILE_OPEN: Label = 'without asking again, while this thread\'s Codex is open'
 
 /** `null`: pedido que o app não atende. */
 export function buildAsk(method: string, params: unknown, id: string, known: Known): Ask | null {
@@ -57,7 +58,7 @@ function commandAsk(params: CommandApprovalParams, id: string, known: Known): As
   if (!command && !network) {
     return {
       result: { decision: 'decline' },
-      notice: 'Neguei um pedido do Codex que não informava o comando.'
+      notice: t('I denied a Codex request that did not include the command.')
     }
   }
   // Só o que o servidor listou: para um comando comum ele normalmente não oferece a sessão.
@@ -65,8 +66,8 @@ function commandAsk(params: CommandApprovalParams, id: string, known: Known): As
   const input: Record<string, unknown> = network
     ? { host: network.host, protocol: network.protocol, ...(command ? { command } : {}) }
     : { command, cwd: params.cwd ?? undefined }
-  if (params.kind === 'writeStdin') input.tipo = 'enviar entrada a um processo em execução'
-  if (params.additionalPermissions) input.permissoesExtras = params.additionalPermissions
+  if (params.kind === 'writeStdin') input.action = t('send input to a running process')
+  if (params.additionalPermissions) input.extraPermissions = params.additionalPermissions
   return {
     prompt: {
       kind: 'approval',
@@ -77,8 +78,8 @@ function commandAsk(params: CommandApprovalParams, id: string, known: Known): As
       sessionGrant: !session
         ? undefined
         : network
-          ? `acessar ${network.host} pela rede ${WHILE_OPEN}`
-          : `repetir exatamente este comando, nesta pasta, ${WHILE_OPEN}`
+          ? t('access {host} over the network {scope}', { host: network.host, scope: t(WHILE_OPEN) })
+          : t('repeat exactly this command, in this folder, {scope}', { scope: t(WHILE_OPEN) })
     },
     respond: (answer) => ({ decision: decision(answer) }),
     cancel: { decision: 'cancel' }
@@ -90,7 +91,7 @@ function fileAsk(params: FileChangeApprovalParams, id: string, known: Known): As
   if (changes.length === 0) {
     return {
       result: { decision: 'decline' },
-      notice: 'Neguei uma alteração de arquivos do Codex que não mostrava o que mudaria.'
+      notice: t('I denied a Codex file change that did not show what would change.')
     }
   }
   const paths = changes.map((change) => change.path)
@@ -103,11 +104,11 @@ function fileAsk(params: FileChangeApprovalParams, id: string, known: Known): As
       input: patchInput(changes),
       reason: params.reason ?? undefined,
       description: root
-        ? `Atenção: o Codex também está pedindo para escrever em qualquer arquivo de ${root}.`
+        ? t('Careful: Codex is also asking to write to any file in {root}.', { root })
         : undefined,
       sessionGrant: root
         ? undefined
-        : `novas alterações, com qualquer conteúdo, em ${paths.join(', ')}, ${WHILE_OPEN}`
+        : t('new changes, with any content, to {paths}, {scope}', { paths: paths.join(', '), scope: t(WHILE_OPEN) })
     },
     respond: (answer) => ({ decision: decision(answer) }),
     cancel: { decision: 'cancel' }
@@ -129,7 +130,7 @@ function permissionsAsk(params: PermissionsApprovalParams, id: string): Ask {
       toolName: 'Permissions',
       input: { cwd: params.cwd, ...requested },
       reason: params.reason ?? undefined,
-      sessionGrant: `as permissões acima, ${WHILE_OPEN}`
+      sessionGrant: t('the permissions above, {scope}', { scope: t(WHILE_OPEN) })
     },
     respond: (answer) =>
       answer.type === 'allow' || answer.type === 'allowSession'
@@ -145,7 +146,7 @@ function questionAsk(params: UserInputParams, id: string): Ask {
   if (params.questions.some((question) => question.isSecret)) {
     return {
       result: nothing,
-      notice: 'O Codex pediu um dado secreto. O Brewmate não coleta segredos, então não respondi.'
+      notice: t('Codex asked for a secret. Brewmate does not collect secrets, so I did not answer.')
     }
   }
   const questions: Question[] = params.questions.map((question) => ({
@@ -182,7 +183,7 @@ function elicitationAsk(params: ElicitationParams, id: string): Ask {
   if (params.mode !== 'form' || fields.length > 0) {
     return {
       result: reply('decline'),
-      notice: `O servidor MCP "${params.serverName}" pediu dados que o Brewmate ainda não sabe coletar.`
+      notice: t('The MCP server "{serverName}" asked for data that Brewmate cannot collect yet.', { serverName: params.serverName })
     }
   }
   return {
@@ -190,7 +191,7 @@ function elicitationAsk(params: ElicitationParams, id: string): Ask {
       kind: 'approval',
       id,
       toolName: `MCP ${params.serverName}`,
-      input: { pedido: params.message, detalhes: params._meta ?? undefined }
+      input: { request: params.message, details: params._meta ?? undefined }
     },
     respond: (answer) => reply(answer.type === 'allow' ? 'accept' : 'decline'),
     cancel: reply('cancel')

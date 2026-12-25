@@ -2,6 +2,7 @@ import { useContext } from 'react'
 import { PatchInput } from './PatchInput'
 import { Prose } from './Prose'
 import { useDisplayPath, Workspace } from './workspace'
+import { t, type Label } from '../../shared/i18n'
 
 type Input = Record<string, unknown>
 
@@ -67,30 +68,34 @@ function Replacement({ before, after }: { before: string; after: string }) {
   )
 }
 
-const FIELD: Record<string, string> = {
-  file_path: 'Arquivo',
-  notebook_path: 'Notebook',
-  path: 'Local',
-  cwd: 'Pasta',
-  pattern: 'Padrão',
-  glob: 'Arquivos',
-  query: 'Busca',
-  url: 'Endereço',
-  prompt: 'Pedido',
-  description: 'Descrição'
+const FIELD: Record<string, Label> = {
+  file_path: 'File',
+  notebook_path: 'File',
+  path: 'Path',
+  cwd: 'Folder',
+  pattern: 'Pattern',
+  glob: 'Files',
+  query: 'Query',
+  url: 'Address',
+  prompt: 'Prompt',
+  description: 'Description',
+  action: 'Action',
+  extraPermissions: 'Extra permissions',
+  request: 'Request',
+  details: 'Details|request'
 }
 
-/** Todos os campos da entrada; os que não têm nome em português ficam com o original. */
+/** Todos os campos da entrada; os que não têm nome no app ficam com o original. */
 function Fields({ entries }: { entries: [string, unknown][] }) {
   const display = useDisplayPath()
-  if (entries.length === 0) return <p className="path">Sem parâmetros</p>
+  if (entries.length === 0) return <p className="path">{t('No parameters')}</p>
   return (
     <dl className="fields">
       {entries.map(([key, value], index) => {
         const isPath = PATH_KEYS.includes(key) && typeof value === 'string'
         return (
           <div key={index}>
-            <dt>{FIELD[key] ?? key}</dt>
+            <dt>{FIELD[key] ? t(FIELD[key]) : key}</dt>
             <dd title={isPath ? value : undefined}>
               {isPath ? display(value) : typeof value === 'string' ? value : JSON.stringify(value, null, 2)}
             </dd>
@@ -122,7 +127,7 @@ export function ToolInput({ name, input }: { name: string; input: Input }) {
       <>
         <Path
           value={text(input.file_path)}
-          suffix={input.replace_all === true ? ' (todas as ocorrências)' : ''}
+          suffix={input.replace_all === true ? t(' (all occurrences)') : ''}
         />
         <Replacement before={text(input.old_string)} after={text(input.new_string)} />
       </>
@@ -143,7 +148,7 @@ export function ToolInput({ name, input }: { name: string; input: Input }) {
     return (
       <Fields
         entries={input.questions.map((asked: { header?: unknown; question?: unknown }) => [
-          text(asked?.header) || 'Pergunta',
+          text(asked?.header) || t('Question'),
           asked?.question
         ])}
       />
