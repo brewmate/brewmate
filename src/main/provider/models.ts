@@ -1,6 +1,6 @@
 import { tmpdir } from 'node:os'
 import { query, type Query, type SDKUserMessage, type SettingSource } from '@anthropic-ai/claude-agent-sdk'
-import { engineOf, type Engine, type ModelOption, type Provider, type SlashCommand } from '@brewmate/contracts/types'
+import { engineOf, type Engine, type ModelOption, type Provider, type SlashCommand } from '../../shared/types'
 import { agentEnv, findClaude } from '../process/env'
 import { gatewayModels, type GatewayAccess } from './gateway'
 import { initialize, startGrok } from './grok/connect'

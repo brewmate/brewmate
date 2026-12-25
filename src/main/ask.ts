@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { BrowserWindow } from 'electron'
-import type { Confirmation } from '@brewmate/contracts/types'
+import type { Confirmation } from '../shared/types'
 
 /** As perguntas que estão na tela, à espera da resposta. */
 const pending = new Map<string, (yes: boolean) => void>()

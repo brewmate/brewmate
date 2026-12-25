@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
-import type { AdeApi, AppEvent, Confirmation } from '@brewmate/contracts/types'
+import type { AdeApi, AppEvent, Confirmation } from '../shared/types'
 
 const api: AdeApi = {
   onQuestion: (listener) => {

@@ -19,7 +19,7 @@
     "dev": "electron-vite dev",
     "build": "pnpm typecheck && electron-vite build",
     "start": "electron-vite preview",
-    "typecheck": "tsc --noEmit && pnpm -r typecheck"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.357",
@@ -31,7 +31,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@brewmate/contracts": "workspace:*",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

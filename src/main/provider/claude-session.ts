@@ -9,7 +9,7 @@ import {
   type SDKRateLimitInfo,
   type SDKUserMessage
 } from '@anthropic-ai/claude-agent-sdk'
-import { PROVIDER_NAME, type ConversationEvent, type Gateway, type ImageAttachment, type Limit, type Mode, type Usage } from '@brewmate/contracts/types'
+import { PROVIDER_NAME, type ConversationEvent, type Gateway, type ImageAttachment, type Limit, type Mode, type Usage } from '../../shared/types'
 import { AgentSession, type SavedSession } from './agent-session'
 import { agentEnv, findClaude } from '../process/env'
 import { defaultModel, gatewayEnv, type GatewayAccess } from './gateway'

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Changes } from '@brewmate/contracts/changes'
+import type { Changes } from '../../../shared/changes'
 import { errorMessage } from '../lib/format'
 
 type Result = { id: string; changes: Changes; version: number }

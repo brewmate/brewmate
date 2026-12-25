@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { avatarOf, randomAvatar } from '@brewmate/contracts/avatar'
+import { avatarOf, randomAvatar } from '../../../../shared/avatar'
 import {
   MODES,
   PROVIDERS,
@@ -10,7 +10,7 @@ import {
   type ModelOption,
   type Provider,
   type Schedule
-} from '@brewmate/contracts/types'
+} from '../../../../shared/types'
 import { AgentRow } from '../settings/AgentRow'
 import { AvatarPicker } from './AvatarPicker'
 import { BotAvatar } from './BotAvatar'

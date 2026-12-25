@@ -1,5 +1,5 @@
 import { Dices } from 'lucide-react'
-import { COLORS, randomAvatar, SHAPES, type Avatar } from '@brewmate/contracts/avatar'
+import { COLORS, randomAvatar, SHAPES, type Avatar } from '../../../../shared/avatar'
 import { BotAvatar } from './BotAvatar'
 import { t, type Label } from '../../../../shared/i18n'
 

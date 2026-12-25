@@ -1,4 +1,4 @@
-import type { Bot, Schedule } from '@brewmate/contracts/types'
+import type { Bot, Schedule } from '../../shared/types'
 
 /** Um horário perdido há mais que isto, com o app fechado, não roda mais. */
 const GRACE_MS = 60 * 60 * 1000

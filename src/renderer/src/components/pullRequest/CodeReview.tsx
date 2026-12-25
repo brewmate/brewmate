@@ -12,8 +12,8 @@ import {
   RefreshCw
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import type { Pull, PullDetail, PullThread } from '@brewmate/contracts/pulls'
-import { MODES, type Bot, type Mode, type Provider, type Settings, type Summary } from '@brewmate/contracts/types'
+import type { Pull, PullDetail, PullThread } from '../../../../shared/pulls'
+import { MODES, type Bot, type Mode, type Provider, type Settings, type Summary } from '../../../../shared/types'
 import { AgentPicker } from '../chat/AgentPicker'
 import { Composer } from '../chat/Composer'
 import { ago, errorMessage, folderName } from '../../lib/format'

@@ -1,4 +1,4 @@
-import type { Provider } from '@brewmate/contracts/types'
+import type { Provider } from '../../../../shared/types'
 import { AgentLogo, AgentName } from '../AgentLogo'
 import { AGENT, useProviders } from '../../lib/agents'
 import { Choice, SelectRow } from './SettingsPage'

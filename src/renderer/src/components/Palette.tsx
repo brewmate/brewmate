@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Summary } from '@brewmate/contracts/types'
+import type { Summary } from '../../../shared/types'
 import { folderName } from '../lib/format'
 import { best } from '../lib/suggest'
 import { t } from '../../../shared/i18n'

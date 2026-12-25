@@ -1,4 +1,4 @@
-import type { Summary } from '@brewmate/contracts/types'
+import type { Summary } from '../../../../shared/types'
 import { errorMessage } from '../../lib/format'
 import type { MenuItem } from '../ui/Menu'
 import { warn } from '../chat/Questions'

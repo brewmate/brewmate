@@ -1,4 +1,4 @@
-import type { GitState } from '@brewmate/contracts/changes'
+import type { GitState } from '../../shared/changes'
 import { git } from './changes'
 import { t } from '../../shared/i18n'
 

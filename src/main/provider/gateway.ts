@@ -1,5 +1,5 @@
 import { GATEWAYS } from '../../shared/gateways'
-import { PROVIDER_NAME, type Gateway, type GatewayPlan, type ModelOption } from '@brewmate/contracts/types'
+import { PROVIDER_NAME, type Gateway, type GatewayPlan, type ModelOption } from '../../shared/types'
 import { locale, t } from '../../shared/i18n'
 
 const TIMEOUT_MS = 20_000

@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
-import type { Isolation } from '@brewmate/contracts/types'
+import type { Isolation } from '../../shared/types'
 import { agentEnv } from '../process/env'
 import { t } from '../../shared/i18n'
 

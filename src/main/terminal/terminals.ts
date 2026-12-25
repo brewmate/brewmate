@@ -2,7 +2,7 @@ import { chmodSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import * as pty from 'node-pty'
-import type { TerminalEvent, TerminalSnapshot } from '@brewmate/contracts/types'
+import type { TerminalEvent, TerminalSnapshot } from '../../shared/types'
 import { agentEnv } from '../process/env'
 
 const MAX_BUFFER = 200_000

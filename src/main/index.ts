@@ -25,12 +25,12 @@ import {
   type PromptAnswer,
   type Provider,
   type Settings
-} from '@brewmate/contracts/types'
+} from '../shared/types'
 import { ask, dropQuestions, settle } from './ask'
 import { Conversations } from './orchestration/conversations'
 import { forgetModels, listCommands, listGatewayModels, listModels } from './provider/models'
 import { currentBranch, isolation } from './git/worktrees'
-import type { PullPrompt, PullRef } from '@brewmate/contracts/pulls'
+import type { PullPrompt, PullRef } from '../shared/pulls'
 import { isGateway } from '../shared/gateways'
 import { Bots } from './bots/bots'
 import { Gateways } from './provider/gateways'

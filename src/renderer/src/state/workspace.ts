@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Bot, ConnectedGateways } from '@brewmate/contracts/types'
+import type { Bot, ConnectedGateways } from '../../../shared/types'
 
 /** A pasta da thread aberta e atalhos para o painel de mudanças e outras threads. */
 export const Workspace = createContext<{

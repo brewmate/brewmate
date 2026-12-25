@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Language } from '@brewmate/contracts/types'
+import type { Language } from '../../../shared/types'
 
 export const LanguageContext = createContext<Language>('en')
 

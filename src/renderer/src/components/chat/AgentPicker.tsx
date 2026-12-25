@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useContext } from 'react'
 import { GATEWAYS } from '../../../../shared/gateways'
-import type { Provider } from '@brewmate/contracts/types'
+import type { Provider } from '../../../../shared/types'
 import { AgentLogo, AgentName } from '../AgentLogo'
 import { AGENT, useProviders } from '../../lib/agents'
 import { Option, Picker } from '../ui/Picker'
