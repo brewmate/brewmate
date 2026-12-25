@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
 import { avatarOf } from '../../../../shared/avatar'
+import { isBotFolder } from '../../../../shared/bot-files'
 import type { Bot, Summary } from '../../../../shared/types'
 import { AgentLogo } from '../AgentLogo'
 import { AGENT } from '../../lib/agents'
@@ -97,9 +98,11 @@ export const Sidebar = memo(function Sidebar(props: Props) {
   const archived = visible.filter((conversation) => conversation.archived)
   const pending = needsYou(props.conversations).length
   // Todo projeto aparece, mesmo sem threads; numa busca, só os que têm algo.
-  const projects = [...new Set([...props.projects, ...active.map(({ cwd }) => cwd)])]
+  const groups = [...new Set([...props.projects, ...active.map(({ cwd }) => cwd)])]
     .map((cwd) => ({ cwd, threads: pinnedFirst(active.filter((thread) => thread.cwd === cwd)) }))
     .filter(({ cwd, threads }) => threads.length > 0 || folderName(cwd).toLowerCase().includes(term))
+  const projects = groups.filter(({ cwd }) => !isBotFolder(cwd))
+  const chats = groups.filter(({ cwd }) => isBotFolder(cwd))
   const toggle = (cwd: string) => {
     const next = collapsed.includes(cwd) ? collapsed.filter((other) => other !== cwd) : [...collapsed, cwd]
     setCollapsed(next)
@@ -204,11 +207,30 @@ export const Sidebar = memo(function Sidebar(props: Props) {
         </div>
       </div>
       <nav aria-label="Threads">
+        {chats.length > 0 && <h2 className="group">{t('Bot chats')}</h2>}
+        {chats.map(({ cwd, threads }) => {
+          const bot = props.bots.find(({ id }) => id === threads[0]!.botId)
+          return (
+            <ProjectTree
+              key={cwd}
+              name={bot?.name ?? t('Deleted bot')}
+              title={bot && t('Talk to {name}', { name: bot.name })}
+              threads={threads}
+              selected={false}
+              open={term !== '' || !collapsed.includes(cwd)}
+              onToggle={() => toggle(cwd)}
+              onOpen={() => (bot ? props.onOpenBot(bot.id) : toggle(cwd))}
+            >
+              {threads.map(row)}
+            </ProjectTree>
+          )
+        })}
         <h2 className="group">{t('Projects')}</h2>
         {projects.map(({ cwd, threads }) => (
           <ProjectTree
             key={cwd}
-            cwd={cwd}
+            name={folderName(cwd)}
+            title={t('Talk to the project {name}', { name: folderName(cwd) })}
             threads={threads}
             selected={props.projectOpen === cwd}
             // A busca mostra o que achou mesmo num projeto recolhido.
@@ -256,7 +278,8 @@ export const Sidebar = memo(function Sidebar(props: Props) {
 })
 
 type TreeProps = {
-  cwd: string
+  name: string
+  title?: string
   threads: Summary[]
   selected: boolean
   open: boolean
@@ -265,9 +288,8 @@ type TreeProps = {
   children: ReactNode
 }
 
-/** Um projeto e, ligadas a ele, as threads abertas. */
-function ProjectTree({ cwd, threads, selected, open, onToggle, onOpen, children }: TreeProps) {
-  const name = folderName(cwd)
+/** Um projeto, ou um bot que trabalha sem um, e as threads abertas dele. */
+function ProjectTree({ name, title, threads, selected, open, onToggle, onOpen, children }: TreeProps) {
   // Recolhido, o projeto responde pelas threads que esconde.
   const states = open ? [] : threads.map((thread) => rowState(thread, false)[0])
   const state = ['waiting', 'running'].find((state) => states.includes(state))
@@ -286,7 +308,7 @@ function ProjectTree({ cwd, threads, selected, open, onToggle, onOpen, children 
         </button>
         <button
           className="project-row"
-          title={t('Talk to the project {name}', { name })}
+          title={title}
           aria-current={selected || undefined}
           onClick={onOpen}
         >
