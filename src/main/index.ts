@@ -26,7 +26,7 @@ import {
   type Settings
 } from '../shared/types'
 import { ask, dropQuestions, settle } from './ask'
-import { Conversations } from './agent/conversations'
+import { Conversations } from './orchestration/conversations'
 import { forgetModels, listCommands, listGatewayModels, listModels } from './provider/models'
 import { currentBranch, isolation } from './agent/worktrees'
 import type { PullPrompt, PullRef } from '../shared/pulls'

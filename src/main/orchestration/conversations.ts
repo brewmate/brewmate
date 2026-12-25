@@ -33,7 +33,7 @@ import { ClaudeSession } from '../provider/claude-session'
 import { CodexSession } from '../provider/codex-session'
 import { GrokSession } from '../provider/grok-session'
 import type { GatewayAccess } from '../provider/gateway'
-import { reviewerFor, reviewFeedback, reviewRequest } from './review'
+import { reviewerFor, reviewFeedback, reviewRequest } from '../agent/review'
 import {
   createWorktree,
   currentBranch,
@@ -41,7 +41,7 @@ import {
   discardWorktree,
   inspectWorktree,
   removeWorktree
-} from './worktrees'
+} from '../agent/worktrees'
 import { t } from '../../shared/i18n'
 
 const SAVE_DELAY_MS = 500
