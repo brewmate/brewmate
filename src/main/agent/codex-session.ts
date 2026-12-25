@@ -17,12 +17,13 @@ import type {
 } from './codex/protocol'
 import { buildAsk, patchInput, type Known } from './codex/requests'
 import { agentEnv } from './env'
+import { t, type Label } from '../../shared/i18n'
 
 const MAX_RESULT_CHARS = 20_000
 const HANDSHAKE_MS = 30_000
 const INTERRUPT_MS = 8_000
-const LOGIN_HINT =
-  'Você não está conectado ao Codex. No Terminal, rode `codex login` e envie a mensagem de novo.'
+const LOGIN_HINT: Label =
+  'You are not signed in to Codex. Run `codex login` in the Terminal and send the message again.'
 
 // Mandados em toda thread e turno para não valer o padrão da configuração da pessoa: ela
 // decide cada comando que não seja só de leitura e cada escrita em arquivo.
@@ -65,7 +66,7 @@ export class CodexSession extends AgentSession {
   }
 
   override setModel(): void {
-    throw new Error('O modelo do Codex é o da configuração dele.')
+    throw new Error(t('The Codex model is the one in its own configuration.'))
   }
 
   override async interrupt(): Promise<void> {
@@ -80,7 +81,7 @@ export class CodexSession extends AgentSession {
     } else {
       // Ainda conectando: nada chegou ao Codex.
       this.disconnect()
-      this.notice('info', 'Interrompido por você.')
+      this.notice('info', t('Interrupted by you.'))
       this.finishTurn()
     }
   }
@@ -152,7 +153,7 @@ export class CodexSession extends AgentSession {
     })
     setTimeout(() => {
       if (this.live !== live || live.turnId !== turnId) return
-      this.notice('info', 'O Codex não confirmou a interrupção; encerrei o processo dele.')
+      this.notice('info', t('Codex did not confirm the interruption, so I ended its process.'))
       this.stop()
     }, INTERRUPT_MS).unref()
   }
@@ -167,11 +168,10 @@ export class CodexSession extends AgentSession {
     const command = findCodex(env)
     if (!command) {
       throw new Error(
-        'Não encontrei o Codex CLI. Instale com `npm install -g @openai/codex`, ' +
-          'rode `codex login` no Terminal e envie a mensagem de novo.'
+        t('Could not find the Codex CLI. Install it with `npm install -g @openai/codex`, run `codex login` in the Terminal and send the message again.')
       )
     }
-    if (!existsSync(this.cwd)) throw new Error(`A pasta ${this.cwd} não existe mais.`)
+    if (!existsSync(this.cwd)) throw new Error(t('The folder {cwd} no longer exists.', { cwd: this.cwd }))
     const server: AppServer = new AppServer(command, this.cwd, env, {
       notification: (method, params) => {
         if (this.live?.server === server) this.handle({ method, params } as Notification)
@@ -213,7 +213,7 @@ export class CodexSession extends AgentSession {
     )
     server.notify('initialized')
     const account = await server.request<AccountResponse>('account/read', {}, HANDSHAKE_MS)
-    if (!account.account && account.requiresOpenaiAuth) throw new Error(LOGIN_HINT)
+    if (!account.account && account.requiresOpenaiAuth) throw new Error(t(LOGIN_HINT))
     await this.openThread(server)
   }
 
@@ -236,8 +236,7 @@ export class CodexSession extends AgentSession {
         if (!(error instanceof Error && error.message.includes('no rollout found'))) throw error
         this.notice(
           'info',
-          'O Codex não tem mais o histórico desta thread. Comecei uma nova: ele não lembra ' +
-            'das mensagens anteriores.'
+          t('Codex no longer has the history of this thread. I started a new one: it does not remember the previous messages.')
         )
       }
     }
@@ -249,8 +248,7 @@ export class CodexSession extends AgentSession {
       sandbox?.type !== 'workspaceWrite'
     ) {
       throw new Error(
-        'O Codex não aceitou pedir aprovação para comandos e escritas (há alguma configuração ' +
-          'gerenciada?). Por segurança, a thread não foi iniciada.'
+        t('Codex did not agree to ask for approval for commands and writes (is there a managed configuration?). To be safe, the thread was not started.')
       )
     }
     this.sessionId = response.thread.id
@@ -376,7 +374,7 @@ export class CodexSession extends AgentSession {
         if (live.turnId === id) live.turnId = undefined
         if (status === 'failed' && error && !this.interrupting) this.fail(error)
         if (status === 'interrupted') {
-          this.notice('info', this.interrupting ? 'Interrompido por você.' : 'Turno interrompido.')
+          this.notice('info', this.interrupting ? t('Interrupted by you.') : t('Turn interrupted.'))
         }
         this.finishIfDone()
         return
@@ -432,7 +430,7 @@ export class CodexSession extends AgentSession {
       // O começo vem vazio; a versão final substitui o que chegou aos pedaços.
       if (completed || !this.items.has(id)) this.put({ kind: 'assistant', id, text: item.text })
     } else if (item.type === 'contextCompaction') {
-      if (completed) this.notice('info', 'O Codex resumiu o contexto da thread.')
+      if (completed) this.notice('info', t('Codex summarized the context of the thread.'))
     } else {
       const tool = toolItem(id, item, completed)
       if (tool) this.put(tool)
@@ -444,7 +442,7 @@ export class CodexSession extends AgentSession {
       codexErrorInfo === 'unauthorized' ||
       (typeof codexErrorInfo === 'object' &&
         Object.values(codexErrorInfo ?? {}).some((info) => info?.httpStatusCode === 401))
-    const text = [unauthorized ? LOGIN_HINT : '', message, additionalDetails]
+    const text = [unauthorized ? t(LOGIN_HINT) : '', message, additionalDetails]
       .filter(Boolean)
       .join('\n')
     // O mesmo erro chega em `error` e em `turn/completed`.
@@ -466,7 +464,7 @@ function toolItem(id: string, item: ThreadItem, completed: boolean): ChatItem | 
         name: 'Bash',
         input: { command: item.command, cwd: item.cwd },
         status: status(item.status !== 'completed'),
-        result: item.status === 'declined' ? 'Recusado.' : clip(item.aggregatedOutput ?? '')
+        result: item.status === 'declined' ? t('Declined.') : clip(item.aggregatedOutput ?? '')
       }
     case 'fileChange':
       return {
@@ -474,7 +472,7 @@ function toolItem(id: string, item: ThreadItem, completed: boolean): ChatItem | 
         name: 'Patch',
         input: patchInput(item.changes),
         status: status(item.status !== 'completed'),
-        result: item.status === 'declined' ? 'Recusado.' : undefined
+        result: item.status === 'declined' ? t('Declined.') : undefined
       }
     case 'mcpToolCall':
       return {

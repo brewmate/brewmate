@@ -1,5 +1,6 @@
 import { execFileSync, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import type { RequestId } from './protocol'
+import { t } from '../../../shared/i18n'
 
 const KILL_AFTER_MS = 2000
 const STDERR_CHARS = 2000
@@ -68,21 +69,21 @@ export class AppServer {
     this.child.stdin.on('error', () => {})
     this.child.on('error', (error) => this.fail(error.message))
     const ended = (code: number | null, signal: string | null): void =>
-      this.fail(`O processo do ${cli.name} terminou (${signal ?? `código ${code}`}).`)
+      this.fail(t('The {name} process ended ({reason}).', { name: cli.name, reason: signal ?? t('code {code}', { code: code ?? '?' }) }))
     this.child.on('close', ended)
     // Um neto pode segurar a saída aberta e adiar o `close`.
     this.child.on('exit', (code, signal) => setTimeout(ended, 200, code, signal).unref())
   }
 
   request<T>(method: string, params: unknown, timeoutMs?: number): Promise<T> {
-    if (this.closed) return Promise.reject(new Error(`O processo do ${this.cli.name} terminou.`))
+    if (this.closed) return Promise.reject(new Error(t('The {name} process ended.', { name: this.cli.name })))
     const id = ++this.nextId
     return new Promise<T>((resolve, reject) => {
       const waiting: Waiting = { resolve: resolve as (result: unknown) => void, reject }
       if (timeoutMs) {
         waiting.timer = setTimeout(() => {
           this.waiting.delete(id)
-          reject(new Error(`O ${this.cli.name} não respondeu a \`${method}\`.`))
+          reject(new Error(t('{name} did not respond to `{method}`.', { name: this.cli.name, method })))
         }, timeoutMs)
       }
       this.waiting.set(id, waiting)
@@ -106,7 +107,7 @@ export class AppServer {
   close(): void {
     if (this.closed) return
     this.closed = true
-    this.rejectWaiting(`O processo do ${this.cli.name} foi encerrado.`)
+    this.rejectWaiting(t('The {name} process was stopped.', { name: this.cli.name }))
     const { pid, exitCode, signalCode } = this.child
     if (pid === undefined || exitCode !== null || signalCode !== null) return
     const tree = [pid, ...descendants(pid)]
@@ -139,9 +140,9 @@ export class AppServer {
     }
     try {
       message = JSON.parse(line)
-      if (typeof message !== 'object' || message === null) throw new Error('não é um objeto')
+      if (typeof message !== 'object' || message === null) throw new Error('not an object')
     } catch {
-      console.warn(`${this.cli.name}: linha ignorada (${line.length} caracteres não são JSON-RPC)`)
+      console.warn(`${this.cli.name}: ignored line (${line.length} characters that are not JSON-RPC)`)
       return
     }
     const { id, method } = message
@@ -158,11 +159,11 @@ export class AppServer {
       clearTimeout(waiting.timer)
       const { error } = message
       if (error) {
-        waiting.reject(new RpcError(error.message ?? `Erro do ${this.cli.name}.`, error.code, error.data))
+        waiting.reject(new RpcError(error.message ?? t('{name} error.', { name: this.cli.name }), error.code, error.data))
       }
       else waiting.resolve(message.result)
     } catch (error) {
-      console.error(`${this.cli.name}: falha ao tratar ${method ?? 'resposta'}`, error)
+      console.error(`${this.cli.name}: failed to handle ${method ?? 'response'}`, error)
       if (method && id !== undefined) this.reject(id, 'The client failed to handle it.', -32603)
     }
   }
