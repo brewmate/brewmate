@@ -26,7 +26,7 @@ import type {
   Worktree
 } from '../../shared/types'
 import { isGateway } from '../../shared/gateways'
-import { engineOf, MODES, type Gateway } from '../../shared/types'
+import { engineOf, MODES, type Bot, type Gateway } from '../../shared/types'
 import type { AgentSession, SavedSession } from '../provider/agent-session'
 import { getChanges, getPatch } from '../git/changes'
 import { ClaudeSession } from '../provider/claude-session'
@@ -85,6 +85,11 @@ type Entry = {
   delta?: { id: string; text: string; timer: NodeJS.Timeout }
 }
 
+/** Um bot não usa o padrão do agente: sem um modelo dele, não começa. */
+function assertModel({ name, model }: Bot): void {
+  if (!model) throw new Error(t('Choose the model of {name} first: right-click it, then Edit.', { name }))
+}
+
 /** Todas as threads, cada uma com seu agente e seu arquivo em disco. */
 export class Conversations {
   private readonly entries = new Map<string, Entry>()
@@ -122,7 +127,9 @@ export class Conversations {
   /** `extra` vai junto da primeira mensagem, sem aparecer nela. */
   async create({ cwd, provider, text, isolate, branch, model, mode, images, botId, mentions, worktreeOf }: CreateOptions, extra = ''): Promise<string> {
     // Uma thread aberta com "@Zeca, …" já mostra o Zeca: o título fica com o pedido.
-    const name = botId && this.bots.get(botId)?.name
+    const bot = botId ? this.bots.get(botId) : undefined
+    if (bot) assertModel(bot)
+    const name = bot?.name
     const called = [`@${name} `, `@"${name}" `].find((start) => name && text.startsWith(start))
     const title = toTitle(called ? text.slice(called.length) : text) || t('Image')
     const meta: Meta = {
@@ -142,7 +149,7 @@ export class Conversations {
     }
     let entry: Entry
     try {
-      entry = this.add(meta, { items: [], chosenModel: model, mode })
+      entry = this.add(meta, { items: [], chosenModel: bot ? bot.model : model, mode })
       entry.session.send(text, images, extra + this.context(mentions))
     } catch (error) {
       clearTimeout(this.entries.get(meta.id)?.saveTimer)
@@ -274,6 +281,7 @@ export class Conversations {
     const { meta, session } = host
     const bot = this.bots.get(botId)
     if (!bot) throw new Error(t('This bot no longer exists.'))
+    assertModel(bot)
     if (meta.review || meta.asked) throw new Error(t('Call the bot in the original thread.'))
     if (bot.cwd && bot.cwd !== meta.cwd) throw new Error(t('{name} only works in {folder}.', { name: bot.name, folder: basename(bot.cwd) }))
     if (session.status !== 'idle') throw new Error(t('Wait for the agent to finish before calling a bot.'))
@@ -357,7 +365,9 @@ export class Conversations {
   }
 
   setModel(id: string, model: string | undefined): void {
-    this.get(id).session.setModel(model)
+    const { meta, session } = this.get(id)
+    if (meta.botId && this.bots.get(meta.botId)) throw new Error(t('A bot always uses the model it was created with.'))
+    session.setModel(model)
   }
 
   setMode(id: string, mode: Mode): void {

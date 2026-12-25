@@ -580,12 +580,15 @@ export function App() {
                 </>
               }
               picker={
-                <ModelPicker
-                  provider={summary.provider}
-                  chosen={open?.chosenModel}
-                  reported={open?.model}
-                  onChange={(model) => void window.ade.setModel(summary.id, model)}
-                />
+                // O modelo de um bot é parte de quem ele é.
+                !bots.some(({ id }) => id === summary.botId) && (
+                  <ModelPicker
+                    provider={summary.provider}
+                    chosen={open?.chosenModel}
+                    reported={open?.model}
+                    onChange={(model) => void window.ade.setModel(summary.id, model)}
+                  />
+                )
               }
               prompt={open?.prompts[0]}
               onStop={() => void window.ade.interrupt(summary.id)}
@@ -712,19 +715,24 @@ export function App() {
               provider={draftProvider}
               place={share ? { id: share.id } : alone ? { botId: bot!.id } : { cwd }}
               footer={<ModePicker provider={draftProvider} mode={draftMode} onChange={setDraftMode} />}
-              disabledReason={isolation.info || share || alone ? undefined : t('Checking the project…')}
+              disabledReason={
+                bot && !bot.model
+                  ? t('Choose the model of {name} first', { name: bot.name })
+                  : isolation.info || share || alone
+                    ? undefined
+                    : t('Checking the project…')
+              }
               sendingLabel={!share && !alone && isolation.where.kind !== 'folder' ? t('Creating the worktree…') : undefined}
               picker={
-                <span className="composer-pickers">
-                  {!bot && <AgentPicker value={draftProvider} onChange={chooseProvider} />}
-                  <ModelPicker
-                    key={draftProvider}
-                    provider={draftProvider}
-                    chosen={draftModel}
-                    bare={!bot}
-                    onChange={setDraftModel}
-                  />
-                </span>
+                bot ? (
+                  // Só os bots de antes de o modelo ser obrigatório.
+                  !bot.model && <button type="button" onClick={() => setEditing(bot.id)}>{t('Choose a model')}</button>
+                ) : (
+                  <span className="composer-pickers">
+                    <AgentPicker value={draftProvider} onChange={chooseProvider} />
+                    <ModelPicker key={draftProvider} provider={draftProvider} chosen={draftModel} bare onChange={setDraftModel} />
+                  </span>
+                )
               }
               onSend={async (text, images, mentions) => {
                 const { bot: called, cited } = calledBot(mentions, bots)

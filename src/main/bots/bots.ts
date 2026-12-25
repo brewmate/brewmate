@@ -58,8 +58,12 @@ export class Bots {
     const role = String(input.role ?? '').trim()
     if (role.length > MAX_ROLE) throw new Error(t('The bot description is too long.'))
     if (input.avatar !== undefined && !isAvatar(input.avatar)) throw new Error(t('Unknown drawing.'))
-    if (!isProvider(input.provider)) throw new Error(t('Unknown agent'))
-    if (!MODES[input.provider].includes(input.mode)) throw new Error(t('This agent does not have that mode.'))
+    // Quem ele é não muda: o agente e o modelo ficam os de quando foi criado.
+    // Os que vieram antes de ele ser obrigatório escolhem uma vez.
+    const { provider, model } = previous?.model ? previous : input
+    if (!model) throw new Error(t('Choose a model.'))
+    if (!isProvider(provider)) throw new Error(t('Unknown agent'))
+    if (!MODES[provider].includes(input.mode)) throw new Error(t('This agent does not have that mode.'))
     if (input.cwd !== undefined) this.checkProject(input.cwd)
     if (!Array.isArray(input.schedules) || input.schedules.length > MAX_SCHEDULES) {
       throw new Error(t('There can be at most {max} scheduled tasks.', { max: MAX_SCHEDULES }))
@@ -101,8 +105,8 @@ export class Bots {
       ...(input.avatar && { avatar: { shape: input.avatar.shape, color: input.avatar.color } }),
       role,
       cwd: input.cwd,
-      provider: input.provider,
-      model: input.model,
+      provider,
+      model,
       mode: input.mode,
       schedules
     })
