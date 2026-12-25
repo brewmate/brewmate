@@ -1,0 +1,782 @@
+import { Folder, GitBranch, MessageSquare, PanelLeft, PanelRight, SquarePen, SquareTerminal, TableOfContents, X } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { avatarOf } from '../../shared/avatar'
+import { editedFiles, READ_ONLY_TOOLS } from '../../shared/edits'
+import { isGateway } from '../../shared/gateways'
+import { MODES, type ConnectedGateways, type Mode, type Provider, type Settings, type Summary } from '../../shared/types'
+import { AgentPicker } from './AgentPicker'
+import { BotAvatar } from './BotAvatar'
+import { BranchPicker } from './BranchPicker'
+import { BotDialog } from './BotDialog'
+import { BotHeader } from './BotHeader'
+import { ProjectHeader } from './ProjectHeader'
+import { allTargets, calledBot } from './targets'
+import { CodeReview, RefreshPulls } from './CodeReview'
+import { groupOf, usePulls } from './pulls'
+import { ProviderContext } from './agents'
+import { ChangesPanel } from './ChangesPanel'
+import { formatComments, type LineComment } from './comments'
+import { Composer } from './Composer'
+import { Details } from './Details'
+import { IS_MAC, TERMINAL_KEY, folderName } from './format'
+import { Inbox } from './Inbox'
+import { Logo } from './Logo'
+import { ModePicker } from './ModePicker'
+import { Palette, type Command } from './Palette'
+import { ModelPicker } from './ModelPicker'
+import { Landscape } from './Landscape'
+import { ProjectBadge } from './ProjectBadge'
+import { PromptCard } from './PromptCard'
+import { Questions } from './Questions'
+import { Select } from './Select'
+import { SettingsPage } from './SettingsPage'
+import { Sidebar } from './Sidebar'
+import { initialState, reduce, type Action } from './state'
+import { Timeline } from './Timeline'
+import { useChanges } from './useChanges'
+import { useHandlers } from './useHandlers'
+import { needsYou, newest, nextInLine } from './queue'
+import { ThreadBar } from './ThreadBar'
+import { toCreate, useIsolation, WorktreeBar } from './Worktree'
+import { Workspace } from './workspace'
+
+// O xterm é um quarto do código da tela; só é lido quando alguém abre o terminal.
+const TerminalPanel = lazy(() => import('./TerminalPanel').then((module) => ({ default: module.TerminalPanel })))
+
+/** Por quanto tempo dá para desfazer uma conclusão. */
+const UNDO_MS = 8000
+
+export function App() {
+  const [state, apply] = useReducer(reduce, initialState)
+  const [ready, setReady] = useState(false)
+  const [sidebar, setSidebar] = useState(true)
+  const [draftProject, setDraftProject] = useState<string | null>(null)
+  const [panel, setPanel] = useState(false)
+  /** `auto`: aparece quando há espaço. */
+  const [details, setDetails] = useState<'auto' | 'open' | 'closed'>('auto')
+  const detailsArea = useRef<HTMLDivElement>(null)
+  const [draftModel, setDraftModel] = useState<string>()
+  const [draftProvider, setDraftProvider] = useState<Provider>('claude')
+  const [draftMode, setDraftMode] = useState<Mode>('ask')
+  const [palette, setPalette] = useState(false)
+  /** As configurações cobrem a tela atual, que continua montada por baixo. */
+  const [configuring, setConfiguring] = useState(false)
+  const dispatch = useCallback((action: Action) => {
+    // Ir para outra tela fecha as configurações.
+    if (action.type === 'draft' || action.type === 'inbox' || action.type === 'pulls' || action.type === 'open') setConfiguring(false)
+    apply(action)
+  }, [])
+  /** Threads com o terminal à mostra. */
+  const [terminalOpen, setTerminalOpen] = useState<ReadonlySet<string>>(new Set())
+  const [terminalHeight, setTerminalHeight] = useState(260)
+  /** Bot com quem a próxima thread será. */
+  const [draftBot, setDraftBot] = useState<string>()
+  /** A próxima thread é com o projeto: o agente recebe o que está em aberto nele. */
+  const [withProject, setWithProject] = useState(false)
+  /** Thread em cuja worktree a próxima vai trabalhar. */
+  const [shareId, setShareId] = useState<string>()
+  /** `'new'` cria um bot; um id edita. */
+  const [editing, setEditing] = useState<string>()
+  /** A última concluída, enquanto dá para desfazer. */
+  const [concluded, setConcluded] = useState<Summary>()
+  const [comments, setComments] = useState<LineComment[]>([])
+  const { projects, conversations, openId, inbox, pulls: reviewing, open, bots, settings, gateways, version } = state
+  const bot = bots.find(({ id }) => id === draftBot)
+  const share = conversations.find(({ id }) => id === shareId)
+  const chooseProvider = (provider: Provider) => {
+    // Os modelos de um agente não valem para o outro.
+    setDraftModel(undefined)
+    if (!MODES[provider].includes(draftMode)) setDraftMode('ask')
+    setDraftProvider(provider)
+  }
+
+  /** O provedor da próxima thread foi desconectado ou mudou de plano, que tem outros modelos. */
+  const refreshDraft = (next: ConnectedGateways) => {
+    if (bot || !isGateway(draftProvider)) return
+    const info = next[draftProvider]
+    if (!info) chooseProvider('claude')
+    else if (info.plan !== gateways[draftProvider]?.plan) setDraftModel(undefined)
+  }
+  const showProviders = useCallback(() => {
+    setConfiguring(true)
+    requestAnimationFrame(() => document.getElementById('provedores')?.scrollIntoView({ block: 'start' }))
+  }, [])
+
+  const pulls = usePulls(reviewing && !openId, projects)
+  /** O PR escolhido, lembrado ao voltar de uma thread. */
+  const [pullChosen, setPullChosen] = useState<string>()
+
+  const togglePlan = () => setDraftMode(draftMode === 'plan' ? (settings.mode === 'plan' ? 'ask' : settings.mode) : 'plan')
+
+  /** Volta a tela de nova thread aos padrões das Configurações. */
+  const resetDraft = useCallback((defaults: Settings) => {
+    setDraftBot(undefined)
+    setWithProject(false)
+    setShareId(undefined)
+    setDraftModel(defaults.model)
+    setDraftMode(defaults.mode)
+    setDraftProvider(defaults.provider)
+  }, [])
+  /** A última thread pedida: o que as outras escrevem não muda nada na tela. */
+  const wanted = useRef<string>(undefined)
+  const openConversation = useCallback(async (id: string) => {
+    wanted.current = id
+    dispatch({ type: 'open', id })
+    const conversation = await window.ade.load(id)
+    if (conversation) dispatch({ type: 'loaded', conversation })
+  }, [])
+
+  useEffect(() => {
+    const unsubscribe = window.ade.onEvent((event) => {
+      if (event.type === 'conversation' && event.id !== wanted.current) return
+      if (event.type === 'focus') void openConversation(event.id)
+      else {
+        if (event.type === 'gateways') latest.current.refreshDraft(event.gateways)
+        dispatch({ type: 'event', event })
+      }
+    })
+    void window.ade.getState().then((loaded) => {
+      dispatch({ type: 'init', state: loaded })
+      resetDraft(loaded.settings)
+      setReady(true)
+    })
+    return unsubscribe
+  }, [openConversation, resetDraft])
+
+  /** `start` leva à tela de nova thread do projeto. */
+  const addProject = async (start = true) => {
+    const cwd = await window.ade.addProject()
+    if (!cwd) return
+    dispatch({ type: 'project', cwd })
+    if (!start) return
+    setDraftProject(cwd)
+    dispatch({ type: 'draft' })
+  }
+
+  const summary = conversations.find(({ id }) => id === openId)
+  const currentProject = summary?.cwd
+
+  // Muda quando um turno ou uma ferramenta que pode ter mudado algo termina, para reler o Git.
+  const finished = open?.items.filter(
+    (item) =>
+      item.kind === 'worked' ||
+      (item.kind === 'tool' && item.status !== 'running' && !READ_ONLY_TOOLS.includes(item.name))
+  ).length
+  const git = useChanges(summary?.id, `${finished} ${summary?.status}`)
+  const showChanges = useCallback(() => setPanel(true), [])
+  const workspace = useMemo(
+    () => ({
+      cwd: summary?.workdir,
+      showChanges,
+      openThread: (id: string) => void openConversation(id),
+      botWaiting: summary?.asking === 'waiting',
+      bots,
+      gateways,
+      configure: showProviders
+    }),
+    [bots, gateways, showProviders, summary?.workdir, summary?.asking, showChanges, openConversation]
+  )
+  const { refresh } = git
+  useEffect(() => {
+    if (panel) refresh()
+  }, [panel, refresh])
+  /** Abre a tela do bot já com as escolhas dele. */
+  const openBot = (id: string, chosen = state.bots.find((other) => other.id === id)) => {
+    setDraftBot(id)
+    setWithProject(false)
+    setShareId(undefined)
+    if (chosen) {
+      setDraftProvider(chosen.provider)
+      setDraftModel(chosen.model)
+      setDraftMode(chosen.mode)
+    }
+    dispatch({ type: 'draft' })
+  }
+  /** Nova thread onde outra trabalha: na worktree dela ou na pasta do projeto. */
+  const newHere = ({ id, cwd }: Summary) => {
+    resetDraft(settings)
+    setDraftProject(cwd)
+    setShareId(id)
+    dispatch({ type: 'draft' })
+  }
+  /** Abre a tela do projeto, para falar com ele. */
+  const openProject = (cwd: string) => {
+    resetDraft(settings)
+    setDraftProject(cwd)
+    setWithProject(true)
+    dispatch({ type: 'draft' })
+  }
+  const toggleTerminal = useCallback(() => {
+    if (!openId) return
+    setTerminalOpen((shown) => {
+      const next = new Set(shown)
+      if (!next.delete(openId)) next.add(openId)
+      return next
+    })
+  }, [openId])
+  const startDraft = useCallback(() => {
+    resetDraft(settings)
+    if (currentProject) setDraftProject(currentProject)
+    dispatch({ type: 'draft' })
+  }, [currentProject, resetDraft, settings])
+
+  const next = nextInLine(conversations, openId)
+  const goNext = () => (next ? void openConversation(next.id) : dispatch({ type: 'inbox' }))
+  const conclude = async (id: string) => {
+    await window.ade.setArchived(id, true)
+    setConcluded(conversations.find((conversation) => conversation.id === id))
+    if (id === openId) goNext()
+  }
+  const reopen = (id: string) => window.ade.setArchived(id, false)
+  const undo = async () => {
+    if (!concluded) return
+    setConcluded(undefined)
+    await reopen(concluded.id)
+    if (!inbox || openId) await openConversation(concluded.id)
+  }
+  useEffect(() => {
+    if (!concluded) return
+    const timer = setTimeout(() => setConcluded(undefined), UNDO_MS)
+    return () => clearTimeout(timer)
+  }, [concluded])
+  /** O que os atalhos chamam, sempre com o estado da última renderização. */
+  const pin = () => summary && !summary.archived && void window.ade.setPinned(summary.id, !summary.pinned)
+  const concludeOpen = () => {
+    if (summary && !summary.archived && summary.status === 'idle' && !summary.asking) void conclude(summary.id)
+  }
+  const latest = useRef({ goNext, undo, configuring, pin, concludeOpen, refreshDraft })
+  latest.current = { goNext, undo, configuring, pin, concludeOpen, refreshDraft }
+  const canUndo = concluded !== undefined
+  const sidebarHandlers = useHandlers({
+    onOpenProject: openProject,
+    onInbox: () => dispatch({ type: 'inbox' }),
+    onPulls: () => dispatch({ type: 'pulls' }),
+    onOpenBot: (id: string) => openBot(id),
+    onNewBot: () => setEditing('new'),
+    onSettings: () => setConfiguring(!configuring),
+    onPalette: () => setPalette(true),
+    onOpen: (id: string) => void openConversation(id),
+    onNew: () => startDraft(),
+    onAddProject: () => void addProject(),
+    onCollapse: () => setSidebar(false)
+  })
+  const threadActions = useHandlers({
+    onNewHere: newHere,
+    onConclude: (id: string) => void conclude(id),
+    onReopen: (id: string) => void reopen(id),
+    onUnread: (id: string) => dispatch({ type: 'unread', id })
+  })
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // Pela posição da tecla: em teclados com acento, a crase não chega como caractere.
+      if (event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && (event.code === 'Backquote' || event.key === '`')) {
+        event.preventDefault()
+        return toggleTerminal()
+      }
+      // No terminal, Escape e Ctrl são do shell.
+      if (!event.metaKey && event.target instanceof Element && event.target.closest('.terminal-host')) return
+      // O menu de modelos consome o próprio Escape antes de chegar aqui.
+      if (event.key === 'Escape') return latest.current.configuring ? setConfiguring(false) : setPanel(false)
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return
+      if (event.shiftKey) {
+        const key = event.key.toLowerCase()
+        if (key === 'p') latest.current.pin()
+        else if (key === 's' && !event.repeat) latest.current.concludeOpen()
+        else return
+        return event.preventDefault()
+      }
+      if (event.key === 'n') startDraft()
+      else if (event.key === 'i') dispatch({ type: 'inbox' })
+      else if (event.key === 'g') dispatch({ type: 'pulls' })
+      else if (event.key === 'j') latest.current.goNext()
+      // Com texto escrito, ⌘Z continua sendo o da caixa.
+      else if (event.key === 'z' && canUndo && !(document.activeElement as HTMLInputElement | null)?.value) {
+        void latest.current.undo()
+      }
+      else if (event.key === ',') setConfiguring((shown) => !shown)
+      else if (event.key === 'b') setSidebar((shown) => !shown)
+      // No macOS, Ctrl+K apaga até o fim da linha; lá o atalho é só ⌘K.
+      else if (event.key === 'k' && (event.metaKey || !IS_MAC)) setPalette((shown) => !shown)
+      // No macOS, Ctrl+D apaga texto; lá o atalho é só ⌘D.
+      else if (event.key === 'd' && (event.metaKey || !IS_MAC)) setPanel((shown) => !shown)
+      else return
+      event.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [startDraft, toggleTerminal, canUndo])
+
+  const cwd = summary?.cwd ?? share?.cwd ?? bot?.cwd ?? draftProject ?? projects[0]
+  const isolation = useIsolation(ready && !summary ? cwd : undefined)
+  const guest = summary?.askedBy !== undefined || summary?.reviewOf !== undefined
+  const targets = useMemo(
+    () =>
+      allTargets(
+        // Na tela de um bot e nas threads auxiliares, quem responde já está escolhido.
+        guest || (!openId && draftBot) ? [] : bots.filter((bot) => !bot.cwd || bot.cwd === cwd),
+        conversations.filter(({ id }) => id !== openId),
+        projects
+      ),
+    [bots, conversations, projects, cwd, guest, openId, draftBot]
+  )
+  if (!ready) return null
+  const recent = newest(conversations.filter(({ archived }) => !archived)).slice(0, 8)
+
+  const mod = IS_MAC ? '⌘' : 'Ctrl+'
+  const commands: Command[] = [
+    ...(summary && !summary.archived ? [{ label: 'Terminal', shortcut: TERMINAL_KEY, run: toggleTerminal }] : []),
+    { label: 'Nova thread', shortcut: `${mod}N`, run: startDraft },
+    { label: 'Caixa de entrada', shortcut: `${mod}I`, run: () => dispatch({ type: 'inbox' }) },
+    { label: 'Code review', shortcut: `${mod}G`, run: () => dispatch({ type: 'pulls' }) },
+    ...(next ? [{ label: 'Próxima thread', shortcut: `${mod}J`, run: goNext }] : []),
+    { label: 'Adicionar projeto', run: () => void addProject() },
+    { label: 'Configurações', shortcut: `${mod},`, run: () => setConfiguring(true) },
+    {
+      label: sidebar ? 'Ocultar barra lateral' : 'Mostrar barra lateral',
+      shortcut: `${mod}B`,
+      run: () => setSidebar(!sidebar)
+    },
+    ...(summary
+      ? [
+          { label: 'Mudanças na pasta', shortcut: `${mod}D`, run: () => setPanel(!panel) },
+          { label: 'Terminal', shortcut: `${mod}J`, run: toggleTerminal }
+        ]
+      : [])
+  ]
+
+  return (
+    <Workspace.Provider value={workspace}>
+    <div className="app">
+      <Questions />
+      {editing && (
+        <BotDialog
+          key={editing}
+          bot={bots.find(({ id }) => id === editing)}
+          projects={projects}
+          onClose={() => setEditing(undefined)}
+          onRemoved={() => {
+            setEditing(undefined)
+            startDraft()
+          }}
+          onSaved={(id) => {
+            setEditing(undefined)
+            // A lista nova chega por evento; as escolhas valem a partir do que foi salvo.
+            void window.ade.getState().then((loaded) =>
+              openBot(id, loaded.bots.find((other) => other.id === id))
+            )
+          }}
+        />
+      )}
+      {palette && (
+        <Palette
+          commands={commands}
+          targets={[
+            ...bots.map(({ id, name }) => ({ label: `Falar com ${name}`, shortcut: 'Bot', run: () => openBot(id) })),
+            ...projects.map((path) => ({
+              label: `Falar com ${folderName(path)}`,
+              shortcut: 'Projeto',
+              run: () => openProject(path)
+            }))
+          ]}
+          conversations={conversations}
+          onOpen={(id) => void openConversation(id)}
+          onClose={() => setPalette(false)}
+        />
+      )}
+      {sidebar && (
+        <Sidebar
+          {...sidebarHandlers}
+          conversations={conversations}
+          bots={bots}
+          botId={summary || inbox || reviewing ? undefined : draftBot}
+          projects={projects}
+          projectOpen={summary || inbox || reviewing || !withProject ? undefined : cwd}
+          inbox={inbox && !summary}
+          pulls={reviewing && !summary}
+          pullsWaiting={pulls.pulls?.filter((pull) => ['act', 'asked'].includes(groupOf(pull))).length ?? 0}
+          settings={configuring}
+          openId={openId}
+          unread={state.unread}
+          actions={threadActions}
+        />
+      )}
+      <main className={`${configuring ? 'configuring' : ''} ${summary && details !== 'closed' ? 'with-details' : ''}`}>
+        {settings.background && (!reviewing || summary || configuring) && <Landscape place={summary || configuring ? 'quiet' : inbox && needsYou(conversations).length > 0 ? 'low' : undefined} />}
+        <header className={`topbar ${sidebar ? '' : 'inset'}`}>
+          {!sidebar && (
+            <button className="icon" title="Mostrar barra lateral (⌘B)" onClick={() => setSidebar(true)}>
+              <PanelLeft />
+            </button>
+          )}
+          {configuring && (
+            <>
+              <h1>Configurações</h1>
+              <button className="icon push" title="Fechar (Esc)" onClick={() => setConfiguring(false)}>
+                <X />
+              </button>
+            </>
+          )}
+          {!configuring && inbox && !summary && (
+            <>
+              <h1>Caixa de entrada</h1>
+              <button className="push" onClick={startDraft}>
+                <SquarePen /> Nova thread
+              </button>
+            </>
+          )}
+          {!configuring && reviewing && !summary && (
+            <>
+              <h1>Code review</h1>
+              <RefreshPulls data={pulls} />
+            </>
+          )}
+          {!configuring && summary && (
+            <h1>
+              <ProjectBadge cwd={summary.cwd} />
+              <span className="truncate">{summary.title}</span>
+            </h1>
+          )}
+          {!configuring && summary && (
+            <div className="topbar-actions">
+              <button
+                className="icon"
+                title="Detalhes"
+                aria-label="Detalhes"
+                onClick={() => setDetails(detailsArea.current?.offsetParent ? 'closed' : 'open')}
+              >
+                <TableOfContents />
+              </button>
+              <button
+                className="icon terminal-toggle"
+                title={`Terminal (${TERMINAL_KEY})`}
+                aria-label="Terminal"
+                aria-pressed={terminalOpen.has(summary.id)}
+                onClick={toggleTerminal}
+              >
+                <SquareTerminal />
+              </button>
+              <button
+                className="icon panel-toggle"
+                title="Mudanças na pasta (⌘D)"
+                aria-label="Mudanças na pasta"
+                aria-pressed={panel}
+                onClick={() => setPanel(!panel)}
+              >
+                <PanelRight />
+              </button>
+            </div>
+          )}
+        </header>
+        {configuring && (
+          <SettingsPage
+            settings={settings}
+            version={version}
+            onChange={(next) => dispatch({ type: 'event', event: { type: 'settings', settings: next } })}
+          />
+        )}
+        {summary ? (
+          <div className={`thread details-${details}`}>
+            {open ? (
+                <Timeline
+                  key={`timeline-${open.id}`}
+                  conversation={open}
+                  dock={`${summary.status} ${open.prompts[0]?.id}`}
+                />
+            ) : (
+              <div className="timeline" />
+            )}
+            {details !== 'closed' && (
+              <div ref={detailsArea} className="details-area">
+                <Details
+                  key={summary.id}
+                  summary={summary}
+                  changes={git.changes}
+                  usage={open?.usage}
+                  onShowChanges={showChanges}
+                />
+              </div>
+            )}
+            {open?.prompts[0] && (
+              <ProviderContext value={summary.provider}>
+                <PromptCard
+                  key={open.prompts[0].id}
+                  conversationId={summary.id}
+                  prompt={open.prompts[0]}
+                  total={open.prompts.length}
+                />
+              </ProviderContext>
+            )}
+            <ThreadBar
+              key={`bar-${summary.id}`}
+              summary={summary}
+              reviewable={
+                (git.changes?.state === 'ok' && git.changes.files.length > 0) ||
+                editedFiles(open?.items ?? []).length > 0
+              }
+              review={conversations.find(({ reviewOf, archived }) => reviewOf === summary.id && !archived)}
+              reviewed={conversations.find(({ id }) => id === summary.reviewOf)}
+              onOpen={(id) => void openConversation(id)}
+              hasNext={next !== undefined}
+              onConclude={() => void conclude(summary.id)}
+              onReopen={() => void reopen(summary.id)}
+              onNext={goNext}
+            />
+            {summary.worktree && <WorktreeBar key={`worktree-${summary.id}`} summary={summary} />}
+            <Composer
+              key={`composer-${summary.id}`}
+              draftKey={summary.id}
+              disabledReason={
+                summary.worktree?.removed ? 'Worktree removida: esta thread é só histórico' : undefined
+              }
+              status={summary.status}
+              provider={summary.provider}
+              place={{ id: summary.id }}
+              targets={targets}
+              footer={
+                <>
+                  {summary.branch && (
+                    <>
+                      <GitBranch /> <span className="truncate">{summary.branch}</span>
+                    </>
+                  )}
+                  {open && !summary.reviewOf && (
+                    <ModePicker
+                      provider={summary.provider}
+                      mode={open.mode}
+                      onChange={(mode) => void window.ade.setMode(summary.id, mode)}
+                    />
+                  )}
+                </>
+              }
+              picker={
+                <ModelPicker
+                  provider={summary.provider}
+                  chosen={open?.chosenModel}
+                  reported={open?.model}
+                  onChange={(model) => void window.ade.setModel(summary.id, model)}
+                />
+              }
+              prompt={open?.prompts[0]}
+              onStop={() => void window.ade.interrupt(summary.id)}
+              onEmptyEnter={
+                open && summary.status === 'idle' && !summary.archived && !summary.asking
+                  ? () => void conclude(summary.id)
+                  : undefined
+              }
+              onSend={(text, images, mentions) => {
+                const prompt = open?.prompts[0]
+                return prompt
+                  ? window.ade.answer(summary.id, prompt.id, { type: 'deny', feedback: text })
+                  : window.ade.send(summary.id, text, images, mentions)
+              }}
+            />
+          </div>
+        ) : inbox ? (
+          <Inbox
+            conversations={conversations}
+            bots={bots}
+            unread={state.unread}
+            onOpen={(id) => void openConversation(id)}
+            onConclude={(id) => void conclude(id)}
+            onReopen={(id) => void reopen(id)}
+            onNew={startDraft}
+          />
+        ) : reviewing ? (
+          <CodeReview
+            data={pulls}
+            chosen={pullChosen}
+            onChoose={setPullChosen}
+            threads={conversations}
+            bots={bots}
+            projects={projects}
+            settings={settings}
+            onOpen={(id) => void openConversation(id)}
+            onAddProject={() => void addProject(false)}
+          />
+        ) : cwd ? (
+          <div
+            className="draft"
+            onKeyDown={(event) => {
+              // Só na caixa de mensagem; no resto da tela, ⇧Tab volta o foco como sempre.
+              if (event.key !== 'Tab' || !event.shiftKey || bot || !(event.target instanceof HTMLTextAreaElement)) return
+              if (event.defaultPrevented || !MODES[draftProvider].includes('plan')) return
+              event.preventDefault()
+              togglePlan()
+            }}
+          >
+            {!bot && !withProject && <Logo size={72} />}
+            {bot ? (
+              <BotHeader bot={bot} onEdit={() => setEditing(bot.id)} />
+            ) : null}
+            {withProject ? (
+              <>
+                <ProjectHeader
+                  cwd={cwd}
+                  threads={conversations}
+                  unread={state.unread}
+                  onOpen={(id) => void openConversation(id)}
+                />
+                <h2 className="bot-question">Pergunte sobre as threads e o código, ou peça algo novo</h2>
+              </>
+            ) : (
+              <h2 className={bot ? 'bot-question' : ''}>
+                O que vamos fazer em{' '}
+                <Select
+                  aria-label={bot ? 'Projeto' : 'Com quem falar'}
+                  value={cwd}
+                  disabled={bot?.cwd !== undefined}
+                  options={[
+                    ...projects.map((path) => ({
+                      value: path,
+                      label: folderName(path),
+                      icon: <ProjectBadge cwd={path} />,
+                      group: 'Projetos'
+                    })),
+                    ...(bot ? [] : bots).map((other) => ({
+                      value: other.id,
+                      label: other.name,
+                      icon: <BotAvatar avatar={avatarOf(other)} />,
+                      group: 'Bots'
+                    })),
+                    ...(bot ? [] : recent).map(({ id, title }) => ({
+                      value: id,
+                      label: title,
+                      icon: <MessageSquare />,
+                      group: 'Threads'
+                    }))
+                  ]}
+                  onChange={(value) => {
+                    if (projects.includes(value)) setDraftProject(value)
+                    else if (bots.some(({ id }) => id === value)) openBot(value)
+                    else void openConversation(value)
+                  }}
+                />
+                ?
+              </h2>
+            )}
+            {share ? (
+              <div className="where share">
+                <span className="share-branch truncate">
+                  {share.workdir === share.cwd ? <Folder /> : <GitBranch />} {share.branch ?? folderName(share.cwd)}
+                </span>
+                <span className="truncate">
+                  {share.workdir === share.cwd ? 'Direto na pasta do projeto' : `Na worktree de "${share.title}"`}
+                </span>
+                <button className="icon" title="Escolher outro lugar" onClick={() => setShareId(undefined)}>
+                  <X />
+                </button>
+              </div>
+            ) : (
+              <BranchPicker {...isolation} />
+            )}
+            <Composer
+              key={`${draftBot}-${withProject}-${shareId}-${cwd}`}
+              draftKey={shareId ? `nova-${shareId}` : draftBot ? `${draftBot}-${cwd}` : withProject ? `projeto-${cwd}` : cwd}
+              targets={targets}
+              status="idle"
+              provider={draftProvider}
+              place={share ? { id: share.id } : { cwd }}
+              footer={<ModePicker provider={draftProvider} mode={draftMode} onChange={setDraftMode} />}
+              disabledReason={isolation.info || share ? undefined : 'Verificando o projeto…'}
+              sendingLabel={!share && isolation.where.kind !== 'folder' ? 'Criando a worktree…' : undefined}
+              picker={
+                <span className="composer-pickers">
+                  {!bot && <AgentPicker value={draftProvider} onChange={chooseProvider} />}
+                  <ModelPicker
+                    key={draftProvider}
+                    provider={draftProvider}
+                    chosen={draftModel}
+                    bare={!bot}
+                    onChange={setDraftModel}
+                  />
+                </span>
+              }
+              onSend={async (text, images, mentions) => {
+                const { bot: called, cited } = calledBot(mentions, bots)
+                const id = await window.ade.create({
+                  cwd,
+                  provider: called?.provider ?? draftProvider,
+                  text,
+                  ...(share ? { isolate: false, worktreeOf: share.id } : toCreate(isolation.where)),
+                  mode: called?.mode ?? draftMode,
+                  model: called ? called.model : draftModel,
+                  images,
+                  botId: bot?.id ?? called?.id,
+                  mentions: withProject ? [{ kind: 'project', cwd }, ...cited] : cited
+                })
+                resetDraft(settings)
+                isolation.reset()
+                await openConversation(id)
+              }}
+            />
+            {!bot && !withProject && (
+              <div className="starters">
+                {MODES[draftProvider].includes('plan') && (
+                  <button aria-pressed={draftMode === 'plan'} onClick={togglePlan}>
+                    Planejar antes <kbd>⇧Tab</kbd>
+                  </button>
+                )}
+                {bots.slice(0, 3).map((other) => (
+                  <button key={other.id} title={`Falar com ${other.name}`} onClick={() => openBot(other.id)}>
+                    <BotAvatar avatar={avatarOf(other)} /> <span className="truncate">{other.name}</span>
+                  </button>
+                ))}
+                {bots.length === 0 && <button onClick={() => setEditing('new')}>Criar um bot</button>}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="draft">
+            <Logo size={96} />
+            <h2>Adicione um projeto para começar</h2>
+            <button className="primary" onClick={() => void addProject()}>
+              Escolher pasta
+            </button>
+          </div>
+        )}
+        {!configuring && summary && !summary.archived && terminalOpen.has(summary.id) && (
+          <Suspense>
+            <TerminalPanel
+              key={summary.id}
+              id={summary.id}
+              cwd={summary.workdir}
+              branch={summary.branch}
+              height={terminalHeight}
+              onHeight={setTerminalHeight}
+              onClose={toggleTerminal}
+            />
+          </Suspense>
+        )}
+        {concluded && (
+          <div className="toast" role="status">
+            <span className="truncate">Concluída: {concluded.title}</span>
+            <button onClick={() => void undo()}>
+              Desfazer <kbd>{mod}Z</kbd>
+            </button>
+          </div>
+        )}
+      </main>
+      {panel && summary && !configuring && (
+        <ChangesPanel
+          id={summary.id}
+          changes={git.changes}
+          version={git.version}
+          status={summary.status}
+          title={summary.title}
+          onRefresh={git.refresh}
+          comments={comments.filter(({ conversation }) => conversation === summary.id)}
+          onComments={(own) =>
+            setComments([...comments.filter(({ conversation }) => conversation !== summary.id), ...own])
+          }
+          onSendComments={async (own) => {
+            await window.ade.send(summary.id, formatComments(own))
+            setComments((all) => all.filter((comment) => !own.includes(comment)))
+          }}
+          onClose={() => setPanel(false)}
+        />
+      )}
+    </div>
+    </Workspace.Provider>
+  )
+}
