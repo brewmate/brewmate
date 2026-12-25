@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Pull } from '../../shared/pulls'
 import { errorMessage } from './format'
+import { t, type Label } from '../../shared/i18n'
 
 const STALE_MS = 60_000
 
@@ -8,13 +9,13 @@ export const pullKey = ({ repo, number }: Pull): string => `${repo}#${number}`
 
 export type PullGroup = 'act' | 'asked' | 'ready' | 'waiting' | 'draft' | 'closed'
 
-export const GROUPS: [PullGroup, string][] = [
-  ['act', 'Precisa de você'],
-  ['asked', 'Para você revisar'],
-  ['ready', 'Pode entrar'],
-  ['waiting', 'Esperando'],
-  ['draft', 'Rascunhos'],
-  ['closed', 'Fechados há pouco']
+export const GROUPS: [PullGroup, Label][] = [
+  ['act', 'Needs you'],
+  ['asked', 'For you to review'],
+  ['ready', 'Ready to merge'],
+  ['waiting', 'Waiting'],
+  ['draft', 'Drafts'],
+  ['closed', 'Closed recently']
 ]
 
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`
@@ -22,10 +23,10 @@ const plural = (count: number, one: string, many: string): string => `${count} $
 /** O que impede este PR de entrar e depende de quem o abriu. */
 export function blockers({ conflict, checks, review, unresolved, base }: Pull): string[] {
   return [
-    ...(conflict ? [`Conflito com ${base}`] : []),
-    ...(checks === 'failing' ? ['CI falhou'] : []),
-    ...(review === 'changes' ? ['Mudanças pedidas'] : []),
-    ...(unresolved > 0 ? [plural(unresolved, 'comentário em aberto', 'comentários em aberto')] : [])
+    ...(conflict ? [t('Conflict with {base}', { base })] : []),
+    ...(checks === 'failing' ? [t('CI failed')] : []),
+    ...(review === 'changes' ? [t('Changes requested')] : []),
+    ...(unresolved > 0 ? [plural(unresolved, t('open comment'), t('open comments'))] : [])
   ]
 }
 
@@ -39,15 +40,15 @@ export function groupOf(pull: Pull): PullGroup {
 
 /** Por que o PR está no grupo em que está. */
 export function reason(pull: Pull): string {
-  if (pull.state === 'merged') return `Entrou em ${pull.base}`
-  if (pull.state === 'closed') return 'Fechado sem entrar'
-  if (pull.asked) return `De ${pull.author}`
+  if (pull.state === 'merged') return t('Merged into {base}', { base: pull.base })
+  if (pull.state === 'closed') return t('Closed without merging')
+  if (pull.asked) return t('By {author}', { author: pull.author })
   const blocking = blockers(pull)
   if (blocking.length > 0) return blocking.map((text, index) => (index ? text[0]!.toLowerCase() + text.slice(1) : text)).join(', ')
-  if (pull.checks === 'running') return 'CI rodando'
-  if (pull.review === 'required') return 'Falta uma revisão'
-  if (pull.review === 'approved') return 'Aprovado'
-  return pull.checks === 'passing' ? 'CI passou, sem pendências' : 'Sem pendências'
+  if (pull.checks === 'running') return t('CI running')
+  if (pull.review === 'required') return t('Needs a review')
+  if (pull.review === 'approved') return t('Approved')
+  return pull.checks === 'passing' ? t('CI passed, nothing pending') : t('Nothing pending')
 }
 
 export type PullsState = { pulls?: Pull[]; error?: string; loading: boolean; at: number; refresh: () => void }

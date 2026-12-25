@@ -16,7 +16,7 @@ import type { Pull, PullDetail, PullThread } from '../../shared/pulls'
 import { MODES, type Bot, type Mode, type Provider, type Settings, type Summary } from '../../shared/types'
 import { AgentPicker } from './AgentPicker'
 import { Composer } from './Composer'
-import { ago, errorMessage } from './format'
+import { ago, errorMessage, folderName } from './format'
 import { Prose } from './Prose'
 import { Matrix } from './Matrix'
 import { ModelPicker } from './ModelPicker'
@@ -25,6 +25,7 @@ import { blockers, groupOf, GROUPS, pullKey, reason, type PullGroup, type PullsS
 import { rowState, useNow } from './Sidebar'
 import { allTargets, calledBot } from './targets'
 import { Totals } from './ChangesPanel'
+import { t } from '../../shared/i18n'
 
 type Props = {
   data: PullsState
@@ -67,15 +68,15 @@ export function CodeReview(props: Props) {
       <div className="inbox-empty">
         {error && !loading ? (
           <>
-            <h2>Não deu para ler os seus pull requests</h2>
+            <h2>{t('Could not read your pull requests')}</h2>
             <p className="review-problem">{error}</p>
             <button className="primary" onClick={refresh}>
-              Tentar de novo
+              {t('Try again')}
             </button>
           </>
         ) : (
           <p className="review-loading" role="status">
-            <Matrix /> Buscando os seus pull requests
+            <Matrix /> {t('Looking for your pull requests')}
           </p>
         )}
       </div>
@@ -84,10 +85,10 @@ export function CodeReview(props: Props) {
   if (!shown) {
     return (
       <div className="inbox-empty">
-        <h2>Nenhum pull request seu</h2>
-        <p className="muted">Os que você abrir e os que pedirem a sua revisão aparecem aqui.</p>
+        <h2>{t('No pull requests of yours')}</h2>
+        <p className="muted">{t('The ones you open and the ones that ask for your review appear here.')}</p>
         <button onClick={refresh} disabled={loading}>
-          Buscar de novo
+          {t('Look again')}
         </button>
       </div>
     )
@@ -192,10 +193,10 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
   const isOpen = pull.state === 'open'
 
   const suggestions = [
-    ...(open.some(({ path }) => path) ? [['Resolver comentários', 'Resolva os comentários em aberto deste PR. Confira cada um no código antes de mudar.']] : []),
-    ...(pull.checks === 'failing' ? [['Corrigir o CI', 'Descubra por que o CI deste PR falhou e corrija.']] : []),
-    ...(pull.conflict ? [['Resolver o conflito', `Resolva o conflito desta branch com ${base}, mantendo o que os dois lados queriam.`]] : []),
-    ['Revisar', 'Revise este PR sem alterar nada. Procure o que quebra de verdade e cite arquivo e linha.']
+    ...(open.some(({ path }) => path) ? [[t('Resolve comments'), t('Resolve the open comments on this PR. Check each one in the code before changing anything.')]] : []),
+    ...(pull.checks === 'failing' ? [[t('Fix the CI'), t('Find out why the CI of this PR failed and fix it.')]] : []),
+    ...(pull.conflict ? [[t('Resolve the conflict'), t('Resolve the conflict between this branch and {base}, keeping what both sides intended.', { base })]] : []),
+    [t('Review'), t('Review this PR without changing anything. Look for what really breaks, and mention the file and line.')]
   ] as [string, string][]
 
   const comment = (thread: PullThread) => (
@@ -218,11 +219,11 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
           <div className="review-title">
             <h2>{title}</h2>
             <button onClick={() => void window.ade.openOnGitHub(url)}>
-              Abrir no GitHub <ExternalLink />
+              {t('Open on GitHub')} <ExternalLink />
             </button>
           </div>
           <p className="muted">
-            {repo} #{number}, de {author}. <span className="review-branch">{branch}</span> para{' '}
+            {t('{pull}, by {author}.', { pull: `${repo} #${number}`, author })} <span className="review-branch">{branch}</span> {t('into')}{' '}
             <span className="review-branch">{base}</span>
           </p>
           <div className="review-facts">
@@ -241,8 +242,8 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
           </div>
         </header>
         {detail && detail.failing.length > 0 && (
-          <section className="review-failing" aria-label="Verificações que falharam">
-            Falhou no CI:
+          <section className="review-failing" aria-label={t('Failed checks')}>
+            {t('CI failures:')}
             {detail.failing.map(({ name, url }) =>
               url?.startsWith('https://github.com/') ? (
                 <button key={name} onClick={() => void window.ade.openOnGitHub(url)}>
@@ -256,7 +257,7 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
         )}
         {working.length > 0 && (
           <section className="review-working">
-            <h3>Threads nesta branch</h3>
+            <h3>{t('Threads on this branch')}</h3>
             {working.map((thread) => {
               const [state, label] = rowState(thread, false)
               return (
@@ -276,24 +277,24 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
         )}
         {!detail && !error && (
           <p className="review-loading" role="status">
-            <Matrix /> Lendo os comentários
+            <Matrix /> {t('Reading the comments')}
           </p>
         )}
         {detail && (
           <>
             {detail.body.trim() && (
               <details className="review-body" open={detail.threads.length === 0}>
-                <summary>Descrição</summary>
+                <summary>{t('Description')}</summary>
                 <Prose text={readable(detail.body)} />
               </details>
             )}
             <section className="review-comments">
-              <h3>{open.length > 0 ? 'Comentários' : 'Nenhum comentário em aberto'}</h3>
+              <h3>{open.length > 0 ? t('Comments') : t('No open comments')}</h3>
               {open.map(comment)}
               {resolved.length > 0 && (
                 <details>
                   <summary>
-                    {resolved.length} {resolved.length === 1 ? 'conversa resolvida' : 'conversas resolvidas'}
+                    {resolved.length} {resolved.length === 1 ? t('resolved conversation') : t('resolved conversations')}
                   </summary>
                   {resolved.map(comment)}
                 </details>
@@ -312,7 +313,7 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
             ))}
             {going.length > 0 && (
               <span className="muted">
-                {going.length} {going.length === 1 ? 'comentário vai' : 'comentários vão'} junto
+                {going.length === 1 ? t('1 comment goes along') : t('{count} comments go along', { count: going.length })}
               </span>
             )}
           </div>
@@ -324,7 +325,7 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
             targets={targets}
             fill={fill}
             autoFocus={false}
-            sendingLabel="Preparando a branch do PR…"
+            sendingLabel={t('Preparing the PR branch…')}
             footer={<ModePicker provider={provider} mode={mode} onChange={setMode} />}
             picker={
               <span className="composer-pickers">
@@ -360,9 +361,9 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
       )}
       {isOpen && !cwd && (
         <div className="review-dock review-missing">
-          <p>Para pedir algo a um agente, adicione a pasta de {repo.split('/')[1]} como projeto.</p>
+          <p>{t('To ask an agent for something, add the {name} folder as a project.', { name: repo.split('/')[1]! })}</p>
           <button onClick={onAddProject}>
-            <FolderPlus /> Escolher pasta
+            <FolderPlus /> {t('Choose folder')}
           </button>
         </div>
       )}
@@ -383,15 +384,15 @@ function CommentThread({ thread, now, included, onInclude }: CommentProps) {
     <div className="comment-thread" data-included={(onInclude && included) || undefined}>
       <div className="comment-head">
         <span className="truncate" title={path}>
-          {path ? `${path.split('/').at(-1)}${line ? `, linha ${line}` : ''}` : verdict ? VERDICT[verdict] : 'Comentário geral'}
+          {path ? (line ? t('{file}, line {line}', { file: folderName(path), line }) : folderName(path)) : verdict ? t(VERDICT[verdict]) : t('General comment')}
         </span>
-        <button className="icon" title="Abrir no GitHub" onClick={() => void window.ade.openOnGitHub(url)}>
+        <button className="icon" title={t('Open on GitHub')} onClick={() => void window.ade.openOnGitHub(url)}>
           <ExternalLink />
         </button>
         {onInclude && (
           <label>
             <input type="checkbox" checked={included} onChange={(event) => onInclude(event.target.checked)} />
-            Levar ao agente
+            {t('Bring to the agent')}
           </label>
         )}
       </div>
@@ -407,7 +408,7 @@ function CommentThread({ thread, now, included, onInclude }: CommentProps) {
   )
 }
 
-const VERDICT = { approved: 'Aprovou', changes: 'Pediu mudanças' }
+const VERDICT = { approved: 'Approved|review', changes: 'Requested changes' } as const
 
 /** Tira as marcas de HTML que robôs deixam nos comentários, menos dentro de blocos de código. */
 function readable(text: string): string {
@@ -427,7 +428,7 @@ function readable(text: string): string {
 /** O botão de atualizar, no topo da tela. */
 export function RefreshPulls({ data: { loading, refresh } }: { data: PullsState }) {
   return (
-    <button className="icon push" title="Atualizar" disabled={loading} aria-busy={loading} onClick={refresh}>
+    <button className="icon push" title={t('Refresh')} disabled={loading} aria-busy={loading} onClick={refresh}>
       <RefreshCw />
     </button>
   )
