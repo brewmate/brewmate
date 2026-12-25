@@ -9,7 +9,7 @@ import { ago, folderName } from './lib/format'
 import { needsYou, newest } from './state/queue'
 import { Matrix } from './components/ui/Matrix'
 import { ProjectBadge } from './ProjectBadge'
-import { rowState, useNow } from './Sidebar'
+import { rowState, useNow } from './components/sidebar/Sidebar'
 import { t, type Label } from '../../shared/i18n'
 
 type Props = {

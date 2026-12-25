@@ -1,10 +1,10 @@
-import type { Summary } from '../../shared/types'
-import { ago, folderName } from './lib/format'
-import { Matrix } from './components/ui/Matrix'
-import { ProjectBadge } from './ProjectBadge'
-import { newest } from './state/queue'
+import type { Summary } from '../../../../shared/types'
+import { ago, folderName } from '../../lib/format'
+import { Matrix } from '../ui/Matrix'
+import { ProjectBadge } from '../../ProjectBadge'
+import { newest } from '../../state/queue'
 import { rowState, useNow } from './Sidebar'
-import { t } from '../../shared/i18n'
+import { t } from '../../../../shared/i18n'
 
 const MAX_THREADS = 5
 

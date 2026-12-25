@@ -1,8 +1,8 @@
-import type { Summary } from '../../shared/types'
-import { errorMessage } from './lib/format'
-import type { MenuItem } from './components/ui/Menu'
-import { warn } from './components/chat/Questions'
-import { t } from '../../shared/i18n'
+import type { Summary } from '../../../../shared/types'
+import { errorMessage } from '../../lib/format'
+import type { MenuItem } from '../ui/Menu'
+import { warn } from '../chat/Questions'
+import { t } from '../../../../shared/i18n'
 
 /** O que o menu pede à tela; o resto vai direto ao processo principal. */
 export type ThreadActions = {
