@@ -2,11 +2,11 @@
 
 Parts of this project were adapted from the projects below.
 
-- `src/main/agent/env.ts`: list of inherited session variables, including those of Codex, from Orca.
-- `src/main/agent/permissions.ts`: answers to approvals and questions, from T3 Code.
-- `src/main/agent/codex-session.ts` and `src/main/agent/codex/`: approval policy (`untrusted`) and handling of app server
-  requests, from T3 Code.
-- `src/renderer/src/styles.css` and the structure of the interface: from T3 Code.
+- `apps/server/src/process/env.ts`: list of inherited session variables, including those of Codex, from Orca.
+- `apps/server/src/provider/permissions.ts`: answers to approvals and questions, from T3 Code.
+- `apps/server/src/provider/codex-session.ts` and `apps/server/src/provider/codex/`: approval policy (`untrusted`) and
+  handling of app server requests, from T3 Code.
+- `apps/web/src/styles.css` and the structure of the interface: from T3 Code.
 - Grouped sidebar, request above the message box and details card: design from refurnish.
 
 ## Orca (https://github.com/stablyai/orca)
@@ -86,7 +86,7 @@ SOFTWARE.
 
 ## Transitions.dev (https://github.com/Jakubantalik/transitions.dev)
 
-Some transitions in `src/renderer/src/styles.css`, `agents.css` and `Matrix.tsx` were adapted from this library.
+Some transitions in `apps/web/src/styles.css`, `agents.css` and `Matrix.tsx` were adapted from this library.
 Copyright (c) 2026 Jakub Antalik / Transitions.dev. Use, modification and distribution inside a product are free;
 republishing the collection as a competing library is not allowed.
 
