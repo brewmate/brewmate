@@ -1,8 +1,10 @@
+import { t } from '../../shared/i18n'
+
 export const folderName = (path: string): string => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
 
 export function ago(time: number, now: number): string {
   const minutes = Math.floor((now - time) / 60_000)
-  if (minutes < 1) return 'agora'
+  if (minutes < 1) return t('now')
   if (minutes < 60) return `${minutes}min`
   if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}h`
   return `${Math.floor(minutes / (60 * 24))}d`
