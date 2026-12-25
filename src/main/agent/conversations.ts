@@ -27,12 +27,12 @@ import type {
 } from '../../shared/types'
 import { isGateway } from '../../shared/gateways'
 import { engineOf, MODES, type Gateway } from '../../shared/types'
-import type { AgentSession, SavedSession } from './agent-session'
+import type { AgentSession, SavedSession } from '../provider/agent-session'
 import { getChanges, getPatch } from '../changes'
-import { ClaudeSession } from './claude-session'
-import { CodexSession } from './codex-session'
-import { GrokSession } from './grok-session'
-import type { GatewayAccess } from './gateway'
+import { ClaudeSession } from '../provider/claude-session'
+import { CodexSession } from '../provider/codex-session'
+import { GrokSession } from '../provider/grok-session'
+import type { GatewayAccess } from '../provider/gateway'
 import { reviewerFor, reviewFeedback, reviewRequest } from './review'
 import {
   createWorktree,

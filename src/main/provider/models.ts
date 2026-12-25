@@ -1,9 +1,9 @@
 import { tmpdir } from 'node:os'
 import { query, type Query, type SDKUserMessage, type SettingSource } from '@anthropic-ai/claude-agent-sdk'
 import { engineOf, type Engine, type ModelOption, type Provider, type SlashCommand } from '../../shared/types'
-import { agentEnv, findClaude } from './env'
+import { agentEnv, findClaude } from '../agent/env'
 import { gatewayModels, type GatewayAccess } from './gateway'
-import { initialize, startGrok } from './grok/connect'
+import { initialize, startGrok } from '../agent/grok/connect'
 import { MessageQueue } from './message-queue'
 import { t } from '../../shared/i18n'
 

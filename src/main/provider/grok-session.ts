@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import type { ImageAttachment, PromptAnswer } from '../../shared/types'
 import { AgentSession } from './agent-session'
-import { RpcError, type AppServer } from './codex/app-server'
-import { editsInside } from './codex/edits'
-import type { RequestId } from './codex/protocol'
-import { claudeDefault } from './grok/claude-settings'
-import { initialize, startGrok } from './grok/connect'
+import { RpcError, type AppServer } from '../agent/codex/app-server'
+import { editsInside } from '../agent/codex/edits'
+import type { RequestId } from '../agent/codex/protocol'
+import { claudeDefault } from '../agent/grok/claude-settings'
+import { initialize, startGrok } from '../agent/grok/connect'
 import type {
   ModelState,
   PermissionParams,
@@ -15,9 +15,9 @@ import type {
   SessionNotification,
   SessionResponse,
   ToolCall
-} from './grok/protocol'
-import { buildAsk, fullCall } from './grok/requests'
-import { describeTool, toolFailed, toolResult } from './grok/tools'
+} from '../agent/grok/protocol'
+import { buildAsk, fullCall } from '../agent/grok/requests'
+import { describeTool, toolFailed, toolResult } from '../agent/grok/tools'
 import { t, type Label } from '../../shared/i18n'
 
 const MAX_RESULT_CHARS = 20_000
