@@ -9,7 +9,7 @@ import {
   safeStorage,
   shell
 } from 'electron'
-import logo from '../../../assets/logo.png?asset'
+import logo from '../../assets/logo.png?asset'
 import {
   isProvider,
   MODES,
@@ -26,7 +26,7 @@ import {
   type Provider,
   type Settings
 } from '@brewmate/contracts/types'
-import { ask, dropQuestions, settle } from './window/ask'
+import { ask, dropQuestions, settle } from './ask'
 import { Conversations } from '@brewmate/server/orchestration/conversations'
 import { forgetModels, listCommands, listGatewayModels, listModels } from '@brewmate/server/provider/models'
 import { currentBranch, isolation } from '@brewmate/server/git/worktrees'
@@ -40,7 +40,7 @@ import { SettingsStore } from '@brewmate/server/settings'
 import { Terminals } from '@brewmate/server/terminal/terminals'
 import { getChanges, getFileDiff } from '@brewmate/server/git/changes'
 import { listFiles } from '@brewmate/server/workspace/files'
-import { forget, notify, setNotifyPreferences } from './app/notify'
+import { forget, notify, setNotifyPreferences } from './notify'
 import { Projects } from '@brewmate/server/workspace/projects'
 import { commit, gitState, pullRequestUrl, push } from '@brewmate/server/git/publish'
 import { getLanguage, languageOf, setLanguage, t } from '@brewmate/shared/i18n'
@@ -383,7 +383,7 @@ function createWindow(): void {
     icon: logo,
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 16, y: 19 },
-    webPreferences: { preload: join(import.meta.dirname, '../preload/preload.cjs'), sandbox: true }
+    webPreferences: { preload: join(import.meta.dirname, '../preload/index.cjs'), sandbox: true }
   })
   // Links da thread abrem no navegador; a janela nunca sai do app.
   window.webContents.setWindowOpenHandler(({ url }) => {

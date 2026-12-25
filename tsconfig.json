@@ -1,9 +1,10 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "types": [
       "node",
-      "electron-vite/node"
+      "electron-vite/node",
+      "vite/client"
     ]
   },
   "include": [
