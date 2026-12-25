@@ -731,3 +731,48 @@ main.configuring > :not(.settings, .topbar, .landscape) { visibility: hidden; }
   .setting .select { width: 100%; }
 }
 
+kbd { font: inherit; font-size: 11px; color: var(--muted); }
+
+.inbox-button { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 8px 4px; padding: 5px 10px; border: 0; border-radius: 9px; font-size: 13px; }
+.inbox-button svg { width: 15px; height: 15px; color: var(--muted); }
+.inbox-button span { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.inbox-button[aria-current] { background: var(--selected); font-weight: 500; }
+.topbar > button.push:not(.icon) { display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 2px 10px; border-color: var(--border); border-radius: 999px; background: var(--card); font-size: 12.5px; }
+
+.inbox { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 20px 0; }
+.inbox-tabs { flex: none; display: flex; gap: 20px; border-bottom: 1px solid var(--border); }
+.inbox-tabs button { padding: 6px 0 8px; border: 0; border-bottom: 1.5px solid transparent; border-radius: 0; margin-bottom: -1px; color: var(--muted); font-size: 13px; }
+.inbox-tabs button:hover:not(:disabled) { background: none; color: var(--foreground); }
+.inbox-tabs button[aria-pressed='true'] { border-color: var(--foreground); color: var(--foreground); font-weight: 500; }
+.inbox-tabs span { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.inbox ul { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -10px; padding: 6px 0 20px; list-style: none; }
+.inbox li { position: relative; display: flex; align-items: center; border-radius: 9px; }
+.inbox li:hover, .inbox li:focus-within { background: var(--hover); }
+.inbox-open { flex: 1; min-width: 0; display: grid; grid-template-columns: 12px 130px minmax(0, 1fr) 44px; align-items: center; gap: 10px; padding: 8px 10px; border: 0; text-align: left; font-size: 13px; }
+.inbox-open:hover:not(:disabled) { background: none; }
+.inbox-open:active:not(:disabled) { scale: none; }
+.inbox-open:focus-visible { outline: 1px solid var(--input); }
+.inbox-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.inbox-text { color: var(--muted); }
+.inbox-text strong { margin-right: 8px; color: var(--foreground); font-weight: 400; }
+.inbox-text code { padding: 0; background: none; font-size: 12px; color: var(--attention); }
+.inbox .fresh :is(.inbox-who, strong) { font-weight: 600; }
+.inbox-time { color: var(--muted); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+/* A ação aparece no lugar da hora. */
+.inbox li > .icon { position: absolute; right: 6px; opacity: 0; }
+.inbox li:hover > .icon, .inbox li > .icon:focus-visible { opacity: 1; }
+.inbox li:has(> .icon):hover .inbox-time, .inbox li:has(> .icon:focus-visible) .inbox-time { visibility: hidden; }
+.inbox-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding-bottom: 90px; }
+.inbox-empty h2 { font-size: 22px; }
+
+.thread-bar { flex: none; align-self: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-bottom: 10px; }
+.thread-bar .error { flex-basis: 100%; margin: 0; text-align: center; }
+.thread-bar > button { display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-color: var(--border); border-radius: 999px; background: var(--card); font-size: 12.5px; font-weight: 500; }
+.thread-bar > button:hover:not(:disabled) { background: var(--selected); }
+
+/* Na barra do topo, para não cobrir a thread. */
+.toast { position: absolute; top: 4px; left: 50%; translate: -50% 0; z-index: 3; -webkit-app-region: no-drag; display: flex; align-items: center; gap: 10px; max-width: min(380px, calc(100% - 180px)); padding: 3px 3px 3px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 18%); font-size: 12.5px; transition: translate 250ms var(--ease), opacity 250ms var(--ease); }
+.toast button { flex: none; padding: 2px 10px; border-color: var(--border); border-radius: 999px; }
+@starting-style { .toast { translate: -50% -6px; opacity: 0; } }
+@container main (max-width: 620px) { .inbox-open { grid-template-columns: 12px 17px minmax(0, 1fr) 44px; } .inbox-who > .truncate { display: none; } }
+
