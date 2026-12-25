@@ -441,3 +441,13 @@ button.file[aria-expanded='true'] > .chevron { transform: rotate(90deg); }
 .diff-line.meta { color: var(--muted); }
 .diff-note { padding: 6px 8px; color: var(--muted); font-size: 12px; }
 
+.changed-card { padding: 8px 14px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); font-size: 13px; }
+.changed-card > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.changed-card strong { font-weight: 500; }
+.changed-card button { display: inline-flex; align-items: center; gap: 6px; margin-right: -8px; padding: 3px 8px; border: 0; color: var(--muted); font-size: 12.5px; }
+.changed-card button:hover { color: var(--foreground); }
+.changed-card ul { margin: 2px 0 0; padding: 0; list-style: none; }
+.changed-card li { display: flex; align-items: baseline; gap: 8px; line-height: 24px; }
+.changed-card li > span { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.changed-card small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
+
