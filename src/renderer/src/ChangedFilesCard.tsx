@@ -3,7 +3,7 @@ import { useContext } from 'react'
 import { editedFiles } from '../../shared/edits'
 import type { ChatItem } from '../../shared/types'
 import { folderName } from './format'
-import { useDisplayPath, Workspace } from './workspace'
+import { useDisplayPath, Workspace } from './state/workspace'
 import { t } from '../../shared/i18n'
 
 const MAX_SHOWN = 5

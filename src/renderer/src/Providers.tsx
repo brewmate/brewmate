@@ -4,7 +4,7 @@ import { PROVIDER_NAME, type Gateway, type GatewayInfo, type GatewayPlan } from 
 import { AgentLogo } from './AgentLogo'
 import { errorMessage } from './format'
 import { Choice } from './SettingsPage'
-import { Workspace } from './workspace'
+import { Workspace } from './state/workspace'
 import { t } from '../../shared/i18n'
 
 /** Conectar serviços que dão acesso a outros modelos; cada um conectado vira uma opção de agente. */

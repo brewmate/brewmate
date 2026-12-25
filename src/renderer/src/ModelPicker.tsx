@@ -4,7 +4,7 @@ import type { ModelOption, Provider } from '../../shared/types'
 import { AgentName } from './AgentLogo'
 import { modelName } from './format'
 import { Option, Picker } from './Picker'
-import { Workspace } from './workspace'
+import { Workspace } from './state/workspace'
 import { t } from '../../shared/i18n'
 
 /** A entrada da lista que representa o padrão da pessoa. */

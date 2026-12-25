@@ -1,4 +1,4 @@
-import { useDisplayPath } from './workspace'
+import { useDisplayPath } from './state/workspace'
 import { t } from '../../shared/i18n'
 
 type Change = {

@@ -16,7 +16,7 @@ import { MODE_LABEL, modeDescription } from './ModePicker'
 import { Providers } from './Providers'
 import { Select, type SelectOption } from './Select'
 import { useLanguage } from './i18n/useLanguage'
-import { Workspace } from './workspace'
+import { Workspace } from './state/workspace'
 import { t, type Label } from '../../shared/i18n'
 
 const THEMES: [Theme, Label][] = [

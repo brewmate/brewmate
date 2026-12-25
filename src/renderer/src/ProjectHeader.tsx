@@ -2,7 +2,7 @@ import type { Summary } from '../../shared/types'
 import { ago, folderName } from './format'
 import { Matrix } from './Matrix'
 import { ProjectBadge } from './ProjectBadge'
-import { newest } from './queue'
+import { newest } from './state/queue'
 import { rowState, useNow } from './Sidebar'
 import { t } from '../../shared/i18n'
 

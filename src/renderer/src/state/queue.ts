@@ -1,4 +1,4 @@
-import type { Summary } from '../../shared/types'
+import type { Summary } from '../../../shared/types'
 
 /** O que ainda pede algo da pessoa: tudo que parou e não foi concluído, do mais recente ao mais antigo. */
 export const needsYou = (conversations: Summary[]): Summary[] =>

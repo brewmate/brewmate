@@ -5,7 +5,7 @@ import type { Provider } from '../../shared/types'
 import { AgentLogo, AgentName } from './AgentLogo'
 import { AGENT, useProviders } from './agents'
 import { Option, Picker } from './Picker'
-import { Workspace } from './workspace'
+import { Workspace } from './state/workspace'
 import { t } from '../../shared/i18n'
 
 type Props = { value: Provider; onChange: (provider: Provider) => void }

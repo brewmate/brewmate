@@ -6,7 +6,7 @@ import { BotAvatar } from './BotAvatar'
 import { Matrix } from './Matrix'
 import { Prose } from './Prose'
 import { ToolInput, ToolSummary } from './ToolInput'
-import { Workspace } from './workspace'
+import { Workspace } from './state/workspace'
 import { t, type Label } from '../../shared/i18n'
 import { useLanguage } from './i18n/useLanguage'
 

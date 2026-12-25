@@ -2,7 +2,7 @@ import { avatarOf, type Avatar } from '../../shared/avatar'
 import type { Bot, Mention, Summary } from '../../shared/types'
 import { folderName } from './format'
 import { mention } from './suggest'
-import { newest } from './queue'
+import { newest } from './state/queue'
 import { t } from '../../shared/i18n'
 
 /** Com quem ou sobre o que dá para falar além de arquivos: bots, threads e projetos. */
