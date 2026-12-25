@@ -7,17 +7,16 @@ import {
   type Bot,
   type BotInput,
   type Mode,
-  type ModelOption,
   type Provider,
   type Schedule
 } from '../../../../shared/types'
-import { AgentRow } from '../settings/AgentRow'
+import { AgentModelRow } from './AgentModelRow'
 import { AvatarPicker } from './AvatarPicker'
 import { BotAvatar } from './BotAvatar'
 import { DAYS, FREQUENCY } from '../../lib/bots'
 import { errorMessage, folderName } from '../../lib/format'
 import { Select } from '../ui/Select'
-import { modelOptions, modeOptions, SelectRow, Switch } from '../settings/SettingsPage'
+import { modeOptions, SelectRow, Switch } from '../settings/SettingsPage'
 import { t } from '../../../../shared/i18n'
 
 type Props = {
@@ -35,7 +34,6 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
       bot ?? { name: '', role: '', provider: 'claude', mode: 'ask', schedules: [] }
   )
   const [avatar, setAvatar] = useState(() => (bot ? avatarOf(bot) : randomAvatar()))
-  const [models, setModels] = useState<ModelOption[]>([])
   const [error, setError] = useState<string>()
   const [saving, setSaving] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -52,22 +50,10 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
     // Sozinho, o navegador põe o foco na área que rola.
     name.current?.focus()
   }, [])
-  useEffect(() => {
-    let stale = false
-    setModels([])
-    window.ade.listModels(draft.provider).then(
-      (list) => !stale && setModels(list),
-      () => {}
-    )
-    return () => {
-      stale = true
-    }
-  }, [draft.provider])
-
-  const chooseProvider = (provider: Provider) =>
+  const chooseAgent = (provider: Provider, model: string) =>
     set({
       provider,
-      model: undefined,
+      model,
       mode: MODES[provider].includes(draft.mode) ? draft.mode : 'ask'
     })
 
@@ -151,13 +137,7 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
               options={[{ value: '', label: t('All projects') }, ...projectOptions]}
               onChange={(cwd) => set({ cwd: cwd || undefined })}
             />
-            <AgentRow value={draft.provider} onChange={chooseProvider} />
-            <SelectRow
-              label={t('Model')}
-              value={draft.model ?? ''}
-              options={modelOptions(draft.provider, models, draft.model)}
-              onChange={(model) => set({ model: model || undefined })}
-            />
+            <AgentModelRow provider={draft.provider} model={draft.model} fixed={bot?.model !== undefined} onChange={chooseAgent} />
             <SelectRow
               label={t('Permission')}
               value={draft.mode}
