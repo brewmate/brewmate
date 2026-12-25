@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
-import { git } from './git/changes'
+import { git } from '../git/changes'
 
 const MAX_FILES = 20_000
 const SKIPPED = new Set(['node_modules', '.git', 'Library'])
