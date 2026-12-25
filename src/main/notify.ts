@@ -1,5 +1,6 @@
 import { app, Notification } from 'electron'
 import type { SessionStatus, Summary } from '../shared/types'
+import { t } from '../shared/i18n'
 
 const last = new Map<string, SessionStatus>()
 // Sem uma referência, o aviso some antes do clique.
@@ -29,8 +30,8 @@ export function notify(summary: Summary, focused: boolean, onClick: () => void):
   updateBadge()
   if (!preferences.notifications || focused || previous === status || !Notification.isSupported()) return
   let body: string
-  if (status === 'waiting') body = `Precisa de você: ${waitingFor ?? 'há um pedido esperando'}`
-  else if (status === 'idle' && previous) body = failed ? 'Terminou com erro.' : 'Terminou.'
+  if (status === 'waiting') body = t('Needs you: {reason}', { reason: waitingFor ?? t('a request is waiting') })
+  else if (status === 'idle' && previous) body = failed ? t('Ended with an error.') : t('Done.')
   else return
   const notification = new Notification({ title, body })
   shown.add(notification)
