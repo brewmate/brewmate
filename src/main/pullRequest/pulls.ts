@@ -1,9 +1,9 @@
 // Os pull requests da pessoa, lidos com o GitHub CLI já conectado na conta dela. Nada é escrito no GitHub.
 import { execFile } from 'node:child_process'
-import type { Checks, Pull, PullDetail, PullRef, PullThread } from '../shared/pulls'
-import { agentEnv } from './process/env'
-import { git } from './git/changes'
-import { t } from '../shared/i18n'
+import type { Checks, Pull, PullDetail, PullRef, PullThread } from '../../shared/pulls'
+import { agentEnv } from '../process/env'
+import { git } from '../git/changes'
+import { t } from '../../shared/i18n'
 
 const TIMEOUT_MS = 30_000
 const MAX_BYTES = 20_000_000
