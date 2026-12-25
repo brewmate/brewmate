@@ -1,0 +1,13 @@
+# Shortcuts
+
+| Keys | Action |
+| --- | --- |
+| <kbd>⌘</kbd> <kbd>N</kbd> | New thread |
+| <kbd>⌘</kbd> <kbd>K</kbd> | Search threads and commands |
+| <kbd>⌘</kbd> <kbd>J</kbd> | Next thread |
+| <kbd>⌘</kbd> <kbd>I</kbd> | Inbox |
+| <kbd>⌘</kbd> <kbd>G</kbd> | Pull requests |
+| <kbd>⌘</kbd> <kbd>D</kbd> | Changes |
+| <kbd>⌘</kbd> <kbd>B</kbd> | Sidebar |
+| <kbd>⌃</kbd> <kbd>`</kbd> | Terminal |
+| <kbd>⌘</kbd> <kbd>,</kbd> | Settings |

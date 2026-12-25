@@ -54,19 +54,7 @@ pnpm install
 pnpm dev
 ```
 
-## Shortcuts
-
-| Keys | Action |
-| --- | --- |
-| <kbd>⌘</kbd> <kbd>N</kbd> | New thread |
-| <kbd>⌘</kbd> <kbd>K</kbd> | Search threads and commands |
-| <kbd>⌘</kbd> <kbd>J</kbd> | Next thread |
-| <kbd>⌘</kbd> <kbd>I</kbd> | Inbox |
-| <kbd>⌘</kbd> <kbd>G</kbd> | Pull requests |
-| <kbd>⌘</kbd> <kbd>D</kbd> | Changes |
-| <kbd>⌘</kbd> <kbd>B</kbd> | Sidebar |
-| <kbd>⌃</kbd> <kbd>`</kbd> | Terminal |
-| <kbd>⌘</kbd> <kbd>,</kbd> | Settings |
+See the [shortcuts](docs/user/shortcuts.md) once it is open.
 
 ## Your data
 
@@ -78,8 +66,8 @@ connect them, and GitHub through your own `gh` and `git`.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started and [docs/architecture.md](docs/architecture.md) to find your way around
-the code. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started and [the architecture](docs/internals/architecture.md) to find your way
+around the code. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
