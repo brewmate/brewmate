@@ -7,6 +7,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import type { Isolation } from '../../shared/types'
 import { agentEnv } from './env'
+import { t } from '../../shared/i18n'
 
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 const MAX_LISTED = 8
@@ -61,9 +62,9 @@ function git(dir: string, ...args: string[]): Promise<string> {
         if (!error) return done(stdout)
         const detail =
           error.code === 'ENOENT'
-            ? 'O Git não foi encontrado neste computador.'
+            ? t('Git was not found on this computer.')
             : stderr.replace(/^Preparing worktree .*\n/m, '').trim()
-        fail(new GitError(`Falha no Git (${args.slice(0, 2).join(' ')}): ${detail || error.message}`, error.code))
+        fail(new GitError(t('Git failed ({command}): {detail}', { command: args.slice(0, 2).join(' '), detail: detail || error.message }), error.code))
       }
     )
   })
@@ -93,7 +94,7 @@ async function findRepo(project: string): Promise<Repo | { reason: string }> {
   } catch (error) {
     const message = (error as Error).message
     if (/not a git repository|must be run in a work tree/i.test(message)) {
-      return { reason: 'Esta pasta não é um repositório Git.' }
+      return { reason: t('This folder is not a Git repository.') }
     }
     return { reason: message }
   }
@@ -101,10 +102,10 @@ async function findRepo(project: string): Promise<Repo | { reason: string }> {
   try {
     head = (await git(root, 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}')).trim()
   } catch {
-    return { reason: 'O repositório ainda não tem nenhum commit.' }
+    return { reason: t('The repository has no commits yet.') }
   }
   if (prefix && !(await refExists(root, `${head}:${prefix.replace(/\/$/, '')}`))) {
-    return { reason: 'Esta subpasta ainda não está em nenhum commit.' }
+    return { reason: t('This subfolder is not in any commit yet.') }
   }
   return { root, prefix, head }
 }
@@ -133,11 +134,11 @@ async function checkBranch(repo: Repo, { name, create }: ChosenBranch): Promise<
     if (name.startsWith('-')) throw new Error()
     await git(repo.root, 'check-ref-format', ref)
   } catch {
-    throw new Error(`"${name}" não serve como nome de branch.`)
+    throw new Error(t('"{name}" does not work as a branch name.', { name }))
   }
   const exists = await refExists(repo.root, ref)
-  if (create && exists) throw new Error(`A branch ${name} já existe.`)
-  if (!create && !exists) throw new Error(`A branch ${name} não existe mais.`)
+  if (create && exists) throw new Error(t('The branch {name} already exists.', { name }))
+  if (!create && !exists) throw new Error(t('The branch {name} no longer exists.', { name }))
   return create ? repo.head : (await git(repo.root, 'rev-parse', '--verify', `${ref}^{commit}`)).trim()
 }
 
@@ -172,7 +173,7 @@ export async function createWorktree(
   chosen?: ChosenBranch
 ): Promise<CreatedWorktree> {
   const repo = await findRepo(project)
-  if ('reason' in repo) throw new Error(`Não dá para criar a worktree. ${repo.reason}`)
+  if ('reason' in repo) throw new Error(t('Cannot create the worktree. {reason}', { reason: repo.reason }))
   const id = randomBytes(4).toString('hex')
   const path = join(dir, id)
   const branch = chosen?.name ?? `brewmate/${slug(title)}-${id}`
@@ -180,18 +181,18 @@ export async function createWorktree(
   const existing = chosen?.create === false
   await mkdir(dir, { recursive: true })
   if (existsSync(path)) {
-    throw new Error('Já existe uma worktree com este nome. Tente de novo.')
+    throw new Error(t('There is already a worktree with this name. Try again.'))
   }
   const subdir = repo.prefix.replace(/\/$/, '')
   const created: CreatedWorktree = { path, branch, base, subdir, ...(existing && { existing }) }
   try {
     await git(repo.root, 'worktree', 'add', ...(existing ? [path, branch] : ['-b', branch, path, base]))
     if (!existsSync(join(path, created.subdir))) {
-      throw new Error('A subpasta do projeto não apareceu na worktree.')
+      throw new Error(t('The project subfolder did not appear in the worktree.'))
     }
   } catch (error) {
     await discardWorktree(project, created)
-    throw new Error(`Não foi possível criar a worktree. ${(error as Error).message}`)
+    throw new Error(t('Could not create the worktree. {message}', { message: (error as Error).message }))
   }
   return created
 }
@@ -199,7 +200,7 @@ export async function createWorktree(
 /** Desfaz uma worktree recém-criada, em que ninguém trabalhou. */
 export async function discardWorktree(project: string, created: CreatedWorktree): Promise<void> {
   const attempt = (work: Promise<unknown>) =>
-    work.catch((error) => console.error('Limpeza da worktree', error))
+    work.catch((error) => console.error(t('Worktree cleanup'), error))
   if (existsSync(created.path)) {
     await git(project, 'worktree', 'remove', '--force', created.path).catch(() => {})
     await attempt(rm(created.path, { recursive: true, force: true }))
@@ -247,7 +248,7 @@ export async function inspectWorktree(
   const { path, branch } = worktree
   const linked = existsSync(join(path, '.git'))
   if (!linked && existsSync(path) && readdirSync(path).length > 0) {
-    throw new Error(`A pasta ${path} perdeu o vínculo com o Git. Confira o conteúdo e apague à mão.`)
+    throw new Error(t('The folder {path} lost its link to Git. Check its content and delete it by hand.', { path }))
   }
   const entry = await registration(project, path)
   const report: WorktreeReport = {
@@ -290,7 +291,7 @@ export async function inspectWorktree(
 
 function list(items: string[]): string {
   const shown = items.slice(0, MAX_LISTED).map((item) => `  ${item}`)
-  if (items.length > MAX_LISTED) shown.push(`  … e mais ${items.length - MAX_LISTED}`)
+  if (items.length > MAX_LISTED) shown.push(t('  … and {count} more', { count: items.length - MAX_LISTED }))
   return shown.join('\n')
 }
 
@@ -302,28 +303,28 @@ export function describeReport(report: WorktreeReport, branch: string): string |
   const parts: string[] = []
   if (report.changes.length) {
     parts.push(
-      `${count(report.changes, 'arquivo com alteração não commitada, que será perdido', 'arquivos com alterações não commitadas, que serão perdidos')} para sempre:\n${list(report.changes)}`
+      t('{what} forever:\n{list}', { what: count(report.changes, t('file with uncommitted changes, which will be lost'), t('files with uncommitted changes, which will be lost')), list: list(report.changes) })
     )
   }
   if (report.ignored.length) {
     parts.push(
-      `${count(report.ignored, 'item ignorado pelo Git, que também será apagado', 'itens ignorados pelo Git, que também serão apagados')}:\n${list(report.ignored)}`
+      `${count(report.ignored, t('item ignored by Git, which will also be deleted'), t('items ignored by Git, which will also be deleted'))}:\n${list(report.ignored)}`
     )
   }
   if (report.submodules.length) {
     parts.push(
-      `Submódulos inicializados (commits feitos só dentro deles serão perdidos):\n${list(report.submodules)}`
+      t('Initialized submodules (commits made only inside them will be lost):\n{list}', { list: list(report.submodules) })
     )
   }
-  if (report.operation) parts.push(`Há um ${report.operation} pela metade, que será descartado.`)
+  if (report.operation) parts.push(t('There is an unfinished {operation}, which will be discarded.', { operation: report.operation }))
   if (report.commits.length) {
     parts.push(
-      `${count(report.commits, 'commit que só existe', 'commits que só existem')} na branch ${branch}, que será mantida:\n${list(report.commits)}`
+      t('{what} on branch {branch}, which will be kept:\n{list}', { what: count(report.commits, t('commit that exists only'), t('commits that exist only')), branch, list: list(report.commits) })
     )
   }
   if (report.detached.length) {
     parts.push(
-      `${count(report.detached, 'commit fora', 'commits fora')} de qualquer branch (será criada uma branch para guardar):\n${list(report.detached)}`
+      t('{what} any branch (a branch will be created to keep them):\n{list}', { what: count(report.detached, t('commit outside'), t('commits outside')), list: list(report.detached) })
     )
   }
   return parts.join('\n\n') || null
