@@ -1,4 +1,5 @@
 import { useDisplayPath } from './workspace'
+import { t } from '../../shared/i18n'
 
 type Change = {
   path: string
@@ -6,7 +7,7 @@ type Change = {
   diff: string
 }
 
-const LABEL = { add: 'Criar', delete: 'Excluir', update: 'Editar' }
+const LABEL = { add: 'Create', delete: 'Delete|file', update: 'Edit' } as const
 const SIGN = { add: '+ ', delete: '- ', update: '' }
 
 function lineClass(kind: Change['kind']['type'], line: string): string | undefined {
@@ -22,8 +23,8 @@ export function PatchInput({ changes }: { changes: Change[] }) {
   return changes.map(({ path, kind, diff }) => (
     <div key={path}>
       <p className="path" title={path}>
-        {LABEL[kind.type]} {display(path)}
-        {kind.move_path && ` → mover para ${display(kind.move_path)}`}
+        {t(LABEL[kind.type])} {display(path)}
+        {kind.move_path && t(' → move to {path}', { path: display(kind.move_path) })}
       </p>
       <pre className="diff">
         {diff
