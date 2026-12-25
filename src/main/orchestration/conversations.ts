@@ -9,7 +9,7 @@ import {
   writeFileSync
 } from 'node:fs'
 import { basename, join } from 'node:path'
-import type { Bots } from '../bots'
+import type { Bots } from '../bots/bots'
 import { projectContext, threadContext } from './context'
 import type {
   AppEvent,

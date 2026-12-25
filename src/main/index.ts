@@ -31,7 +31,7 @@ import { forgetModels, listCommands, listGatewayModels, listModels } from './pro
 import { currentBranch, isolation } from './git/worktrees'
 import type { PullPrompt, PullRef } from '../shared/pulls'
 import { isGateway } from '../shared/gateways'
-import { Bots } from './bots'
+import { Bots } from './bots/bots'
 import { Gateways } from './provider/gateways'
 import { fetchPullBranch, listPulls, projectOf, pullContext, readPull } from './pullRequest/pulls'
 import { startScheduler } from './scheduler'

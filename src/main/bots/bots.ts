@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { isAvatar } from '../shared/avatar'
-import { isProvider, MODES, type Bot, type BotInput, type Schedule } from '../shared/types'
-import { t } from '../shared/i18n'
+import { isAvatar } from '../../shared/avatar'
+import { isProvider, MODES, type Bot, type BotInput, type Schedule } from '../../shared/types'
+import { t } from '../../shared/i18n'
 
 const MAX_NAME = 40
 const MAX_ROLE = 8000
