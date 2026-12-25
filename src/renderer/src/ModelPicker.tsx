@@ -5,6 +5,7 @@ import { AgentName } from './AgentLogo'
 import { modelName } from './format'
 import { Option, Picker } from './Picker'
 import { Workspace } from './workspace'
+import { t } from '../../shared/i18n'
 
 /** A entrada da lista que representa o padrão da pessoa. */
 const DEFAULT = 'default'
@@ -45,13 +46,13 @@ export function ModelPicker({ provider, chosen, reported, bare, onChange }: Prop
   const name =
     listed ||
     (resolved ? modelName(resolved) + (resolved.endsWith('[1m]') ? ' 1M' : '') : chosen && modelName(chosen))
-  const label = chosen ? name : name ? `Padrão · ${name}` : 'Padrão'
+  const label = chosen ? name : name ? t('Default · {name}', { name }) : t('Default')
 
   // Sem lista para este agente, não há o que escolher.
   if (models?.length === 0) {
     return (
       <span className="model">
-        {bare ? 'Modelo padrão' : <AgentName provider={provider} />}
+        {bare ? t('Default model') : <AgentName provider={provider} />}
         {reported && <span className="muted"> {modelName(reported)}</span>}
       </span>
     )
@@ -59,9 +60,9 @@ export function ModelPicker({ provider, chosen, reported, bare, onChange }: Prop
 
   return (
     <Picker
-      name="Modelo"
+      name={t('Model')}
       value={label ?? ''}
-      title={reported ? `Em uso no último turno: ${modelName(reported)}` : 'Escolher modelo'}
+      title={reported ? t('Used in the last turn: {model}', { model: modelName(reported) }) : t('Choose model')}
       version={models}
       onOpen={() => {
         setSearch('')
@@ -102,8 +103,8 @@ export function ModelPicker({ provider, chosen, reported, bare, onChange }: Prop
               <input
                 data-autofocus
                 value={search}
-                placeholder="Buscar modelo"
-                aria-label="Buscar modelo"
+                placeholder={t('Search models')}
+                aria-label={t('Search models')}
                 spellCheck={false}
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={(event) => {
@@ -116,16 +117,16 @@ export function ModelPicker({ provider, chosen, reported, bare, onChange }: Prop
                 }}
               />
             )}
-            {words.length === 0 && option(undefined, 'Padrão', fallback?.description)}
+            {words.length === 0 && option(undefined, t('Default'), fallback?.description)}
             {shown.map((model) => option(model.value, model.label, model.description))}
-            {found.length > MAX_SHOWN && <p>Mais {found.length - MAX_SHOWN}. Busque pelo nome.</p>}
-            {words.length > 0 && found.length === 0 && <p>Nenhum modelo com esse nome.</p>}
-            {!models && !failed && <p>Carregando modelos…</p>}
+            {found.length > MAX_SHOWN && <p>{t('{count} more. Search by name.', { count: found.length - MAX_SHOWN })}</p>}
+            {words.length > 0 && found.length === 0 && <p>{t('No model with that name.')}</p>}
+            {!models && !failed && <p>{t('Loading models…')}</p>}
             {failed && (
               <>
-                <p>Não foi possível carregar a lista de modelos. O padrão continua valendo.</p>
+                <p>{t('Could not load the list of models. The default still applies.')}</p>
                 <button role="menuitem" tabIndex={-1} onClick={load}>
-                  Tentar de novo
+                  {t('Try again')}
                 </button>
               </>
             )}

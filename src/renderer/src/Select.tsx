@@ -1,5 +1,6 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { t } from '../../shared/i18n'
 
 export type SelectOption = {
   value: string
@@ -144,7 +145,7 @@ export function Select({ options, value, onChange, disabled, align = 'left', ...
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
       >
-        <span className={chosen < 0 ? 'truncate muted' : 'truncate'}>{options[chosen]?.label ?? 'Escolher'}</span>
+        <span className={chosen < 0 ? 'truncate muted' : 'truncate'}>{options[chosen]?.label ?? t('Choose')}</span>
         <ChevronDown />
       </button>
       {open && (

@@ -6,6 +6,7 @@ import { AgentLogo, AgentName } from './AgentLogo'
 import { AGENT, useProviders } from './agents'
 import { Option, Picker } from './Picker'
 import { Workspace } from './workspace'
+import { t } from '../../shared/i18n'
 
 type Props = { value: Provider; onChange: (provider: Provider) => void }
 
@@ -15,7 +16,7 @@ export function AgentPicker({ value, onChange }: Props) {
   const { gateways, configure } = useContext(Workspace)
   const more = Object.keys(gateways).length < Object.keys(GATEWAYS).length
   return (
-    <Picker name="Agente" value={AGENT[value].name} title="Agente desta thread" button={<AgentName provider={value} />}>
+    <Picker name={t('Agent')} value={AGENT[value].name} title={t('Agent for this thread')} button={<AgentName provider={value} />}>
       {(close) => (
         <>
           {providers.map((provider) => (
@@ -42,8 +43,8 @@ export function AgentPicker({ value, onChange }: Props) {
             >
               <Plus />
               <span className="option-text">
-                Conectar provedor
-                <small>OpenRouter ou OpenCode, com a sua chave</small>
+                {t('Connect provider')}
+                <small>{t('OpenRouter or OpenCode, with your key')}</small>
               </span>
             </button>
           )}
