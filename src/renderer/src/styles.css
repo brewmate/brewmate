@@ -602,6 +602,7 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .bot-row { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 6px 6px; border-color: transparent; border-radius: 10px; background: var(--hover); font-size: 12px; line-height: 16px; }
 .bot-row:hover:not(:disabled), .bot-row.selected { background: var(--selected); }
 .bot-row.selected { border-color: var(--input); }
+.bot-row.dragging { opacity: 0.4; }
 .bot-row .truncate { max-width: 100%; }
 .bot-row .bot-avatar { width: 32px; height: 32px; }
 .bot-state { position: absolute; top: 7px; right: 7px; }

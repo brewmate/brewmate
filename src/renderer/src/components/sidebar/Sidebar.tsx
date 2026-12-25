@@ -24,6 +24,7 @@ import type { Bot, Summary } from '../../../../shared/types'
 import { AgentLogo } from '../AgentLogo'
 import { AGENT } from '../../lib/agents'
 import { BotAvatar } from '../bots/BotAvatar'
+import { BotTiles } from '../bots/BotTiles'
 import './agents.css'
 import { ago, errorMessage, folderName, IS_MAC } from '../../lib/format'
 import { Matrix } from '../ui/Matrix'
@@ -175,37 +176,7 @@ export const Sidebar = memo(function Sidebar(props: Props) {
             <Plus />
           </button>
         </h2>
-        <div className="bot-tiles">
-          {props.bots.map((bot) => {
-            const own = props.conversations.filter(({ botId, archived }) => botId === bot.id && !archived)
-            const waiting = own.some(({ status }) => status === 'waiting')
-            const working = own.some(({ status }) => status === 'running')
-            return (
-              <button
-                key={bot.id}
-                className={`bot-row ${props.botId === bot.id ? 'selected' : ''}`}
-                title={t('Talk to {name} ({place})', { name: bot.name, place: bot.cwd ? folderName(bot.cwd) : t('all projects') })}
-                aria-current={props.botId === bot.id || undefined}
-                onClick={() => props.onOpenBot(bot.id)}
-              >
-                <BotAvatar avatar={avatarOf(bot)} />
-                <span className="truncate">{bot.name}</span>
-                {waiting ? (
-                  <span className="bot-state row-dot waiting">
-                    <span className="visually-hidden">{t('Needs you')}</span>
-                  </span>
-                ) : (
-                  working && (
-                    <span className="bot-state">
-                      <Matrix />
-                      <span className="visually-hidden">{t('Working')}</span>
-                    </span>
-                  )
-                )}
-              </button>
-            )
-          })}
-        </div>
+        <BotTiles bots={props.bots} conversations={props.conversations} selected={props.botId} onOpen={props.onOpenBot} onEdit={props.onEditBot} />
       </div>
       <nav aria-label="Threads">
         {chats.length > 0 && <h2 className="group">{t('Bot chats')}</h2>}

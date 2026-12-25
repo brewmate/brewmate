@@ -293,6 +293,9 @@ function registerIpc(): void {
     return bots.save(input)
   })
   ipcMain.handle('removeBot', (_event, id: string) => removeBot(id))
+  ipcMain.handle('reorderBots', (_event, ids: unknown) => {
+    if (Array.isArray(ids)) bots.reorder(ids.map(String))
+  })
   ipcMain.handle('openMemory', async (_event, id: string) => {
     const failed = await shell.openPath(bots.memoryFile(id))
     if (failed) throw new Error(failed)

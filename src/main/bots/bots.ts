@@ -34,7 +34,8 @@ export class Bots {
   }
 
   list(): Bot[] {
-    return [...this.bots.values()].sort((a, b) => a.name.localeCompare(b.name))
+    const place = ({ order = Number.MAX_SAFE_INTEGER }: Bot): number => order
+    return [...this.bots.values()].sort((a, b) => place(a) - place(b) || a.name.localeCompare(b.name))
   }
 
   get(id: string): Bot | undefined {
@@ -108,7 +109,8 @@ export class Bots {
       provider,
       model,
       mode: input.mode,
-      schedules
+      schedules,
+      order: previous?.order
     })
     return id
   }
@@ -121,6 +123,14 @@ export class Bots {
       schedule.id === scheduleId ? { ...schedule, ...change } : schedule
     )
     this.write({ ...bot, schedules })
+  }
+
+  reorder(ids: string[]): void {
+    ids.forEach((id, order) => {
+      const bot = this.bots.get(id)
+      if (bot) this.store({ ...bot, order })
+    })
+    this.onChange(this.list())
   }
 
   remove(id: string): void {
@@ -158,11 +168,15 @@ export class Bots {
   }
 
   private write(bot: Bot): void {
+    this.store(bot)
+    this.onChange(this.list())
+  }
+
+  private store(bot: Bot): void {
     mkdirSync(join(this.dir, bot.id), { recursive: true })
     const file = join(this.dir, bot.id, 'bot.json')
     writeFileSync(`${file}.tmp`, JSON.stringify(bot, null, 2))
     renameSync(`${file}.tmp`, file)
     this.bots.set(bot.id, bot)
-    this.onChange(this.list())
   }
 }

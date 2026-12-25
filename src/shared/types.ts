@@ -180,6 +180,8 @@ export type Bot = {
   model?: string
   mode: Mode
   schedules: Schedule[]
+  /** A posição que a pessoa deu a ele; ausente, vem depois dos que têm uma. */
+  order?: number
 }
 
 export type BotInput = Omit<Bot, 'id'> & { id?: string }
@@ -406,6 +408,8 @@ export type AdeApi = {
   saveBot(input: BotInput): Promise<string>
   /** Pede confirmação; devolve `false` se a pessoa desistir. */
   removeBot(id: string): Promise<boolean>
+  /** Guarda a ordem em que os bots aparecem. */
+  reorderBots(ids: string[]): Promise<void>
   /** Abre o arquivo de memória no editor padrão. */
   openMemory(id: string): Promise<void>
   listModels(provider: Provider): Promise<ModelOption[]>

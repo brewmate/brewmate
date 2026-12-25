@@ -170,6 +170,7 @@ export const pt = {
   'Could not read the image {name}.': 'Não consegui ler a imagem {name}.',
   'Could not read your pull requests': 'Não deu para ler os seus pull requests',
   'Could not run Git (or the folder no longer exists).': 'Não foi possível executar o Git (ou a pasta não existe mais).',
+  'Could not save the order of the bots': 'Não foi possível guardar a ordem dos bots',
   'Could not save: {error}': 'Não foi possível salvar: {error}',
   Create: 'Criar',
   'Create "{name}"': 'Criar "{name}"',

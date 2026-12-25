@@ -10,4 +10,5 @@
 | <kbd>⌘</kbd> <kbd>D</kbd> | Changes |
 | <kbd>⌘</kbd> <kbd>B</kbd> | Sidebar |
 | <kbd>⌃</kbd> <kbd>`</kbd> | Terminal |
+| <kbd>⌥</kbd> <kbd>←</kbd> / <kbd>→</kbd> | Move the focused bot in the sidebar |
 | <kbd>⌘</kbd> <kbd>,</kbd> | Settings |

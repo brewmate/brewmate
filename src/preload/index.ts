@@ -43,6 +43,7 @@ const api: AdeApi = {
   disconnectGateway: (id) => ipcRenderer.invoke('disconnectGateway', id),
   saveBot: (input) => ipcRenderer.invoke('saveBot', input),
   removeBot: (id) => ipcRenderer.invoke('removeBot', id),
+  reorderBots: (ids) => ipcRenderer.invoke('reorderBots', ids),
   openMemory: (id) => ipcRenderer.invoke('openMemory', id),
   listModels: (provider) => ipcRenderer.invoke('listModels', provider),
   setModel: (id, model) => ipcRenderer.invoke('setModel', id, model),
