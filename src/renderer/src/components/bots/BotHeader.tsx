@@ -5,7 +5,7 @@ import { AgentName } from '../AgentLogo'
 import { BotAvatar } from './BotAvatar'
 import { describeSchedule } from '../../lib/bots'
 import { errorMessage, folderName } from '../../lib/format'
-import { warn } from '../chat/Questions'
+import { warn } from '../../lib/questions'
 import { t } from '../../../../shared/i18n'
 
 type Props = { bot: Bot; onEdit: () => void }

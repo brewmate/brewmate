@@ -1,30 +1,11 @@
-import { useEffect, useId, useRef, useSyncExternalStore } from 'react'
-import type { Confirmation } from '../../../../shared/types'
+import { useEffect, useId, useRef } from 'react'
+import { addQuestion, dropQuestion, useQuestion, type Shown } from '../../lib/questions'
 import { t } from '../../../../shared/i18n'
-
-/** Sem `confirm`, é só um aviso. */
-type Shown = Omit<Confirmation, 'confirm'> & { confirm?: string }
-
-let queue: Shown[] = []
-const listeners = new Set<() => void>()
-function update(next: Shown[]): void {
-  queue = next
-  listeners.forEach((listener) => listener())
-}
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-/** Avisa que algo falhou, no lugar do `alert` do sistema. */
-export function warn(message: string, detail: string): void {
-  update([...queue, { id: crypto.randomUUID(), message, detail }])
-}
 
 /** As perguntas do processo principal e os avisos da tela, um por vez. */
 export function Questions() {
-  const [first] = useSyncExternalStore(subscribe, () => queue)
-  useEffect(() => window.ade.onQuestion((question) => update([...queue, question])), [])
+  const first = useQuestion()
+  useEffect(() => window.ade.onQuestion(addQuestion), [])
   if (!first) return null
   return (
     <QuestionDialog
@@ -32,7 +13,7 @@ export function Questions() {
       question={first}
       onAnswer={(yes) => {
         if (first.confirm) window.ade.answerQuestion(first.id, yes)
-        update(queue.filter(({ id }) => id !== first.id))
+        dropQuestion(first.id)
       }}
     />
   )
