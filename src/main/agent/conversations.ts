@@ -42,6 +42,7 @@ import {
   inspectWorktree,
   removeWorktree
 } from './worktrees'
+import { t } from '../../shared/i18n'
 
 const SAVE_DELAY_MS = 500
 const MAX_SAVE_DELAY_MS = 5000
@@ -105,11 +106,11 @@ export class Conversations {
         const { items, sessionId, model, chosenModel, mode, ...meta } = JSON.parse(
           readFileSync(join(dir, file), 'utf8')
         ) as SavedFile
-        if (`${meta.id}.json` !== file || !meta.cwd || !Array.isArray(items)) throw new Error('formato')
+        if (`${meta.id}.json` !== file || !meta.cwd || !Array.isArray(items)) throw new Error('format')
         this.add({ ...meta, provider: meta.provider ?? 'claude' }, { items, sessionId, model, chosenModel, mode })
       } catch (error) {
         // Um arquivo ilegível fica no disco e não impede as outras threads de abrir.
-        console.error(`Thread ignorada: ${file}`, error)
+        console.error(`Skipped thread: ${file}`, error)
       }
     }
   }
@@ -123,7 +124,7 @@ export class Conversations {
     // Uma thread aberta com "@Zeca, …" já mostra o Zeca: o título fica com o pedido.
     const name = botId && this.bots.get(botId)?.name
     const called = [`@${name} `, `@"${name}" `].find((start) => name && text.startsWith(start))
-    const title = toTitle(called ? text.slice(called.length) : text) || 'Imagem'
+    const title = toTitle(called ? text.slice(called.length) : text) || t('Image')
     const meta: Meta = {
       id: randomUUID(),
       cwd,
@@ -163,7 +164,7 @@ export class Conversations {
   private share(id: string, cwd: string): Meta['shared'] {
     const entry = this.get(id)
     this.assertRunnable(entry)
-    if (entry.meta.cwd !== cwd) throw new Error('Esta worktree é de outro projeto.')
+    if (entry.meta.cwd !== cwd) throw new Error(t('This worktree belongs to another project.'))
     const { cwd: dir, base } = this.changesSource(id)
     return dir === cwd ? undefined : { of: this.ownerOf(entry.meta), dir, base }
   }
@@ -184,27 +185,27 @@ export class Conversations {
   async review(id: string): Promise<string> {
     const source = this.get(id)
     const { meta, session } = source
-    if (meta.review) throw new Error('Esta thread já é uma revisão.')
-    if (meta.asked) throw new Error('Peça a revisão na thread que chamou o bot.')
+    if (meta.review) throw new Error(t('This thread is already a review.'))
+    if (meta.asked) throw new Error(t('Ask for the review in the thread that called the bot.'))
     this.assertRunnable(source)
     const { cwd: dir, base } = this.changesSource(id)
     const changes = await getChanges(dir, base)
     const patch = changes.state === 'ok' && changes.files.length > 0 ? await getPatch(dir, changes.files, base) : ''
     // Tudo daqui em diante é de uma vez só: dois cliques não abrem duas revisões.
     this.assertRunnable(source)
-    if (session.status !== 'idle') throw new Error('Espere o agente terminar.')
+    if (session.status !== 'idle') throw new Error(t('Wait for the agent to finish.'))
     this.assertNoBot(id)
     const open = this.reviewsOf(id).find((entry) => !entry.meta.archived)
     if (open) return open.meta.id
     const text = reviewRequest({ dir, isolated: base !== undefined, changes, items: session.snapshot().items })
-    if (!text) throw new Error('Não há mudanças para revisar nesta pasta.')
+    if (!text) throw new Error(t('There are no changes to review in this folder.'))
     const reviewer = reviewerFor(meta.provider)
     const entry = this.add(
       {
         id: randomUUID(),
         cwd: meta.cwd,
         provider: reviewer,
-        title: toTitle(`Revisão: ${meta.title}`),
+        title: toTitle(t('Review: {title}', { title: meta.title })),
         updatedAt: Date.now(),
         archived: false,
         review: { of: id, dir, base }
@@ -221,10 +222,10 @@ export class Conversations {
   applyReview(id: string): string {
     const { meta, session } = this.get(id)
     const source = meta.review && this.entries.get(meta.review.of)
-    if (!source) throw new Error('A thread revisada não existe mais.')
+    if (!source) throw new Error(t('The reviewed thread no longer exists.'))
     const reply = session.lastReply()
-    if (session.status !== 'idle' || session.failed || !reply) throw new Error('A revisão ainda não terminou.')
-    if (source.session.status !== 'idle') throw new Error('Espere o agente terminar na thread revisada.')
+    if (session.status !== 'idle' || session.failed || !reply) throw new Error(t('The review is not finished yet.'))
+    if (source.session.status !== 'idle') throw new Error(t('Wait for the agent to finish in the reviewed thread.'))
     this.send(source.meta.id, reviewFeedback(meta.provider, reply))
     this.setArchived(id, true)
     return source.meta.id
@@ -257,9 +258,9 @@ export class Conversations {
     this.assertRunnable(entry)
     this.assertNoBot(id)
     const host = entry.meta.asked && this.entries.get(entry.meta.asked.of)
-    if (host && host.session.status !== 'idle') throw new Error('Espere o agente terminar na thread de origem.')
+    if (host && host.session.status !== 'idle') throw new Error(t('Wait for the agent to finish in the original thread.'))
     const [bot, ...others] = mentions.filter(({ kind }) => kind === 'bot')
-    if (others.length > 0) throw new Error('Chame um bot por vez.')
+    if (others.length > 0) throw new Error(t('Call one bot at a time.'))
     const attached = this.context(mentions, id)
     if (bot?.kind === 'bot') return this.callBot(entry, bot.id, text, images, attached)
     entry.meta.archived = false
@@ -272,10 +273,10 @@ export class Conversations {
   private callBot(host: Entry, botId: string, text: string, images: ImageAttachment[] = [], attached = ''): void {
     const { meta, session } = host
     const bot = this.bots.get(botId)
-    if (!bot) throw new Error('Este bot não existe mais.')
-    if (meta.review || meta.asked) throw new Error('Chame o bot na thread de origem.')
-    if (bot.cwd && bot.cwd !== meta.cwd) throw new Error(`${bot.name} só trabalha em ${basename(bot.cwd)}.`)
-    if (session.status !== 'idle') throw new Error('Espere o agente terminar antes de chamar um bot.')
+    if (!bot) throw new Error(t('This bot no longer exists.'))
+    if (meta.review || meta.asked) throw new Error(t('Call the bot in the original thread.'))
+    if (bot.cwd && bot.cwd !== meta.cwd) throw new Error(t('{name} only works in {folder}.', { name: bot.name, folder: basename(bot.cwd) }))
+    if (session.status !== 'idle') throw new Error(t('Wait for the agent to finish before calling a bot.'))
     const { cwd: dir, base } = this.changesSource(meta.id)
     const history = threadContext(meta.title, dir, session.snapshot().items)
     // Chamado de novo, ele continua de onde parou.
@@ -304,7 +305,7 @@ export class Conversations {
     guest.session.send(
       text,
       images,
-      `\n\nA pessoa chamou você numa thread em andamento. A sua resposta final aparece lá.\n\n${history}${attached}`
+      t('\n\nThe person called you in an ongoing thread. Your final answer appears there.\n\n{history}{attached}', { history, attached })
     )
     this.save(guest)
     this.changed(host)
@@ -330,11 +331,11 @@ export class Conversations {
   /** Dois agentes na mesma pasta gravariam um por cima do outro. */
   private assertNoBot(id: string): void {
     const bot = this.botAtWork(id)
-    if (bot) throw new Error(`Espere ${this.botName(bot.meta)} terminar.`)
+    if (bot) throw new Error(t('Wait for {name} to finish.', { name: this.botName(bot.meta) }))
   }
 
   private botName({ botId }: Meta): string {
-    return (botId && this.bots.get(botId)?.name) || 'o bot'
+    return (botId && this.bots.get(botId)?.name) || t('the bot')
   }
 
   /** O que os citados com `@` acrescentam à mensagem. */
@@ -361,8 +362,8 @@ export class Conversations {
 
   setMode(id: string, mode: Mode): void {
     const { meta, session } = this.get(id)
-    if (meta.review) throw new Error('Uma revisão só lê.')
-    if (!MODES[meta.provider].includes(mode)) throw new Error('Este agente não tem esse modo.')
+    if (meta.review) throw new Error(t('A review only reads.'))
+    if (!MODES[meta.provider].includes(mode)) throw new Error(t('This agent does not have that mode.'))
     session.setMode(mode)
   }
 
@@ -373,7 +374,7 @@ export class Conversations {
     const author = host && this.entries.get(host.of)
     this.assertNoBot(id)
     if (session.status !== 'idle' || (author && author.session.status !== 'idle')) {
-      throw new Error('Espere o agente terminar.')
+      throw new Error(t('Wait for the agent to finish.'))
     }
     return this.changesSource(id).cwd
   }
@@ -381,7 +382,7 @@ export class Conversations {
   /** Onde ler as mudanças da thread e, numa worktree, o commit em que ela começou. */
   changesSource(id: string): { cwd: string; base?: string } {
     const { meta } = this.get(id)
-    if (meta.worktree?.removed) throw new Error('A worktree desta thread foi removida.')
+    if (meta.worktree?.removed) throw new Error(t('The worktree of this thread was removed.'))
     return { cwd: runDir(meta), base: hostOf(meta) ? hostOf(meta)!.base : meta.worktree?.base }
   }
 
@@ -409,7 +410,7 @@ export class Conversations {
 
   snooze(id: string, until?: number): void {
     const entry = this.get(id)
-    if (until !== undefined && entry.session.status !== 'idle') throw new Error('Espere o agente terminar.')
+    if (until !== undefined && entry.session.status !== 'idle') throw new Error(t('Wait for the agent to finish.'))
     entry.meta.snoozedUntil = until
     this.changed(entry)
   }
@@ -426,7 +427,7 @@ export class Conversations {
   rename(id: string, title: string): void {
     const entry = this.get(id)
     const next = toTitle(title)
-    if (!next) throw new Error('Escreva um nome para a thread.')
+    if (!next) throw new Error(t('Write a name for the thread.'))
     entry.meta.title = next
     this.changed(entry)
   }
@@ -442,7 +443,7 @@ export class Conversations {
   ): Promise<boolean> {
     const entry = this.get(id)
     if (!entry.meta.archived || entry.session.status !== 'idle') {
-      throw new Error('Conclua a thread antes de apagar.')
+      throw new Error(t('Finish the thread before deleting it.'))
     }
     const hasWorktree = () => entry.meta.worktree && !entry.meta.worktree.removed
     if (!(await confirm(entry.meta.title, Boolean(hasWorktree())))) return false
@@ -461,15 +462,15 @@ export class Conversations {
   async removeWorktree(id: string, confirm: (detail: string) => Promise<boolean>): Promise<boolean> {
     const entry = this.get(id)
     const { cwd, worktree, archived } = entry.meta
-    if (!worktree || worktree.removed) throw new Error('Esta thread não tem worktree.')
+    if (!worktree || worktree.removed) throw new Error(t('This thread has no worktree.'))
     if (!archived || entry.session.status !== 'idle') {
-      throw new Error('Conclua a thread antes de remover a worktree.')
+      throw new Error(t('Finish the thread before removing the worktree.'))
     }
     const guests = [...this.entries.values()].filter(({ meta }) => meta.id !== id && this.ownerOf(meta) === id)
     const sharing = guests.find(({ meta }) => meta.shared && !meta.archived)
-    if (sharing) throw new Error(`"${sharing.meta.title}" ainda usa esta worktree. Conclua essa thread antes.`)
+    if (sharing) throw new Error(t('"{title}" still uses this worktree. Finish that thread first.', { title: sharing.meta.title }))
     if (guests.some(({ session }) => session.status !== 'idle')) {
-      throw new Error('Espere a revisão ou o bot desta thread terminar antes de remover a worktree.')
+      throw new Error(t('Wait for the review or the bot of this thread to finish before removing the worktree.'))
     }
     if (this.removing.has(id)) return false
     this.removing.add(id)
@@ -481,7 +482,7 @@ export class Conversations {
         if (!(await confirm(detail))) return false
         const now = await inspectWorktree(cwd, worktree)
         if (JSON.stringify(now) !== JSON.stringify(report)) {
-          throw new Error('A worktree mudou enquanto você confirmava. Nada foi removido.')
+          throw new Error(t('The worktree changed while you were confirming. Nothing was removed.'))
         }
       }
       const kept = await removeWorktree(cwd, worktree, report)
@@ -497,20 +498,20 @@ export class Conversations {
   private assertRunnable(entry: Entry): void {
     const { worktree } = entry.meta
     const host = hostOf(entry.meta)
-    if (this.removing.has(this.ownerOf(entry.meta))) throw new Error('A worktree desta thread está sendo removida.')
+    if (this.removing.has(this.ownerOf(entry.meta))) throw new Error(t('The worktree of this thread is being removed.'))
     if (host && !existsSync(host.dir)) {
-      throw new Error('A pasta em que esta thread trabalhava não existe mais. O histórico continua aqui.')
+      throw new Error(t('The folder where this thread worked no longer exists. The history is still here.'))
     }
     if (!worktree) return
     if (worktree.removed) {
       throw new Error(
-        'A worktree desta thread foi removida. O histórico continua aqui; para seguir, comece uma nova thread.'
+        t('The worktree of this thread was removed. The history is still here; to continue, start a new thread.')
       )
     }
     if (isMissing(entry.meta)) {
       entry.session.stop()
       this.changed(entry)
-      throw new Error(`A pasta da worktree não existe mais: ${runDir(entry.meta)}`)
+      throw new Error(t('The worktree folder no longer exists: {folder}', { folder: runDir(entry.meta) }))
     }
   }
 
@@ -561,7 +562,7 @@ export class Conversations {
 
   private get(id: string): Entry {
     const entry = this.entries.get(id)
-    if (!entry) throw new Error(`Thread desconhecida: ${id}`)
+    if (!entry) throw new Error(t('Unknown thread: {id}', { id }))
     return entry
   }
 
@@ -653,7 +654,7 @@ function runDir(meta: Meta): string {
 function waitingFor(prompt: Prompt | undefined): string | undefined {
   if (!prompt) return undefined
   if (prompt.kind === 'question') return prompt.questions[0]?.question
-  if (prompt.toolName === 'ExitPlanMode') return 'Plano para revisar'
+  if (prompt.toolName === 'ExitPlanMode') return t('Plan to review')
   const { command, file_path: path, url } = prompt.input
   if (typeof command === 'string') return command.trim().split('\n')[0]!.slice(0, 200)
   if (typeof path === 'string') return path.split(', ').map((file) => basename(file)).join(', ')
