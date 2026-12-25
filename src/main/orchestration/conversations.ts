@@ -33,7 +33,7 @@ import { ClaudeSession } from '../provider/claude-session'
 import { CodexSession } from '../provider/codex-session'
 import { GrokSession } from '../provider/grok-session'
 import type { GatewayAccess } from '../provider/gateway'
-import { reviewerFor, reviewFeedback, reviewRequest } from '../agent/review'
+import { reviewerFor, reviewFeedback, reviewRequest } from '../review/review'
 import {
   createWorktree,
   currentBranch,

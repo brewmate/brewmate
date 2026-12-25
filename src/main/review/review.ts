@@ -4,7 +4,7 @@ import type { Changes } from '../../shared/changes'
 import { editedFiles } from '../../shared/edits'
 import { PROVIDER_NAME, type ChatItem, type Provider } from '../../shared/types'
 import { findCodex } from '../provider/codex/find-codex'
-import { agentEnv } from './env'
+import { agentEnv } from '../agent/env'
 import { t } from '../../shared/i18n'
 
 const MAX_REQUEST_CHARS = 6000
