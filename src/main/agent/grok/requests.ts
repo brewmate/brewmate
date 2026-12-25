@@ -1,6 +1,7 @@
 import type { Prompt, PromptAnswer } from '../../../shared/types'
 import type { PermissionParams, PlanParams, QuestionParams, ToolCall } from './protocol'
 import { describeTool } from './tools'
+import { t } from '../../../shared/i18n'
 
 /** Um pedido do Grok: o que mostrar à pessoa e o que responder a ele. */
 export type Ask =
@@ -50,7 +51,7 @@ function permissionAsk(cwd: string, params: PermissionParams, id: string, known?
   if (!option('allow-once') || Object.keys(input).length === 0) {
     return {
       result: reject ? select(reject.optionId) : cancel,
-      notice: 'Neguei um pedido do Grok que não dizia o que ele ia fazer.'
+      notice: t('I denied a Grok request that did not say what it was going to do.')
     }
   }
   const hook = params._meta?.hookAsk
@@ -61,9 +62,9 @@ function permissionAsk(cwd: string, params: PermissionParams, id: string, known?
       id,
       toolName: name,
       input,
-      reason: hook ? [`Pedido pelo hook ${hook.hookName ?? ''}`.trim(), hook.reason].filter(Boolean).join(': ') : undefined,
+      reason: hook ? [t('Requested by the hook {hook}', { hook: hook.hookName ?? '' }).trim(), hook.reason].filter(Boolean).join(': ') : undefined,
       sessionGrant: session
-        ? 'todas as edições de arquivo, em qualquer pasta, sem perguntar de novo, enquanto o Grok desta thread estiver aberto'
+        ? t('all file edits, in any folder, without asking again, while this thread\'s Grok is open')
         : undefined
     },
     respond: (answer) => {
@@ -105,7 +106,7 @@ function questionAsk(params: QuestionParams, id: string): Ask {
 
 function planAsk({ planContent }: PlanParams, id: string): Ask {
   const cancel = { outcome: 'cancelled' }
-  if (!planContent?.trim()) return { result: cancel, notice: 'Neguei um plano do Grok que veio vazio.' }
+  if (!planContent?.trim()) return { result: cancel, notice: t('I denied a Grok plan that came empty.') }
   return {
     prompt: { kind: 'approval', id, toolName: 'ExitPlanMode', input: { plan: planContent } },
     respond: (answer) => {

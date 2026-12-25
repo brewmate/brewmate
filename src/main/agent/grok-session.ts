@@ -18,6 +18,7 @@ import type {
 } from './grok/protocol'
 import { buildAsk, fullCall } from './grok/requests'
 import { describeTool, toolFailed, toolResult } from './grok/tools'
+import { t, type Label } from '../../shared/i18n'
 
 const MAX_RESULT_CHARS = 20_000
 const HANDSHAKE_MS = 30_000
@@ -25,8 +26,8 @@ const INTERRUPT_MS = 8_000
 /** O fim do texto pode chegar logo depois do fim do turno. */
 const SETTLE_MS = 100
 const MAX_SETTLES = 20
-const LOGIN_HINT =
-  'Você não está conectado ao Grok. No Terminal, rode `grok login` e envie a mensagem de novo.'
+const LOGIN_HINT: Label =
+  'You are not signed in to Grok. Run `grok login` in the Terminal and send the message again.'
 const AUTH_REQUIRED = -32000
 const NOT_FOUND = -32002
 
@@ -87,14 +88,14 @@ export class GrokSession extends AgentSession {
     if (!live?.prompting) {
       // Ainda conectando: nada chegou ao Grok.
       this.disconnect()
-      this.notice('info', 'Interrompido por você.')
+      this.notice('info', t('Interrupted by you.'))
       this.finishTurn()
       return
     }
     live.server.notify('session/cancel', { sessionId: this.sessionId })
     setTimeout(() => {
       if (generation !== this.generation || !this.interrupting) return
-      this.notice('info', 'O Grok não confirmou a interrupção; encerrei o processo dele.')
+      this.notice('info', t('Grok did not confirm the interruption, so I ended its process.'))
       this.stop()
     }, INTERRUPT_MS).unref()
   }
@@ -158,9 +159,9 @@ export class GrokSession extends AgentSession {
       await this.settle(live)
       if (this.live !== live) return
       if (stopReason === 'cancelled') {
-        this.notice('info', this.interrupting ? 'Interrompido por você.' : 'Turno interrompido.')
+        this.notice('info', this.interrupting ? t('Interrupted by you.') : t('Turn interrupted.'))
       } else if (stopReason !== 'end_turn') {
-        this.notice('error', STOPPED[stopReason] ?? `O Grok parou antes de terminar (${stopReason}).`)
+        this.notice('error', STOPPED[stopReason] ? t(STOPPED[stopReason]) : t('Grok stopped before finishing ({stopReason}).', { stopReason }))
       }
     } finally {
       live.prompting = false
@@ -192,7 +193,7 @@ export class GrokSession extends AgentSession {
   }
 
   private start(): Live {
-    if (!existsSync(this.cwd)) throw new Error(`A pasta ${this.cwd} não existe mais.`)
+    if (!existsSync(this.cwd)) throw new Error(t('The folder {cwd} no longer exists.', { cwd: this.cwd }))
     this.checkClaudeSettings()
     const server: AppServer = startGrok(this.cwd, {
       notification: (method, params) => {
@@ -231,14 +232,12 @@ export class GrokSession extends AgentSession {
     if (found.mode === 'acceptEdits') {
       this.notice(
         'info',
-        `O Grok também segue o seu ${found.file}, que aceita edições: ele vai editar arquivos sem perguntar.`
+        t('Grok also follows your {file}, which accepts edits: it will edit files without asking.', { file: found.file })
       )
       return
     }
     throw new Error(
-      `O Grok também segue o seu ${found.file}, e o \`defaultMode\` "${found.mode}" de lá deixaria ele ` +
-        'rodar comandos sem pedir aprovação. Por segurança, a thread não foi iniciada. Para usar o Grok ' +
-        'aqui, tire essa linha do arquivo.'
+      t('Grok also follows your {file}, and the `defaultMode` "{mode}" in it would let Grok run commands without asking for approval. To be safe, the thread was not started. To use Grok here, remove that line from the file.', { file: found.file, mode: found.mode })
     )
   }
 
@@ -247,7 +246,7 @@ export class GrokSession extends AgentSession {
     const { authMethods = [], _meta } = await initialize(server)
     // Os outros métodos abrem um login interativo.
     const method = authMethods.find(({ id }) => id === 'cached_token' || id === 'xai.api_key')
-    if (!method) throw new Error(LOGIN_HINT)
+    if (!method) throw new Error(t(LOGIN_HINT))
     await server.request('authenticate', { methodId: method.id, _meta: { headless: true } }, HANDSHAKE_MS)
     const session = await this.openSession(server)
     live.models = {
@@ -272,13 +271,12 @@ export class GrokSession extends AgentSession {
         if (!isMissing(error)) throw error
         this.notice(
           'info',
-          'O Grok não tem mais o histórico desta thread. Comecei uma nova: ele não lembra ' +
-            'das mensagens anteriores.'
+          t('Grok no longer has the history of this thread. I started a new one: it does not remember the previous messages.')
         )
       }
     }
     const session = await server.request<SessionResponse>('session/new', options, HANDSHAKE_MS)
-    if (!session.sessionId) throw new Error('O Grok não abriu a sessão.')
+    if (!session.sessionId) throw new Error(t('Grok did not open the session.'))
     this.sessionId = session.sessionId
     return session
   }
@@ -395,10 +393,10 @@ export class GrokSession extends AgentSession {
   }
 }
 
-const STOPPED: Record<string, string> = {
-  max_tokens: 'O Grok parou: a resposta chegou ao limite de tamanho.',
-  max_turn_requests: 'O Grok parou: o turno chegou ao limite de passos.',
-  refusal: 'O Grok se recusou a continuar.'
+const STOPPED: Record<string, Label> = {
+  max_tokens: 'Grok stopped: the answer reached the size limit.',
+  max_turn_requests: 'Grok stopped: the turn reached the step limit.',
+  refusal: 'Grok refused to continue.'
 }
 
 const isUnauthorized = (error: unknown): boolean => error instanceof RpcError && error.code === AUTH_REQUIRED
@@ -414,7 +412,7 @@ function describeError(error: unknown): string {
   const { data } = error
   const { detail, message } = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>
   const reason = [data, detail, message].find((value) => typeof value === 'string')
-  return [isUnauthorized(error) && LOGIN_HINT, error.message, reason].filter(Boolean).join('\n')
+  return [isUnauthorized(error) && t(LOGIN_HINT), error.message, reason].filter(Boolean).join('\n')
 }
 
 function clip(text: string): string {

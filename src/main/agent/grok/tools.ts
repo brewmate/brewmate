@@ -1,6 +1,7 @@
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import type { ToolCall } from './protocol'
+import { t } from '../../../shared/i18n'
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
 
@@ -33,7 +34,7 @@ export function describeTool(cwd: string, call: ToolCall): { name: string; input
     case 'MCPTool':
       return { name: text(raw.tool_name) || 'MCP', input: raw }
     default:
-      return { name: text(variant) || call.title || 'Ferramenta', input: raw }
+      return { name: text(variant) || call.title || t('Tool'), input: raw }
   }
 }
 

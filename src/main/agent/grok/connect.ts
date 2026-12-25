@@ -2,6 +2,7 @@ import { AppServer, type Cli } from '../codex/app-server'
 import { findGrok } from '../codex/find-codex'
 import { agentEnv } from '../env'
 import type { InitializeResponse } from './protocol'
+import { t } from '../../../shared/i18n'
 
 const HANDSHAKE_MS = 30_000
 
@@ -17,8 +18,7 @@ export function startGrok(cwd: string, handlers: ConstructorParameters<typeof Ap
   const command = findGrok(env)
   if (!command) {
     throw new Error(
-      'Não encontrei o Grok CLI. Instale com `curl -fsSL https://x.ai/cli/install.sh | bash`, ' +
-        'rode `grok login` no Terminal e envie a mensagem de novo.'
+      t('Could not find the Grok CLI. Install it with `curl -fsSL https://x.ai/cli/install.sh | bash`, run `grok login` in the Terminal and send the message again.')
     )
   }
   return new AppServer(command, cwd, env, handlers, GROK)
