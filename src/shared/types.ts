@@ -272,6 +272,13 @@ export type CreateOptions = {
   mentions?: Mention[]
 }
 
+/** O que o ditado avisa. Um `partial` troca o anterior; um `final` não muda mais. */
+export type VoiceEvent =
+  | { type: 'download'; progress: number }
+  | { type: 'ready' }
+  | { type: 'partial' | 'final'; text: string }
+  | { type: 'end'; error?: string }
+
 export type SlashCommand = { name: string; description: string; hint: string }
 
 /** Uma thread ou, antes de ela existir, um projeto ou a pasta de um bot. */
@@ -412,6 +419,18 @@ export type AdeApi = {
   reorderBots(ids: string[]): Promise<void>
   /** Abre o arquivo de memória no editor padrão. */
   openMemory(id: string): Promise<void>
+  /** Os idiomas do ditado e o mais provável; nenhum quando este computador não transcreve. */
+  voiceLocales(): Promise<{ locales: string[]; preferred: string }>
+  /** Começa a transcrever; o áudio vai por `sendVoice` e o texto chega por `onVoice`. */
+  startVoice(locale: string): Promise<void>
+  /** PCM de 16 bits, mono, 16 kHz. */
+  sendVoice(chunk: ArrayBuffer): void
+  /** Acabou a fala: o resto do texto chega antes do `end`. */
+  finishVoice(): void
+  cancelVoice(): void
+  onVoice(listener: (event: VoiceEvent) => void): () => void
+  /** O Ditado do macOS, com a janela dele, onde o do app não funciona. */
+  dictate(): void
   listModels(provider: Provider): Promise<ModelOption[]>
   setModel(id: string, model: string | undefined): Promise<void>
   setMode(id: string, mode: Mode): Promise<void>

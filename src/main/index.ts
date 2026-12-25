@@ -5,9 +5,11 @@ import {
   BrowserWindow,
   dialog,
   ipcMain,
+  Menu,
   nativeTheme,
   safeStorage,
-  shell
+  shell,
+  systemPreferences
 } from 'electron'
 import logo from '../../resources/logo.png?asset'
 import {
@@ -39,6 +41,7 @@ import { fetchPullBranch, listPulls, projectOf, pullContext, readPull } from './
 import { startScheduler } from './scheduledTasks/scheduler'
 import { SettingsStore } from './settings'
 import { Terminals } from './terminal/terminals'
+import { Voice } from './voice/voice'
 import { getChanges, getFileDiff } from './git/changes'
 import { listFiles } from './workspace/files'
 import { forget, notify, setNotifyPreferences } from './notify'
@@ -55,6 +58,7 @@ let bots: Bots
 let settings: SettingsStore
 let gateways: Gateways
 let terminals: Terminals
+let voice: Voice
 
 async function addProject(): Promise<string | null> {
   if (!window) return null
@@ -300,6 +304,32 @@ function registerIpc(): void {
     const failed = await shell.openPath(bots.memoryFile(id))
     if (failed) throw new Error(failed)
   })
+  ipcMain.handle('voiceLocales', async () => {
+    const locales = await voice.locales()
+    const wanted = app.getPreferredSystemLanguages()
+    // Um idioma exato vale mais que a ordem: "en-BR, pt-BR" é de quem fala português do Brasil.
+    const preferred =
+      wanted.find((tag) => locales.includes(tag)) ??
+      locales.find((tag) => tag.split('-')[0] === wanted[0]?.split('-')[0]) ??
+      'en-US'
+    return { locales, preferred }
+  })
+  ipcMain.handle('startVoice', async (_event, locale: unknown) => {
+    if (!(await voice.locales()).includes(String(locale))) throw new Error(t('macOS does not transcribe this language.'))
+    if (!(await systemPreferences.askForMediaAccess('microphone'))) {
+      throw new Error(t('Brewmate cannot use the microphone. Allow it in System Settings › Privacy & Security › Microphone.'))
+    }
+    voice.start(String(locale))
+  })
+  ipcMain.on('sendVoice', (_event, chunk: unknown) => {
+    if (chunk instanceof ArrayBuffer) voice.write(new Uint8Array(chunk))
+  })
+  ipcMain.on('finishVoice', () => voice.finish())
+  ipcMain.on('cancelVoice', () => voice.cancel())
+  // O mesmo que Editar › Iniciar Ditado: o sistema ouve, transcreve e escreve no campo.
+  ipcMain.on('dictate', () => {
+    if (process.platform === 'darwin') Menu.sendActionToFirstResponder('startDictation:')
+  })
   ipcMain.handle('addProject', addProject)
   ipcMain.handle('create', (_event, options: CreateOptions) => {
     checkCreate(options)
@@ -409,6 +439,8 @@ function createWindow(): void {
   })
   window.webContents.on('will-navigate', (event) => event.preventDefault())
   dropQuestions(window)
+  // Uma tela recarregada não está mais ouvindo.
+  window.webContents.on('did-start-loading', () => voice.cancel())
   window.on('closed', () => (window = null))
   // O Chromium lembra o zoom por origem; o daqui é o que vale.
   window.webContents.on('did-finish-load', () => window?.webContents.setZoomFactor(settings.get().zoom))
@@ -472,6 +504,10 @@ if (!app.requestSingleInstanceLock()) {
       if (window && !window.isDestroyed()) window.webContents.send('terminal', event)
     })
     app.on('will-quit', () => terminals.closeAll())
+    voice = new Voice(join(import.meta.dirname, '../native/speech'), (event) => {
+      if (window && !window.isDestroyed()) window.webContents.send('voice', event)
+    })
+    app.on('will-quit', () => voice.cancel())
     registerIpc()
     createWindow()
     const stopScheduler = startScheduler({

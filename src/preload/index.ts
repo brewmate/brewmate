@@ -45,6 +45,17 @@ const api: AdeApi = {
   removeBot: (id) => ipcRenderer.invoke('removeBot', id),
   reorderBots: (ids) => ipcRenderer.invoke('reorderBots', ids),
   openMemory: (id) => ipcRenderer.invoke('openMemory', id),
+  voiceLocales: () => ipcRenderer.invoke('voiceLocales'),
+  startVoice: (locale) => ipcRenderer.invoke('startVoice', locale),
+  sendVoice: (chunk) => ipcRenderer.send('sendVoice', chunk),
+  finishVoice: () => ipcRenderer.send('finishVoice'),
+  cancelVoice: () => ipcRenderer.send('cancelVoice'),
+  onVoice: (listener) => {
+    const handle = (_event: unknown, event: Parameters<typeof listener>[0]) => listener(event)
+    ipcRenderer.on('voice', handle)
+    return () => void ipcRenderer.removeListener('voice', handle)
+  },
+  dictate: () => ipcRenderer.send('dictate'),
   listModels: (provider) => ipcRenderer.invoke('listModels', provider),
   setModel: (id, model) => ipcRenderer.invoke('setModel', id, model),
   setMode: (id, mode) => ipcRenderer.invoke('setMode', id, mode),

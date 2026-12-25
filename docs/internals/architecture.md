@@ -44,6 +44,7 @@ forwards their events to the window.
 | `bots/bots.ts`, `scheduledTasks/scheduler.ts` | Bots, their memory and their schedules |
 | `provider/gateways.ts` | Encrypted API keys |
 | `terminal/terminals.ts` | One shell per thread |
+| `voice/voice.ts` | Dictation: sends the microphone audio to `native/speech.swift`, which transcribes it with Apple's Speech framework |
 | `workspace/` | Trusted projects and their files |
 
 ## Interface
