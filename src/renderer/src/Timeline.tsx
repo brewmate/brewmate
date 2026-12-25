@@ -5,6 +5,8 @@ import { ChangedFilesCard } from './ChangedFilesCard'
 import { describeSteps } from './steps'
 import { duration } from './format'
 import { Item } from './Item'
+import { t } from '../../shared/i18n'
+import { useLanguage } from './useLanguage'
 
 type Turn = { id: string; items: ChatItem[]; ms?: number }
 
@@ -116,6 +118,7 @@ const sameTurn = ({ turn: a }: { turn: Turn }, { turn: b }: { turn: Turn }): boo
   a.ms === b.ms && a.items.length === b.items.length && a.items.every((item, index) => item === b.items[index])
 
 const TurnView = memo(function TurnView({ turn: { items, ms } }: { turn: Turn }) {
+  useLanguage()
   const [expanded, setExpanded] = useState(false)
 
   // Terminado o turno, sobra a resposta final; os passos ficam recolhidos.
@@ -127,7 +130,7 @@ const TurnView = memo(function TurnView({ turn: { items, ms } }: { turn: Turn })
     <>
       {show(items.slice(0, first))}
       <button className="worked" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        Trabalhou por {duration(ms)} <ChevronRight />
+        {t('Worked for {time}', { time: duration(ms) })} <ChevronRight />
       </button>
       {show(expanded ? steps : steps.filter(({ kind }) => kind === 'notice'))}
       {show(items.slice(lastStep + 1))}

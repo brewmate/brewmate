@@ -7,27 +7,29 @@ import { Matrix } from './Matrix'
 import { Prose } from './Prose'
 import { ToolInput, ToolSummary } from './ToolInput'
 import { Workspace } from './workspace'
+import { t, type Label } from '../../shared/i18n'
+import { useLanguage } from './useLanguage'
 
 type ToolStatus = Extract<ChatItem, { kind: 'tool' }>['status']
 
-const verb = (running: string, done: string, error: string): Record<ToolStatus, string> => ({ running, done, error })
-const EDIT = verb('Editando', 'Editou', 'Editar')
-const SEARCH = verb('Buscando', 'Buscou', 'Buscar')
+const verb = (running: Label, done: Label, error: Label): Record<ToolStatus, Label> => ({ running, done, error })
+const EDIT = verb('Editing', 'Edited', 'Edit')
+const SEARCH = verb('Searching', 'Searched', 'Search')
 
 /** O que cada ferramenta faz; as outras aparecem com o próprio nome. */
-const TOOL_LABEL: Record<string, Record<ToolStatus, string>> = {
-  Bash: verb('Rodando', 'Rodou', 'Rodar'),
+const TOOL_LABEL: Record<string, Record<ToolStatus, Label>> = {
+  Bash: verb('Running', 'Ran', 'Run'),
   Edit: EDIT,
   NotebookEdit: EDIT,
   Patch: EDIT,
-  Write: verb('Escrevendo', 'Escreveu', 'Escrever'),
-  Read: verb('Lendo', 'Leu', 'Ler'),
+  Write: verb('Writing', 'Wrote', 'Write'),
+  Read: verb('Reading', 'Read|past', 'Read'),
   Grep: SEARCH,
   Glob: SEARCH,
-  WebSearch: verb('Buscando na web', 'Buscou na web', 'Buscar na web'),
-  WebFetch: verb('Acessando', 'Acessou', 'Acessar'),
-  ExitPlanMode: verb('Propondo um plano', 'Propôs um plano', 'Propor um plano'),
-  AskUserQuestion: verb('Perguntando', 'Perguntou', 'Perguntar')
+  WebSearch: verb('Searching the web', 'Searched the web', 'Search the web'),
+  WebFetch: verb('Opening', 'Opened', 'Open'),
+  ExitPlanMode: verb('Proposing a plan', 'Proposed a plan', 'Propose a plan'),
+  AskUserQuestion: verb('Asking', 'Asked', 'Ask')
 }
 
 const TOOL_ICON: Record<string, typeof Wrench> = {
@@ -46,6 +48,7 @@ const TOOL_ICON: Record<string, typeof Wrench> = {
 }
 
 export const Item = memo(function Item({ item }: { item: ChatItem }) {
+  useLanguage()
   switch (item.kind) {
     case 'user':
       return (
@@ -53,7 +56,7 @@ export const Item = memo(function Item({ item }: { item: ChatItem }) {
           {item.thumbs && (
             <span className="thumbs">
               {item.thumbs.map((thumb, index) => (
-                <img key={index} src={thumb} alt={`Imagem ${index + 1}`} />
+                <img key={index} src={thumb} alt={t('Image {number}', { number: index + 1 })} />
               ))}
             </span>
           )}
@@ -74,14 +77,15 @@ export const Item = memo(function Item({ item }: { item: ChatItem }) {
       return null
     case 'tool': {
       const Icon = TOOL_ICON[item.name] ?? Wrench
+      const label = TOOL_LABEL[item.name]?.[item.status]
       return (
         <details className={`tool ${item.status} ${item.parentId ? 'nested' : ''}`}>
           <summary>
             {item.status === 'running' ? <Matrix /> : <Icon />}
-            <span className="tool-name">{TOOL_LABEL[item.name]?.[item.status] ?? item.name}</span>
+            <span className="tool-name">{label ? t(label) : item.name}</span>
             <ToolSummary input={item.input} />
-            {item.status === 'running' && <span className="visually-hidden">em andamento</span>}
-            {item.status === 'error' && <span className="tool-status">não concluído</span>}
+            {item.status === 'running' && <span className="visually-hidden">{t('in progress')}</span>}
+            {item.status === 'error' && <span className="tool-status">{t('not completed')}</span>}
             <ChevronRight className="chevron" />
           </summary>
           <div className="panel">
@@ -109,17 +113,17 @@ function BotReply({ item }: { item: Extract<ChatItem, { kind: 'bot' }> }) {
   const { name, status, text, threadId, botId } = item
   const running = status === 'running'
   return (
-    <section className="bot-reply" aria-label={`Resposta de ${name}`}>
+    <section className="bot-reply" aria-label={t('Answer from {name}', { name })}>
       <header>
         <BotAvatar avatar={avatarOf(bots.find(({ id }) => id === botId) ?? { id: botId })} />
         <strong>{name}</strong>
-        {running && (botWaiting ? <span className="bot-waiting">Precisa de você</span> : <Matrix />)}
+        {running && (botWaiting ? <span className="bot-waiting">{t('Needs you')}</span> : <Matrix />)}
         <button className={running && botWaiting ? 'primary' : ''} onClick={() => openThread(threadId)}>
-          {running ? (botWaiting ? 'Responder' : 'Acompanhar') : 'Ver thread'}
+          {running ? (botWaiting ? t('Answer') : t('Follow')) : t('View thread')}
         </button>
       </header>
       {text && <Prose text={text} />}
-      {status === 'error' && <Notice level="error">{name} parou sem terminar a resposta.</Notice>}
+      {status === 'error' && <Notice level="error">{t('{name} stopped before finishing the answer.', { name })}</Notice>}
     </section>
   )
 }
@@ -135,7 +139,7 @@ function UserText({ text }: { text: string }) {
     <>
       <div className={open ? '' : 'user-clamped'}>{text}</div>
       <button className="user-more" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? 'Mostrar menos' : 'Mostrar tudo'}
+        {open ? t('Show less') : t('Show all')}
       </button>
     </>
   )

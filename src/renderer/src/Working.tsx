@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { duration } from './format'
 import { Matrix } from './Matrix'
+import { t } from '../../shared/i18n'
 
 /** `since`: quando o turno começou. */
 export function Working({ since }: { since: number }) {
@@ -11,7 +12,7 @@ export function Working({ since }: { since: number }) {
   }, [])
   return (
     <p className="working">
-      <Matrix /> Trabalhando <span className="muted">{duration(now - since)}</span>
+      <Matrix /> {t('Working')} <span className="muted">{duration(now - since)}</span>
     </p>
   )
 }

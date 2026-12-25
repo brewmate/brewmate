@@ -1,4 +1,5 @@
 import type { ChatItem } from '../../shared/types'
+import { t } from '../../shared/i18n'
 
 type Tool = Extract<ChatItem, { kind: 'tool' }>
 
@@ -23,11 +24,11 @@ export function describeSteps(tools: Tool[]): string {
   const reads = done.filter(({ name }) => READS.includes(name)).length
   const others = done.filter(({ name }) => ![...EDITS, ...READS, 'Bash'].includes(name)).length
   const text = [
-    commands && `rodou ${count(commands, 'comando', 'comandos')}`,
-    files && `mudou ${count(files, 'arquivo', 'arquivos')}`,
-    reads && `fez ${count(reads, 'consulta', 'consultas')}`,
-    others && `usou ${count(others, 'outra ferramenta', 'outras ferramentas')}`,
-    failed && count(failed, 'passo não concluído', 'passos não concluídos')
+    commands && t('ran {what}', { what: count(commands, t('command'), t('commands')) }),
+    files && t('changed {what}', { what: count(files, t('file'), t('files')) }),
+    reads && t('made {what}', { what: count(reads, t('lookup'), t('lookups')) }),
+    others && t('used {what}', { what: count(others, t('other tool'), t('other tools')) }),
+    failed && count(failed, t('step not completed'), t('steps not completed'))
   ]
     .filter(Boolean)
     .join(', ')
