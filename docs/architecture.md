@@ -46,6 +46,14 @@ to the window.
 `Timeline.tsx` lists the items, `Item.tsx` draws each one, `PromptCard.tsx` asks for approvals and answers, and `Composer.tsx`
 is the message box. Styles are in `styles.css`.
 
+## Languages
+
+Text is written in English in the code and goes through `t()` from `src/shared/i18n.ts`. `src/shared/pt.ts` maps each text to
+Brazilian Portuguese. Both processes keep the current language: the main process sets it in `applySettings`, and `App.tsx`
+sets it before it renders. A component wrapped in `memo` calls `useLanguage()` so it renders again when the language changes.
+
+Requests that Brewmate writes to the agents, such as reviews, use the same language.
+
 ## Storage
 
 Everything is in Electron's `userData` folder:
