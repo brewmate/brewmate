@@ -490,3 +490,35 @@ button.picker-button { display: flex; align-items: center; gap: 6px; max-width: 
 .menu-item > svg { color: var(--muted); }
 .menu hr { margin: 4px 10px; border: 0; border-top: 1px solid var(--border); }
 
+/* Thread e, à direita, os detalhes. */
+.thread { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.details-area { position: absolute; top: 4px; right: 14px; z-index: 1; width: calc(var(--details) - 14px); }
+.thread.details-auto .details-area { display: none; }
+.details { padding: 5px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); font-size: 12.5px; }
+.details hr { margin: 5px -5px; border: 0; border-top: 1px solid var(--border); }
+.details-row { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 28px; padding: 0 8px; border: 0; text-align: left; }
+.details-row svg { color: var(--muted); }
+.details-row strong { font-weight: 500; }
+.details-row .icon { margin: 0 -6px 0 auto; }
+.details-value { margin-left: auto; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.details-value strong { color: var(--foreground); }
+.details .error { padding: 2px 8px 6px; color: var(--error); overflow-wrap: anywhere; }
+.meter { flex: 1; height: 4px; border-radius: 2px; background: var(--selected); overflow: hidden; }
+/* Pontilhado como o resto do visual. */
+.meter > span { display: block; height: 100%; background: repeating-linear-gradient(to right, var(--foreground) 0 2px, transparent 2px 3px); }
+@container main (min-width: 860px) {
+  .thread.details-auto .details-area { display: block; }
+  .thread:is(.details-auto, .details-open) { padding-right: var(--details); }
+  /* A rolagem continua na borda da janela. */
+  .thread:is(.details-auto, .details-open) .timeline { margin-right: calc(-1 * var(--details)); padding-right: var(--details); }
+  main.with-details .landscape.quiet { mask-image: linear-gradient(to right, #000 calc(50% - 40rem), transparent calc(50% - 32rem) calc(50% + 16rem), #000 calc(50% + 24rem)); }
+}
+@container main (max-width: 520px) { .composer-footer > .truncate, .composer-footer > svg { display: none; } }
+@container main (max-width: 859px) { .details { box-shadow: 0 12px 32px rgb(0 0 0 / 35%); } }
+
+/* Em janelas estreitas o painel passa por cima da thread. */
+@media (max-width: 1100px) {
+  .changes { position: fixed; inset: 0 0 0 auto; z-index: 3; width: min(460px, calc(100% - 48px)); box-shadow: -8px 0 24px rgb(0 0 0 / 25%); }
+}
+@media (max-width: 760px) { .sidebar { width: 220px; } }
+
