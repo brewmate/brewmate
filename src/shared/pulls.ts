@@ -2,7 +2,7 @@ import type { ImageAttachment, Mention, Mode, Provider } from './types'
 
 export type Checks = 'passing' | 'failing' | 'running'
 
-/** Um pull request na lista. */
+/** Um pull request aberto, na lista. */
 export type Pull = {
   /** `dono/repositório`. */
   repo: string
@@ -12,7 +12,6 @@ export type Pull = {
   author: string
   branch: string
   base: string
-  state: 'open' | 'merged' | 'closed'
   draft: boolean
   updatedAt: number
   additions: number

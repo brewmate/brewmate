@@ -10,7 +10,7 @@ const MAX_BYTES = 20_000_000
 const MAX_CONTEXT_CHARS = 24_000
 
 const FIELDS = `
-  number title url isDraft state updatedAt additions deletions headRefName baseRefName mergeable reviewDecision
+  number title url isDraft updatedAt additions deletions headRefName baseRefName mergeable reviewDecision
   repository { nameWithOwner } author { login }
   reviewThreads(first: 100) { nodes { isResolved } }
   commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }`
@@ -18,7 +18,6 @@ const FIELDS = `
 const LIST = `query {
   mine: search(query: "is:pr is:open archived:false author:@me sort:updated-desc", type: ISSUE, first: 50) { nodes { ... on PullRequest { ${FIELDS} } } }
   asked: search(query: "is:pr is:open archived:false review-requested:@me sort:updated-desc", type: ISSUE, first: 30) { nodes { ... on PullRequest { ${FIELDS} } } }
-  closed: search(query: "is:pr is:closed archived:false author:@me sort:updated-desc", type: ISSUE, first: 15) { nodes { ... on PullRequest { ${FIELDS} } } }
 }`
 
 const COMMENT = 'author { login } body createdAt'
@@ -43,7 +42,6 @@ type RawPull = {
   title: string
   url: string
   isDraft: boolean
-  state: 'OPEN' | 'MERGED' | 'CLOSED'
   updatedAt: string
   additions: number
   deletions: number
@@ -101,7 +99,7 @@ const FAILED = ['FAILURE', 'ERROR', 'TIMED_OUT', 'STARTUP_FAILURE', 'ACTION_REQU
 
 export async function listPulls(projects: string[]): Promise<Pull[]> {
   const [data, folders] = await Promise.all([
-    query<Record<'mine' | 'asked' | 'closed', Nodes<RawPull>>>(LIST),
+    query<Record<'mine' | 'asked', Nodes<RawPull>>>(LIST),
     foldersByRepo(projects)
   ])
   const pulls = new Map<string, Pull>()
@@ -118,7 +116,6 @@ export async function listPulls(projects: string[]): Promise<Pull[]> {
         author: raw.author?.login ?? 'ghost',
         branch: raw.headRefName,
         base: raw.baseRefName,
-        state: raw.state === 'OPEN' ? 'open' : raw.state === 'MERGED' ? 'merged' : 'closed',
         draft: raw.isDraft,
         updatedAt: Date.parse(raw.updatedAt),
         additions: raw.additions,

@@ -7,15 +7,14 @@ const STALE_MS = 60_000
 
 export const pullKey = ({ repo, number }: Pull): string => `${repo}#${number}`
 
-export type PullGroup = 'act' | 'asked' | 'ready' | 'waiting' | 'draft' | 'closed'
+export type PullGroup = 'act' | 'asked' | 'ready' | 'waiting' | 'draft'
 
 export const GROUPS: [PullGroup, Label][] = [
   ['act', 'Needs you'],
   ['asked', 'For you to review'],
   ['ready', 'Ready to merge'],
   ['waiting', 'Waiting'],
-  ['draft', 'Drafts'],
-  ['closed', 'Closed recently']
+  ['draft', 'Drafts']
 ]
 
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`
@@ -31,7 +30,6 @@ export function blockers({ conflict, checks, review, unresolved, base }: Pull): 
 }
 
 export function groupOf(pull: Pull): PullGroup {
-  if (pull.state !== 'open') return 'closed'
   if (pull.asked) return 'asked'
   if (pull.draft) return 'draft'
   if (blockers(pull).length > 0) return 'act'
@@ -40,8 +38,6 @@ export function groupOf(pull: Pull): PullGroup {
 
 /** Por que o PR está no grupo em que está. */
 export function reason(pull: Pull): string {
-  if (pull.state === 'merged') return t('Merged into {base}', { base: pull.base })
-  if (pull.state === 'closed') return t('Closed without merging')
   if (pull.asked) return t('By {author}', { author: pull.author })
   const blocking = blockers(pull)
   if (blocking.length > 0) return blocking.map((text, index) => (index ? text[0]!.toLowerCase() + text.slice(1) : text)).join(', ')

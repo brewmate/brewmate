@@ -5,8 +5,6 @@ import {
   CircleDashed,
   ExternalLink,
   FolderPlus,
-  GitMerge,
-  GitPullRequestClosed,
   GitPullRequestDraft,
   MessageSquare,
   RefreshCw
@@ -45,8 +43,7 @@ const ICON: Record<PullGroup, typeof CircleAlert> = {
   asked: MessageSquare,
   ready: CircleCheck,
   waiting: CircleDashed,
-  draft: GitPullRequestDraft,
-  closed: GitPullRequestClosed
+  draft: GitPullRequestDraft
 }
 
 /** Os PRs da pessoa pelo que cada um precisa e, ao lado, o escolhido com os comentários e a caixa de pedido. */
@@ -56,7 +53,7 @@ export function CodeReview(props: Props) {
   const now = useNow()
   const groups = GROUPS.map(([group, title]) => ({
     group,
-    title,
+    title: t(title),
     list: (pulls ?? []).filter((pull) => groupOf(pull) === group).sort((a, b) => b.updatedAt - a.updatedAt)
   })).filter(({ list }) => list.length > 0)
   const order = groups.flatMap(({ list }) => list)
@@ -85,7 +82,7 @@ export function CodeReview(props: Props) {
   if (!shown) {
     return (
       <div className="inbox-empty">
-        <h2>{t('No pull requests of yours')}</h2>
+        <h2>{t('No open pull requests')}</h2>
         <p className="muted">{t('The ones you open and the ones that ask for your review appear here.')}</p>
         <button onClick={refresh} disabled={loading}>
           {t('Look again')}
@@ -119,7 +116,7 @@ export function CodeReview(props: Props) {
               {title} <span>{list.length}</span>
             </h2>
             {list.map((pull) => {
-              const Icon = pull.state === 'merged' ? GitMerge : ICON[group]
+              const Icon = ICON[group]
               const key = pullKey(pull)
               return (
                 <button
@@ -190,7 +187,6 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
   const going = detail?.threads.filter(included) ?? []
   const working = threads.filter((thread) => !thread.archived && thread.cwd === cwd && thread.branch === branch)
   const pending = blockers(pull)
-  const isOpen = pull.state === 'open'
 
   const suggestions = [
     ...(open.some(({ path }) => path) ? [[t('Resolve comments'), t('Resolve the open comments on this PR. Check each one in the code before changing anything.')]] : []),
@@ -227,7 +223,7 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
             <span className="review-branch">{base}</span>
           </p>
           <div className="review-facts">
-            {isOpen && pending.length > 0 ? (
+            {pending.length > 0 ? (
               pending.map((text) => (
                 <span key={text} className="act">
                   <CircleAlert /> {text}
@@ -303,7 +299,7 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
           </>
         )}
       </div>
-      {isOpen && cwd && (
+      {cwd && (
         <div className="review-dock">
           <div className="review-suggestions">
             {suggestions.map(([label, text]) => (
@@ -359,7 +355,7 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
           />
         </div>
       )}
-      {isOpen && !cwd && (
+      {!cwd && (
         <div className="review-dock review-missing">
           <p>{t('To ask an agent for something, add the {name} folder as a project.', { name: repo.split('/')[1]! })}</p>
           <button onClick={onAddProject}>
