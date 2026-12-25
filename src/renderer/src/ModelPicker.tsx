@@ -3,7 +3,7 @@ import { isGateway } from '../../shared/gateways'
 import type { ModelOption, Provider } from '../../shared/types'
 import { AgentName } from './AgentLogo'
 import { modelName } from './lib/format'
-import { Option, Picker } from './Picker'
+import { Option, Picker } from './components/ui/Picker'
 import { Workspace } from './state/workspace'
 import { t } from '../../shared/i18n'
 

@@ -1,6 +1,6 @@
 import type { Summary } from '../../shared/types'
 import { errorMessage } from './lib/format'
-import type { MenuItem } from './Menu'
+import type { MenuItem } from './components/ui/Menu'
 import { warn } from './Questions'
 import { t } from '../../shared/i18n'
 

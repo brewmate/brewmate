@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { duration } from './lib/format'
-import { Matrix } from './Matrix'
+import { Matrix } from './components/ui/Matrix'
 import { t } from '../../shared/i18n'
 
 /** `since`: quando o turno começou. */

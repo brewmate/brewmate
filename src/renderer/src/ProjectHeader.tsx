@@ -1,6 +1,6 @@
 import type { Summary } from '../../shared/types'
 import { ago, folderName } from './lib/format'
-import { Matrix } from './Matrix'
+import { Matrix } from './components/ui/Matrix'
 import { ProjectBadge } from './ProjectBadge'
 import { newest } from './state/queue'
 import { rowState, useNow } from './Sidebar'

@@ -1,6 +1,6 @@
 import { Folder, GitBranch, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Option, Picker } from './Picker'
+import { Option, Picker } from './components/ui/Picker'
 import type { useIsolation, Where } from './Worktree'
 import { t } from '../../shared/i18n'
 

@@ -16,7 +16,7 @@ import { AvatarPicker } from './AvatarPicker'
 import { BotAvatar } from './BotAvatar'
 import { DAYS, FREQUENCY } from './lib/bots'
 import { errorMessage, folderName } from './lib/format'
-import { Select } from './Select'
+import { Select } from './components/ui/Select'
 import { modelOptions, modeOptions, SelectRow, Switch } from './SettingsPage'
 import { t } from '../../shared/i18n'
 

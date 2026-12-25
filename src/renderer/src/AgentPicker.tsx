@@ -4,7 +4,7 @@ import { GATEWAYS } from '../../shared/gateways'
 import type { Provider } from '../../shared/types'
 import { AgentLogo, AgentName } from './AgentLogo'
 import { AGENT, useProviders } from './lib/agents'
-import { Option, Picker } from './Picker'
+import { Option, Picker } from './components/ui/Picker'
 import { Workspace } from './state/workspace'
 import { t } from '../../shared/i18n'
 

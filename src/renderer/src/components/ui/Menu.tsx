@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
-import { IS_MAC } from './lib/format'
+import { IS_MAC } from '../../lib/format'
 
 export type MenuItem =
   | { separator: true }
