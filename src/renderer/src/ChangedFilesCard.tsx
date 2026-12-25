@@ -4,6 +4,7 @@ import { editedFiles } from '../../shared/edits'
 import type { ChatItem } from '../../shared/types'
 import { folderName } from './format'
 import { useDisplayPath, Workspace } from './workspace'
+import { t } from '../../shared/i18n'
 
 const MAX_SHOWN = 5
 
@@ -16,13 +17,13 @@ export function ChangedFilesCard({ items }: { items: ChatItem[] }) {
   const display = useDisplayPath()
   const paths = editedFiles(items)
   if (paths.length === 0) return null
-  const title = paths.length === 1 ? '1 arquivo alterado' : `${paths.length} arquivos alterados`
+  const title = paths.length === 1 ? t('1 file changed') : t('{count} files changed', { count: paths.length })
   return (
     <section className="changed-card" aria-label={title}>
       <div>
         <strong>{title}</strong>
         <button onClick={showChanges}>
-          <FileDiff /> Ver mudanças
+          <FileDiff /> {t('View changes')}
         </button>
       </div>
       <ul>
@@ -36,7 +37,7 @@ export function ChangedFilesCard({ items }: { items: ChatItem[] }) {
             </li>
           )
         })}
-        {paths.length > MAX_SHOWN && <li className="muted">e mais {paths.length - MAX_SHOWN}</li>}
+        {paths.length > MAX_SHOWN && <li className="muted">{t('and {count} more', { count: paths.length - MAX_SHOWN })}</li>}
       </ul>
     </section>
   )
