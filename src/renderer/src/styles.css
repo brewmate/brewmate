@@ -64,3 +64,26 @@ main > .topbar { height: 40px; }
 .landscape.low { opacity: 0.28; mask-image: linear-gradient(to bottom, transparent 60%, #000 95%); }
 .landscape.quiet { opacity: 0.38; mask-image: linear-gradient(to right, #000 calc(50% - 32rem), transparent calc(50% - 24rem) calc(50% + 24rem), #000 calc(50% + 32rem)); }
 
+/* As barras do topo também servem para arrastar a janela. */
+.topbar { height: 52px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 20px; -webkit-app-region: drag; }
+.topbar button { -webkit-app-region: no-drag; }
+/* Espaço dos botões de janela do macOS. */
+.sidebar-top, .topbar.inset { padding-left: 80px; }
+.topbar h1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.topbar-actions { margin-left: auto; display: flex; gap: 4px; }
+button.icon.push { margin-left: auto; }
+.logo { flex: none; object-fit: contain; user-select: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 700;
+  color: light-dark(oklch(0.45 0.13 var(--hue)), oklch(0.8 0.13 var(--hue)));
+  background: light-dark(oklch(0.92 0.05 var(--hue)), oklch(0.3 0.07 var(--hue)));
+}
+
