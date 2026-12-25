@@ -269,6 +269,7 @@ export function App() {
     onPulls: () => dispatch({ type: 'pulls' }),
     onOpenBot: (id: string) => openBot(id),
     onNewBot: () => setEditing('new'),
+    onEditBot: (id: string) => setEditing(id),
     onSettings: () => setConfiguring(!configuring),
     onPalette: () => setPalette(true),
     onOpen: (id: string) => void openConversation(id),
@@ -346,6 +347,8 @@ export function App() {
   }, [language])
   useLayoutEffect(() => document.documentElement.style.setProperty('--zoom', String(settings.zoom)), [settings.zoom])
   if (!ready) return null
+  /** A tela aberta é a do bot que está sendo editado. */
+  const onBotScreen = !openId && !inbox && !reviewing && draftBot === editing
   const recent = newest(conversations.filter(({ archived }) => !archived)).slice(0, 8)
 
   const mod = IS_MAC ? '⌘' : 'Ctrl+'
@@ -383,10 +386,12 @@ export function App() {
           onClose={() => setEditing(undefined)}
           onRemoved={() => {
             setEditing(undefined)
-            startDraft()
+            if (onBotScreen) startDraft()
           }}
           onSaved={(id) => {
             setEditing(undefined)
+            // Editado pela barra lateral, o que está aberto continua aberto.
+            if (editing !== 'new' && !onBotScreen) return
             // A lista nova chega por evento; as escolhas valem a partir do que foi salvo.
             void window.ade.getState().then((loaded) =>
               openBot(id, loaded.bots.find((other) => other.id === id))
@@ -632,7 +637,7 @@ export function App() {
           >
             {!bot && !withProject && <Logo size={72} />}
             {bot ? (
-              <BotHeader bot={bot} onEdit={() => setEditing(bot.id)} />
+              <BotHeader bot={bot} onEdit={setEditing} />
             ) : null}
             {withProject ? (
               <>

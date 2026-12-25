@@ -611,8 +611,6 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .bot-header h2 { padding: 0; }
 .bot-header p { font-size: 13px; }
 .bot-role { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
-.bot-actions { display: flex; gap: 8px; }
-.bot-actions button { display: flex; align-items: center; gap: 6px; }
 .bot-schedules { width: 100%; max-height: 120px; overflow-y: auto; margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; text-align: left; }
 .bot-schedules li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 3px 0; }
 .bot-schedules li .truncate { flex: 1; min-width: 0; }

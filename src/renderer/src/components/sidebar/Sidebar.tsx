@@ -44,6 +44,7 @@ type Props = {
   botId?: string
   onOpenBot: (id: string) => void
   onNewBot: () => void
+  onEditBot: (id: string) => void
   projects: string[]
   /** Projeto cuja tela está aberta. */
   projectOpen?: string
