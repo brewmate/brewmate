@@ -5,8 +5,7 @@
       "node",
       "electron-vite/node",
       "vite/client"
-    ],
-    "jsx": "react-jsx"
+    ]
   },
   "include": [
     "src",

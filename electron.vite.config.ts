@@ -1,5 +1,8 @@
+import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
+
+const webRoot = resolve(import.meta.dirname, 'apps/web')
 
 export default defineConfig({
   main: {},
@@ -9,5 +12,12 @@ export default defineConfig({
       rollupOptions: { output: { format: 'cjs', entryFileNames: 'index.cjs' } }
     }
   },
-  renderer: { plugins: [react()] }
+  renderer: {
+    plugins: [react()],
+    root: webRoot,
+    build: {
+      outDir: resolve(import.meta.dirname, 'out/renderer'),
+      rollupOptions: { input: resolve(webRoot, 'index.html') }
+    }
+  }
 })
