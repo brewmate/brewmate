@@ -1,0 +1,43 @@
+import { FileDiff } from 'lucide-react'
+import { useContext } from 'react'
+import { editedFiles } from '../../shared/edits'
+import type { ChatItem } from '../../shared/types'
+import { folderName } from './format'
+import { useDisplayPath, Workspace } from './workspace'
+
+const MAX_SHOWN = 5
+
+/**
+ * Arquivos que as ferramentas de edição do turno gravaram. Só a quantidade: a entrada delas
+ * não diz quantas linhas de fato mudaram.
+ */
+export function ChangedFilesCard({ items }: { items: ChatItem[] }) {
+  const { showChanges } = useContext(Workspace)
+  const display = useDisplayPath()
+  const paths = editedFiles(items)
+  if (paths.length === 0) return null
+  const title = paths.length === 1 ? '1 arquivo alterado' : `${paths.length} arquivos alterados`
+  return (
+    <section className="changed-card" aria-label={title}>
+      <div>
+        <strong>{title}</strong>
+        <button onClick={showChanges}>
+          <FileDiff /> Ver mudanças
+        </button>
+      </div>
+      <ul>
+        {paths.slice(0, MAX_SHOWN).map((path) => {
+          const shown = display(path)
+          const name = folderName(shown)
+          return (
+            <li key={path} title={path}>
+              <span>{name}</span>
+              <small>{shown.slice(0, -name.length - 1)}</small>
+            </li>
+          )
+        })}
+        {paths.length > MAX_SHOWN && <li className="muted">e mais {paths.length - MAX_SHOWN}</li>}
+      </ul>
+    </section>
+  )
+}
