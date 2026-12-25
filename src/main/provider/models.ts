@@ -3,7 +3,7 @@ import { query, type Query, type SDKUserMessage, type SettingSource } from '@ant
 import { engineOf, type Engine, type ModelOption, type Provider, type SlashCommand } from '../../shared/types'
 import { agentEnv, findClaude } from '../agent/env'
 import { gatewayModels, type GatewayAccess } from './gateway'
-import { initialize, startGrok } from '../agent/grok/connect'
+import { initialize, startGrok } from './grok/connect'
 import { MessageQueue } from './message-queue'
 import { t } from '../../shared/i18n'
 

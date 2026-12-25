@@ -5,8 +5,8 @@ import { AgentSession } from './agent-session'
 import { RpcError, type AppServer } from './codex/app-server'
 import { editsInside } from './codex/edits'
 import type { RequestId } from './codex/protocol'
-import { claudeDefault } from '../agent/grok/claude-settings'
-import { initialize, startGrok } from '../agent/grok/connect'
+import { claudeDefault } from './grok/claude-settings'
+import { initialize, startGrok } from './grok/connect'
 import type {
   ModelState,
   PermissionParams,
@@ -15,9 +15,9 @@ import type {
   SessionNotification,
   SessionResponse,
   ToolCall
-} from '../agent/grok/protocol'
-import { buildAsk, fullCall } from '../agent/grok/requests'
-import { describeTool, toolFailed, toolResult } from '../agent/grok/tools'
+} from './grok/protocol'
+import { buildAsk, fullCall } from './grok/requests'
+import { describeTool, toolFailed, toolResult } from './grok/tools'
 import { t, type Label } from '../../shared/i18n'
 
 const MAX_RESULT_CHARS = 20_000

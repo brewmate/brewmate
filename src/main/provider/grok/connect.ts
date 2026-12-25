@@ -1,6 +1,6 @@
-import { AppServer, type Cli } from '../../provider/codex/app-server'
-import { findGrok } from '../../provider/codex/find-codex'
-import { agentEnv } from '../env'
+import { AppServer, type Cli } from '../codex/app-server'
+import { findGrok } from '../codex/find-codex'
+import { agentEnv } from '../../agent/env'
 import type { InitializeResponse } from './protocol'
 import { t } from '../../../shared/i18n'
 
