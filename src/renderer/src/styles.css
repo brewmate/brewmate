@@ -174,3 +174,19 @@ button.icon.push { margin-left: auto; }
 .worked:hover:not(:disabled) { background: none; color: var(--foreground); }
 .working { flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .working .muted { font-weight: 400; }
+.notice { display: flex; gap: 8px; color: var(--muted); font-size: 13px; line-height: 20px; }
+.notice > svg { margin-top: 3px; }
+.notice > span { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notice.error { color: var(--error); }
+.notice.error { color: var(--error); }
+
+.bot-reply { margin: 0 0 12px; padding: 10px 14px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.bot-reply:not(:has(> :not(header))) { padding-bottom: 10px; }
+.bot-reply header { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.bot-reply strong { font-weight: 500; }
+.bot-reply header button { margin: 0 -8px 0 auto; padding: 2px 8px; border: 0; font-size: 12.5px; }
+.bot-reply header button:not(.primary) { color: var(--muted); }
+.bot-reply header button:not(.primary):hover { color: var(--foreground); }
+.bot-reply header button.primary { margin-right: -4px; padding: 2px 12px; }
+.bot-waiting { color: var(--attention); font-size: 12.5px; }
+.bot-reply > :not(header) { margin-top: 8px; }
