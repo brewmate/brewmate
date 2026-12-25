@@ -522,3 +522,40 @@ button.picker-button { display: flex; align-items: center; gap: 6px; max-width: 
 }
 @media (max-width: 760px) { .sidebar { width: 220px; } }
 
+/* Movimento: receitas de transitions.dev adaptadas (ver THIRD_PARTY_NOTICES.md). */
+.matrix { flex: none; display: inline-grid; grid-template-columns: repeat(4, 2px); grid-auto-rows: 2px; gap: 1px; color: var(--foreground); }
+.matrix i { background: currentColor; opacity: 0.2; animation: matrix 1200ms ease-in-out var(--d) infinite; }
+@keyframes matrix { 0%, 45%, 100% { opacity: 0.2; } 15% { opacity: 1; } }
+
+button { transition: scale 150ms var(--ease), background-color 200ms ease, color 200ms ease; }
+button:hover { transition-duration: 150ms, 120ms, 120ms; }
+button:active:not(:disabled, .row-main, .worked, .file) { scale: 0.97; transition-duration: 80ms, 120ms, 120ms; }
+button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
+
+/* Só a entrada: o que sai deve sumir na hora. */
+.picker-menu { transform-origin: bottom right; transition: scale 250ms var(--ease), opacity 250ms var(--ease); }
+.suggestions, .select-list { transition: translate 150ms var(--ease), opacity 150ms var(--ease); }
+.prompt { transition: translate 300ms var(--ease), opacity 300ms var(--ease); }
+.row { transition: translate 250ms var(--ease), opacity 250ms var(--ease); }
+.changes { transition: translate 300ms var(--ease), opacity 300ms var(--ease); }
+.question { transition: translate 180ms var(--ease), opacity 180ms var(--ease); }
+.menu { transition: opacity 100ms ease-out; }
+@starting-style {
+  .menu:popover-open { opacity: 0; }
+  .question[open] { translate: 0 6px; opacity: 0; }
+  .suggestions, .select-list:popover-open { translate: 0 4px; opacity: 0; }
+  .picker-menu { scale: 0.97; opacity: 0; }
+  .prompt { translate: 0 8px; opacity: 0; }
+  .row { translate: 0 -4px; opacity: 0; }
+  .changes { translate: 24px 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  button:active { scale: none !important; }
+  .matrix i { opacity: 0.6; }
+}
+
+.bots { flex: none; display: flex; flex-direction: column; max-height: 32%; overflow-y: auto; padding: 0 8px; }
+.bots .group { display: flex; align-items: center; justify-content: space-between; }
+.bots .group button { padding: 2px; }
+.bots .group svg { width: 14px; height: 14px; }
