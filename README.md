@@ -19,7 +19,7 @@ and no Brewmate server.
 
 > [!NOTE]
 > Brewmate is at version 0.0.1. There is no installer yet, so you run it from source. It is developed on macOS; Windows
-> and Linux are untested. The interface is in Brazilian Portuguese.
+> and Linux are untested.
 
 ## What it does
 
@@ -29,6 +29,7 @@ and no Brewmate server.
 - **Pull requests.** Commit, push and open a pull request, and follow the ones that involve you.
 - **Bots.** Give an agent a role and a memory, call it with `@` in any thread, or put it on a schedule. Schedules run
   while the app is open.
+- **English and Portuguese.** The interface follows your system language, or the one you choose in Settings.
 - **Terminal.** A shell for each thread, in the folder where the agent is working.
 
 ## Agents
