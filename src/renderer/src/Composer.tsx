@@ -1,0 +1,328 @@
+import { ArrowUp, FileText, MessageSquare, Plus, X } from 'lucide-react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { engineOf, type ImageAttachment, type Mention, type Place, type Prompt, type Provider, type SessionStatus } from '../../shared/types'
+import { BotAvatar } from './BotAvatar'
+import { errorMessage } from './format'
+import { isImage, readImage } from './images'
+import { ProjectBadge } from './ProjectBadge'
+import { StopButton } from './StopButton'
+import { mention, tokenAt } from './suggest'
+import { mentionsIn, targetKey, type Target } from './targets'
+import { useSuggestions } from './useSuggestions'
+
+const MAX_IMAGES = 8
+/** Se o agente não reagir nesse tempo, dá para pedir de novo. */
+const STOP_RETRY_MS = 8000
+
+type Props = {
+  status: SessionStatus
+  provider: Provider
+  /** Onde procurar arquivos e comandos. */
+  place: Place
+  /** Bots, threads e projetos que podem ser citados. */
+  targets: Target[]
+  /** O que fica à esquerda na linha de baixo. */
+  footer?: ReactNode
+  /** Seletor de modelo. */
+  picker?: ReactNode
+  prompt?: Prompt
+  /** Se a promessa falhar, o texto continua na caixa e o erro aparece. */
+  onSend: (text: string, images: ImageAttachment[], mentions: Mention[]) => unknown
+  onStop?: () => void
+  /** Enter com a caixa vazia. */
+  onEmptyEnter?: () => void
+  /** Identifica o rascunho, para recuperá-lo se o envio falhar ou a tela mudar. */
+  draftKey: string
+  /** Bloqueia o envio; o texto explica o motivo na própria caixa. */
+  disabledReason?: string
+  /** Um texto pronto para a caixa, ainda por enviar; cada objeto novo troca o que estiver escrito. */
+  fill?: { text: string }
+  autoFocus?: boolean
+  /** Mostrado enquanto o envio demora. */
+  sendingLabel?: string
+}
+
+type Draft = { text: string; images: ImageAttachment[]; picked?: Target[]; error?: string }
+/** O que estava escrito em cada thread. */
+const drafts = new Map<string, Draft>()
+
+export function Composer({ status, provider, place, targets, footer, picker, prompt, onSend, onStop, onEmptyEnter, ...props }: Props) {
+  const { draftKey, disabledReason, sendingLabel, fill, autoFocus = true } = props
+  const [draft, setDraftState] = useState<Draft>(() => drafts.get(draftKey) ?? { text: '', images: [] })
+  const [sending, setSending] = useState(false)
+  const [stopping, setStopping] = useState(false)
+  const [caret, setCaret] = useState(0)
+  const [active, setActive] = useState(0)
+  /** O texto para o qual a pessoa fechou as sugestões. */
+  const [dismissed, setDismissed] = useState<string>()
+  const input = useRef<HTMLTextAreaElement>(null)
+  const files = useRef<HTMLInputElement>(null)
+  const listId = useId()
+  const { text, images, error } = draft
+  // Uma pergunta é respondida no cartão dela.
+  const blocked = prompt?.kind === 'question' || disabledReason !== undefined
+  const empty = !text.trim() && images.length === 0
+
+  const latest = useRef(draft)
+  const setDraft = (change: Partial<Draft>) => {
+    latest.current = { ...latest.current, ...change }
+    drafts.set(draftKey, latest.current)
+    setDraftState(latest.current)
+  }
+
+  const token = prompt || dismissed === text ? null : tokenAt(text, caret)
+  const { suggestions, note } = useSuggestions(token, place, provider, targets)
+  const chosen = Math.min(active, suggestions.length - 1)
+
+  useLayoutEffect(() => {
+    const element = input.current
+    if (!element) return
+    element.style.height = 'auto'
+    element.style.height = `${element.scrollHeight}px`
+  }, [text])
+
+  /** Troca um trecho do texto e deixa o cursor depois dele. */
+  const insert = (value: string, start: number, end: number) => {
+    const next = latest.current.text.slice(0, start) + value + latest.current.text.slice(end)
+    setDraft({ text: next, error: undefined })
+    setActive(0)
+    requestAnimationFrame(() => {
+      input.current?.focus()
+      input.current?.setSelectionRange(start + value.length, start + value.length)
+      setCaret(start + value.length)
+    })
+  }
+
+  useEffect(() => {
+    if (fill) insert(fill.text, 0, latest.current.text.length)
+  }, [fill])
+
+  const pick = (index: number) => {
+    const suggestion = suggestions[index]
+    if (!token || !suggestion) return
+    if (suggestion.target) setDraft({ picked: [...(latest.current.picked ?? []), suggestion.target] })
+    insert(suggestion.value, token.start, caret)
+  }
+
+  const attach = async (list: File[]) => {
+    const paths = list.filter((file) => !isImage(file)).map((file) => window.ade.pathOf(file))
+    const mentions = paths.filter(Boolean).map(mention).join('')
+    if (mentions) {
+      const at = input.current?.selectionStart ?? latest.current.text.length
+      const space = at > 0 && !/\s/.test(latest.current.text[at - 1]!) ? ' ' : ''
+      insert(space + mentions, at, at)
+    }
+    const pictures = list.filter(isImage)
+    if (pictures.length === 0) return
+    try {
+      const read = await Promise.all(pictures.map(readImage))
+      const all = [...latest.current.images, ...read]
+      setDraft({
+        images: all.slice(0, MAX_IMAGES),
+        error: all.length > MAX_IMAGES ? `São no máximo ${MAX_IMAGES} imagens por mensagem.` : undefined
+      })
+    } catch (cause) {
+      setDraft({ error: errorMessage(cause) })
+    }
+  }
+
+  useEffect(() => {
+    if (!stopping) return
+    if (status === 'idle') return setStopping(false)
+    const timer = setTimeout(() => setStopping(false), STOP_RETRY_MS)
+    return () => clearTimeout(timer)
+  }, [stopping, status])
+
+  const stop = () => {
+    if (stopping || !onStop) return
+    setStopping(true)
+    onStop()
+  }
+
+  const send = async () => {
+    const value = text.trim()
+    if (empty || blocked || sending) return
+    if (prompt && images.length > 0) {
+      return setDraft({ error: 'Responda ao pedido acima antes de enviar imagens.' })
+    }
+    setSending(true)
+    setDraft({ error: undefined })
+    try {
+      await onSend(value, images, mentionsIn(value, draft.picked ?? [], targets))
+      setDraft({ text: '', images: [], picked: [] })
+      drafts.delete(draftKey)
+    } catch (cause) {
+      setDraft({ error: errorMessage(cause) })
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const placeholder = disabledReason ?? (blocked
+    ? 'Responda à pergunta acima para continuar'
+    : prompt
+      ? 'Escreva para negar e dizer o que fazer em vez disso'
+      : engineOf(provider) === 'claude'
+        ? 'Peça qualquer coisa. @ chama um bot ou cita algo, / abre comandos'
+        : 'Peça qualquer coisa. @ chama um bot ou cita algo')
+
+  return (
+    <div
+      className="composer"
+      onDragOver={(event) => {
+        if (!blocked && event.dataTransfer.types.includes('Files')) event.preventDefault()
+      }}
+      onDrop={(event) => {
+        event.preventDefault()
+        if (!blocked) void attach([...event.dataTransfer.files])
+      }}
+    >
+      {token && (suggestions.length > 0 || note) && (
+        <div className="suggestions">
+          {note && <p>{note}</p>}
+          <ul id={listId} role="listbox" aria-label={token.kind === 'file' ? 'Citar' : 'Comandos'}>
+            {suggestions.map(({ value, label, detail, target }, index) => (
+              <li
+                key={target ? targetKey(target) : value}
+                id={`${listId}-${index}`}
+                role="option"
+                aria-selected={index === chosen}
+                onPointerMove={() => setActive(index)}
+                // Antes do clique, para a caixa não perder o foco.
+                onPointerDown={(event) => {
+                  event.preventDefault()
+                  pick(index)
+                }}
+              >
+                {target ? <TargetIcon target={target} /> : token.kind === 'file' && <FileText />}
+                <span>{label}</span>
+                <small className="truncate">{detail}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {images.length > 0 && (
+        <div className="attachments">
+          {images.map(({ thumb }, index) => (
+            <span key={index}>
+              <img src={thumb} alt={`Imagem ${index + 1}`} />
+              <button
+                title="Remover imagem"
+                aria-label={`Remover imagem ${index + 1}`}
+                onClick={() => setDraft({ images: images.filter((_, position) => position !== index) })}
+              >
+                <X />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="composer-input">
+        <button
+          className="icon attach"
+          title="Anexar imagens ou citar arquivos"
+          aria-label="Anexar"
+          disabled={blocked || prompt !== undefined}
+          onClick={() => files.current?.click()}
+        >
+          <Plus />
+        </button>
+        <input
+          ref={files}
+          type="file"
+          multiple
+          hidden
+          onChange={(event) => {
+            void attach([...(event.target.files ?? [])])
+            event.target.value = ''
+          }}
+        />
+        <textarea
+          ref={input}
+          autoFocus={autoFocus}
+          rows={1}
+          value={text}
+          disabled={blocked}
+          readOnly={sending}
+          role="combobox"
+          aria-expanded={suggestions.length > 0}
+          aria-controls={listId}
+          aria-activedescendant={suggestions.length > 0 ? `${listId}-${chosen}` : undefined}
+          aria-label="Mensagem"
+          placeholder={placeholder}
+          onChange={(event) => {
+            setDraft({ text: event.target.value, error: undefined })
+            setCaret(event.target.selectionStart)
+            setActive(0)
+          }}
+          onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
+          onPaste={(event) => {
+            const pasted = [...event.clipboardData.files]
+            // Texto copiado de alguns programas traz também uma imagem dele.
+            if (pasted.length === 0 || event.clipboardData.getData('text/plain')) return
+            event.preventDefault()
+            void attach(pasted)
+          }}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return
+            if (suggestions.length > 0) {
+              const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
+              if (step) {
+                event.preventDefault()
+                return setActive((chosen + step + suggestions.length) % suggestions.length)
+              }
+              if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) {
+                event.preventDefault()
+                return pick(chosen)
+              }
+            }
+            if (event.key === 'Escape' && token) {
+              event.stopPropagation()
+              return setDismissed(text)
+            }
+            // Com um pedido na tela, Escape poderia ser lido como "negar": ali, só o botão para.
+            if (event.key === 'Escape' && status === 'running' && !event.repeat) {
+              event.stopPropagation()
+              return stop()
+            }
+            if (event.key === 'Enter' && !event.shiftKey) {
+              event.preventDefault()
+              // Segurar a tecla não pode concluir várias threads em série.
+              if (empty && !sending && !event.repeat) onEmptyEnter?.()
+              void send()
+            }
+          }}
+        />
+        {status !== 'idle' && empty ? (
+          <StopButton stopping={stopping} onStop={stop} />
+        ) : (
+          <button
+            className="round"
+            title={prompt ? 'Negar e enviar' : 'Enviar'}
+            disabled={empty || blocked || sending}
+            onClick={() => void send()}
+          >
+            <ArrowUp />
+          </button>
+        )}
+      </div>
+      {error && (
+        <p className="composer-message error" role="alert">
+          {error}
+        </p>
+      )}
+      {sending && sendingLabel && <p className="composer-message">{sendingLabel}</p>}
+      <div className="composer-row">
+        <span className="composer-footer truncate">{footer}</span>
+        {picker}
+      </div>
+    </div>
+  )
+}
+
+export function TargetIcon({ target: { ref, avatar } }: { target: Target }) {
+  if (avatar) return <BotAvatar avatar={avatar} />
+  if (ref.kind === 'project') return <ProjectBadge cwd={ref.cwd} />
+  return <MessageSquare />
+}
