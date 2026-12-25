@@ -1,5 +1,6 @@
 import { GATEWAYS } from '../../shared/gateways'
 import { PROVIDER_NAME, type Gateway, type GatewayPlan, type ModelOption } from '../../shared/types'
+import { locale, t } from '../../shared/i18n'
 
 const TIMEOUT_MS = 20_000
 
@@ -91,14 +92,14 @@ async function ask(access: GatewayAccess, url: string): Promise<unknown> {
       signal: AbortSignal.timeout(TIMEOUT_MS)
     })
   } catch {
-    throw new Error(`Não consegui falar com o ${name}. Confira a conexão e tente de novo.`)
+    throw new Error(t('Could not reach {name}. Check your connection and try again.', { name }))
   }
   if (response.status === 401 || response.status === 403) {
-    throw new Error(`O ${name} não aceitou esta chave. Confira se ela foi copiada inteira e ainda vale.`)
+    throw new Error(t('{name} did not accept this key. Check that it was copied in full and is still valid.', { name }))
   }
-  if (!response.ok) throw new Error(`O ${name} respondeu com erro ${response.status}. Tente de novo daqui a pouco.`)
+  if (!response.ok) throw new Error(t('{name} answered with error {status}. Try again in a moment.', { name, status: response.status }))
   return response.json().catch(() => {
-    throw new Error(`O ${name} deu uma resposta que não entendi.`)
+    throw new Error(t('{name} gave an answer I did not understand.', { name }))
   })
 }
 
@@ -112,14 +113,14 @@ type Listed = { value: string; label: string; context?: number; price?: [input: 
 export async function gatewayModels(access: GatewayAccess): Promise<ModelOption[]> {
   const { modelsUrl, models } = endpointOf(access)
   const { data } = (await ask(access, modelsUrl)) as { data?: unknown }
-  if (!Array.isArray(data)) throw new Error(`O ${PROVIDER_NAME[access.id]} deu uma resposta que não entendi.`)
+  if (!Array.isArray(data)) throw new Error(t('{name} gave an answer I did not understand.', { name: PROVIDER_NAME[access.id] }))
   const listed = access.id === 'openrouter' ? data.flatMap(fromOpenRouter) : data.flatMap(fromOpenCode(access.plan))
   listed.sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))
   const fallback = listed.find(({ value }) => value === models.default)
   return [
     {
       value: 'default',
-      label: 'Padrão',
+      label: t('Default'),
       description: fallback ? describe(fallback) : '',
       resolved: models.default
     },
@@ -182,26 +183,27 @@ const fromOpenCode =
     ]
   }
 
-const dollars = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD', maximumFractionDigits: 3 })
+const dollars = (value: number): string =>
+  new Intl.NumberFormat(locale(), { style: 'currency', currency: 'USD', maximumFractionDigits: 3 }).format(value)
 
 function describe({ context, price }: Listed): string {
   const size = !context
     ? ''
     : context >= ONE_MILLION
-      ? `${Math.floor(context / ONE_MILLION)} mi de contexto`
-      : `${Math.round(context / 1000)} mil de contexto`
+      ? t('{count}M context', { count: Math.floor(context / ONE_MILLION) })
+      : t('{count}K context', { count: Math.round(context / 1000) })
   const cost = !price
     ? ''
     : price[0] === 0 && price[1] === 0
-      ? 'Grátis'
-      : `${dollars.format(price[0])} entrada, ${dollars.format(price[1])} saída por milhão de tokens`
+      ? t('Free')
+      : t('{input} input, {output} output per million tokens', { input: dollars(price[0]), output: dollars(price[1]) })
   return [cost, size].filter(Boolean).join(' · ')
 }
 
 /** Só o que cabe num cabeçalho HTTP. */
 export function parseAccess(id: Gateway, key: unknown, plan: unknown): GatewayAccess {
   const text = typeof key === 'string' ? key.trim() : ''
-  if (!/^[\x21-\x7e]{8,512}$/.test(text)) throw new Error('Cole a chave inteira, sem espaços.')
+  if (!/^[\x21-\x7e]{8,512}$/.test(text)) throw new Error(t('Paste the whole key, without spaces.'))
   const plans = GATEWAYS[id].plans
   const chosen = plans && (plans.find(([value]) => value === plan) ?? plans[0]!)[0]
   return { id, key: text, ...(chosen && { plan: chosen }) }
