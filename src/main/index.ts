@@ -9,7 +9,7 @@ import {
   safeStorage,
   shell
 } from 'electron'
-import logo from '../../assets/logo.png?asset'
+import logo from '../../resources/logo.png?asset'
 import {
   isProvider,
   MODES,

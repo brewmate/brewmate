@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-github-branco.png" />
-    <img src="assets/logo-github-preto.png" alt="Brewmate" width="96" />
+    <source media="(prefers-color-scheme: dark)" srcset="resources/logo-github-branco.png" />
+    <img src="resources/logo-github-preto.png" alt="Brewmate" width="96" />
   </picture>
 </p>
 
