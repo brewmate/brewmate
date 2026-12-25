@@ -858,3 +858,8 @@ kbd { font: inherit; font-size: 11px; color: var(--muted); }
 .terminal-host .xterm { height: 100%; }
 .terminal-host .xterm .xterm-viewport, .terminal-host .xterm .xterm-scrollable-element { background-color: transparent !important; }
 
+/* As marcas dos agentes. */
+.agent-logo { flex: none; width: 14px; height: 14px; fill: currentColor; }
+.agent-logo.claude { fill: #d97757; }
+.agent-name { display: inline-flex; align-items: center; gap: 6px; vertical-align: bottom; }
+.row-agent .agent-logo { width: 11px; height: 11px; margin-right: 4px; vertical-align: -1.5px; }
