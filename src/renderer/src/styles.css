@@ -1,0 +1,56 @@
+/* Cores, medidas e estrutura adaptadas do T3 Code (MIT, ver THIRD_PARTY_NOTICES.md). */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#fbfbfc, #050506);
+  --sidebar: light-dark(#f4f4f6, #0a0a0b);
+  --card: light-dark(#fff, #121214);
+  --message: light-dark(#ececef, #1c1c1f);
+  --selected: light-dark(#e5e5e9, #1d1d20);
+  --hover: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 6%));
+  --foreground: light-dark(#18181b, #eceef0);
+  --muted: light-dark(#65656d, #9a9fa6);
+  --border: light-dark(#e4e4e7, rgb(255 255 255 / 8%));
+  --input: light-dark(#d4d4d8, rgb(255 255 255 / 14%));
+  --primary: light-dark(#18181b, #e6e8ec);
+  --on-primary: light-dark(#fff, #0c0d0e);
+  --dots: light-dark(#000, #fff);
+  --warning: light-dark(#b45309, #fbbf24);
+  --error: light-dark(#b91c1c, #f87171);
+  --info: light-dark(#1d4ed8, #60a5fa);
+  --success: light-dark(#047857, #34d399);
+  --attention: light-dark(#c2570c, #f59e42);
+  --details: 256px;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --column: 46rem;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+}
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+h1, h2 { font-size: inherit; font-weight: 500; }
+button, input, textarea { font: inherit; color: inherit; }
+::placeholder { color: var(--muted); opacity: 1; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: -1px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--input); border-radius: 3px; }
+svg { width: 14px; height: 14px; flex: none; }
+.truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.muted { color: var(--muted); }
+
+button {
+  padding: 4px 12px;
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  background: none;
+}
+button:hover:not(:disabled) { background: var(--hover); }
+button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 90%, var(--foreground)); }
+button.primary:disabled { opacity: 0.5; }
+button.danger { color: var(--error); border-color: transparent; }
+button.icon { display: inline-flex; padding: 6px; border: 0; color: var(--muted); }
+button.icon:hover { color: var(--foreground); }
+button.icon svg { width: 16px; height: 16px; }
+
