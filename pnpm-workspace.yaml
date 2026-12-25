@@ -1,0 +1,5 @@
+allowBuilds:
+  electron: true
+  esbuild: true
+  # Os binários já vêm prontos no pacote; não precisa compilar.
+  node-pty: false
