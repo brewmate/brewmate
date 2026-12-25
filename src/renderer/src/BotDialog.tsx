@@ -11,13 +11,13 @@ import {
   type Provider,
   type Schedule
 } from '../../shared/types'
-import { AgentRow } from './AgentRow'
+import { AgentRow } from './components/settings/AgentRow'
 import { AvatarPicker } from './AvatarPicker'
 import { BotAvatar } from './BotAvatar'
 import { DAYS, FREQUENCY } from './lib/bots'
 import { errorMessage, folderName } from './lib/format'
 import { Select } from './components/ui/Select'
-import { modelOptions, modeOptions, SelectRow, Switch } from './SettingsPage'
+import { modelOptions, modeOptions, SelectRow, Switch } from './components/settings/SettingsPage'
 import { t } from '../../shared/i18n'
 
 type Props = {

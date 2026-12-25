@@ -8,16 +8,16 @@ import {
   type Provider,
   type Settings,
   type Theme
-} from '../../shared/types'
+} from '../../../../shared/types'
 import { AgentRow } from './AgentRow'
-import { AGENT } from './lib/agents'
-import { errorMessage } from './lib/format'
-import { MODE_LABEL, modeDescription } from './components/chat/ModePicker'
+import { AGENT } from '../../lib/agents'
+import { errorMessage } from '../../lib/format'
+import { MODE_LABEL, modeDescription } from '../chat/ModePicker'
 import { Providers } from './Providers'
-import { Select, type SelectOption } from './components/ui/Select'
-import { useLanguage } from './i18n/useLanguage'
-import { Workspace } from './state/workspace'
-import { t, type Label } from '../../shared/i18n'
+import { Select, type SelectOption } from '../ui/Select'
+import { useLanguage } from '../../i18n/useLanguage'
+import { Workspace } from '../../state/workspace'
+import { t, type Label } from '../../../../shared/i18n'
 
 const THEMES: [Theme, Label][] = [
   ['system', 'System'],
