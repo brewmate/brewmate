@@ -39,6 +39,8 @@ import { needsYou, newest, nextInLine } from './queue'
 import { ThreadBar } from './ThreadBar'
 import { toCreate, useIsolation, WorktreeBar } from './Worktree'
 import { Workspace } from './workspace'
+import { locale, setLanguage, t } from '../../shared/i18n'
+import { LanguageContext } from './useLanguage'
 
 // O xterm é um quarto do código da tela; só é lido quando alguém abre o terminal.
 const TerminalPanel = lazy(() => import('./TerminalPanel').then((module) => ({ default: module.TerminalPanel })))
@@ -320,32 +322,39 @@ export function App() {
       ),
     [bots, conversations, projects, cwd, guest, openId, draftBot]
   )
+  const language = settings.language === 'system' ? state.systemLanguage : settings.language
+  // Antes de qualquer texto desta renderização; o contexto avisa os componentes com `memo`.
+  setLanguage(language)
+  useEffect(() => {
+    document.documentElement.lang = locale()
+  }, [language])
   if (!ready) return null
   const recent = newest(conversations.filter(({ archived }) => !archived)).slice(0, 8)
 
   const mod = IS_MAC ? '⌘' : 'Ctrl+'
   const commands: Command[] = [
     ...(summary && !summary.archived ? [{ label: 'Terminal', shortcut: TERMINAL_KEY, run: toggleTerminal }] : []),
-    { label: 'Nova thread', shortcut: `${mod}N`, run: startDraft },
-    { label: 'Caixa de entrada', shortcut: `${mod}I`, run: () => dispatch({ type: 'inbox' }) },
+    { label: t('New thread'), shortcut: `${mod}N`, run: startDraft },
+    { label: t('Inbox'), shortcut: `${mod}I`, run: () => dispatch({ type: 'inbox' }) },
     { label: 'Code review', shortcut: `${mod}G`, run: () => dispatch({ type: 'pulls' }) },
-    ...(next ? [{ label: 'Próxima thread', shortcut: `${mod}J`, run: goNext }] : []),
-    { label: 'Adicionar projeto', run: () => void addProject() },
-    { label: 'Configurações', shortcut: `${mod},`, run: () => setConfiguring(true) },
+    ...(next ? [{ label: t('Next thread'), shortcut: `${mod}J`, run: goNext }] : []),
+    { label: t('Add project'), run: () => void addProject() },
+    { label: t('Settings'), shortcut: `${mod},`, run: () => setConfiguring(true) },
     {
-      label: sidebar ? 'Ocultar barra lateral' : 'Mostrar barra lateral',
+      label: sidebar ? t('Hide sidebar') : t('Show sidebar'),
       shortcut: `${mod}B`,
       run: () => setSidebar(!sidebar)
     },
     ...(summary
       ? [
-          { label: 'Mudanças na pasta', shortcut: `${mod}D`, run: () => setPanel(!panel) },
+          { label: t('Changes in the folder'), shortcut: `${mod}D`, run: () => setPanel(!panel) },
           { label: 'Terminal', shortcut: `${mod}J`, run: toggleTerminal }
         ]
       : [])
   ]
 
   return (
+    <LanguageContext.Provider value={language}>
     <Workspace.Provider value={workspace}>
     <div className="app">
       <Questions />
@@ -372,10 +381,10 @@ export function App() {
         <Palette
           commands={commands}
           targets={[
-            ...bots.map(({ id, name }) => ({ label: `Falar com ${name}`, shortcut: 'Bot', run: () => openBot(id) })),
+            ...bots.map(({ id, name }) => ({ label: t('Talk to {name}', { name }), shortcut: 'Bot', run: () => openBot(id) })),
             ...projects.map((path) => ({
-              label: `Falar com ${folderName(path)}`,
-              shortcut: 'Projeto',
+              label: t('Talk to {folder}', { folder: folderName(path) }),
+              shortcut: t('Project'),
               run: () => openProject(path)
             }))
           ]}
@@ -405,23 +414,23 @@ export function App() {
         {settings.background && (!reviewing || summary || configuring) && <Landscape place={summary || configuring ? 'quiet' : inbox && needsYou(conversations).length > 0 ? 'low' : undefined} />}
         <header className={`topbar ${sidebar ? '' : 'inset'}`}>
           {!sidebar && (
-            <button className="icon" title="Mostrar barra lateral (⌘B)" onClick={() => setSidebar(true)}>
+            <button className="icon" title={t('Show sidebar (⌘B)')} onClick={() => setSidebar(true)}>
               <PanelLeft />
             </button>
           )}
           {configuring && (
             <>
-              <h1>Configurações</h1>
-              <button className="icon push" title="Fechar (Esc)" onClick={() => setConfiguring(false)}>
+              <h1>{t('Settings')}</h1>
+              <button className="icon push" title={t('Close (Esc)')} onClick={() => setConfiguring(false)}>
                 <X />
               </button>
             </>
           )}
           {!configuring && inbox && !summary && (
             <>
-              <h1>Caixa de entrada</h1>
+              <h1>{t('Inbox')}</h1>
               <button className="push" onClick={startDraft}>
-                <SquarePen /> Nova thread
+                <SquarePen /> {t('New thread')}
               </button>
             </>
           )}
@@ -441,8 +450,8 @@ export function App() {
             <div className="topbar-actions">
               <button
                 className="icon"
-                title="Detalhes"
-                aria-label="Detalhes"
+                title={t('Details')}
+                aria-label={t('Details')}
                 onClick={() => setDetails(detailsArea.current?.offsetParent ? 'closed' : 'open')}
               >
                 <TableOfContents />
@@ -458,8 +467,8 @@ export function App() {
               </button>
               <button
                 className="icon panel-toggle"
-                title="Mudanças na pasta (⌘D)"
-                aria-label="Mudanças na pasta"
+                title={t('Changes in the folder (⌘D)')}
+                aria-label={t('Changes in the folder')}
                 aria-pressed={panel}
                 onClick={() => setPanel(!panel)}
               >
@@ -527,7 +536,7 @@ export function App() {
               key={`composer-${summary.id}`}
               draftKey={summary.id}
               disabledReason={
-                summary.worktree?.removed ? 'Worktree removida: esta thread é só histórico' : undefined
+                summary.worktree?.removed ? t('Worktree removed: this thread is only history') : undefined
               }
               status={summary.status}
               provider={summary.provider}
@@ -617,13 +626,13 @@ export function App() {
                   unread={state.unread}
                   onOpen={(id) => void openConversation(id)}
                 />
-                <h2 className="bot-question">Pergunte sobre as threads e o código, ou peça algo novo</h2>
+                <h2 className="bot-question">{t('Ask about the threads and the code, or ask for something new')}</h2>
               </>
             ) : (
               <h2 className={bot ? 'bot-question' : ''}>
-                O que vamos fazer em{' '}
+                {t('What should we do in')}{' '}
                 <Select
-                  aria-label={bot ? 'Projeto' : 'Com quem falar'}
+                  aria-label={bot ? t('Project') : t('Who to talk to')}
                   value={cwd}
                   disabled={bot?.cwd !== undefined}
                   options={[
@@ -631,7 +640,7 @@ export function App() {
                       value: path,
                       label: folderName(path),
                       icon: <ProjectBadge cwd={path} />,
-                      group: 'Projetos'
+                      group: t('Projects')
                     })),
                     ...(bot ? [] : bots).map((other) => ({
                       value: other.id,
@@ -661,9 +670,9 @@ export function App() {
                   {share.workdir === share.cwd ? <Folder /> : <GitBranch />} {share.branch ?? folderName(share.cwd)}
                 </span>
                 <span className="truncate">
-                  {share.workdir === share.cwd ? 'Direto na pasta do projeto' : `Na worktree de "${share.title}"`}
+                  {share.workdir === share.cwd ? t('Directly in the project folder') : t('In the worktree of "{title}"', { title: share.title })}
                 </span>
-                <button className="icon" title="Escolher outro lugar" onClick={() => setShareId(undefined)}>
+                <button className="icon" title={t('Choose another place')} onClick={() => setShareId(undefined)}>
                   <X />
                 </button>
               </div>
@@ -678,8 +687,8 @@ export function App() {
               provider={draftProvider}
               place={share ? { id: share.id } : { cwd }}
               footer={<ModePicker provider={draftProvider} mode={draftMode} onChange={setDraftMode} />}
-              disabledReason={isolation.info || share ? undefined : 'Verificando o projeto…'}
-              sendingLabel={!share && isolation.where.kind !== 'folder' ? 'Criando a worktree…' : undefined}
+              disabledReason={isolation.info || share ? undefined : t('Checking the project…')}
+              sendingLabel={!share && isolation.where.kind !== 'folder' ? t('Creating the worktree…') : undefined}
               picker={
                 <span className="composer-pickers">
                   {!bot && <AgentPicker value={draftProvider} onChange={chooseProvider} />}
@@ -714,24 +723,24 @@ export function App() {
               <div className="starters">
                 {MODES[draftProvider].includes('plan') && (
                   <button aria-pressed={draftMode === 'plan'} onClick={togglePlan}>
-                    Planejar antes <kbd>⇧Tab</kbd>
+                    {t('Plan first')} <kbd>⇧Tab</kbd>
                   </button>
                 )}
                 {bots.slice(0, 3).map((other) => (
-                  <button key={other.id} title={`Falar com ${other.name}`} onClick={() => openBot(other.id)}>
+                  <button key={other.id} title={t('Talk to {name}', { name: other.name })} onClick={() => openBot(other.id)}>
                     <BotAvatar avatar={avatarOf(other)} /> <span className="truncate">{other.name}</span>
                   </button>
                 ))}
-                {bots.length === 0 && <button onClick={() => setEditing('new')}>Criar um bot</button>}
+                {bots.length === 0 && <button onClick={() => setEditing('new')}>{t('Create a bot')}</button>}
               </div>
             )}
           </div>
         ) : (
           <div className="draft">
             <Logo size={96} />
-            <h2>Adicione um projeto para começar</h2>
+            <h2>{t('Add a project to start')}</h2>
             <button className="primary" onClick={() => void addProject()}>
-              Escolher pasta
+              {t('Choose folder')}
             </button>
           </div>
         )}
@@ -750,9 +759,9 @@ export function App() {
         )}
         {concluded && (
           <div className="toast" role="status">
-            <span className="truncate">Concluída: {concluded.title}</span>
+            <span className="truncate">{t('Finished: {title}', { title: concluded.title })}</span>
             <button onClick={() => void undo()}>
-              Desfazer <kbd>{mod}Z</kbd>
+              {t('Undo')} <kbd>{mod}Z</kbd>
             </button>
           </div>
         )}
@@ -778,5 +787,6 @@ export function App() {
       )}
     </div>
     </Workspace.Provider>
+    </LanguageContext.Provider>
   )
 }
