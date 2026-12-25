@@ -1,0 +1,34 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected instead. Remove keys and private code from logs and screenshots.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a thread with…
+        2. Ask for…
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, Codex, Grok, OpenRouter, OpenCode, Not related to an agent]
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and commit
+      placeholder: macOS version, agent CLI version, output of git rev-parse --short HEAD
+    validations:
+      required: true
