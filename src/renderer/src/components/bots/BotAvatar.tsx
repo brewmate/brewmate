@@ -1,4 +1,4 @@
-import type { Avatar } from '../../shared/avatar'
+import type { Avatar } from '../../../../shared/avatar'
 
 type Drawing = {
   /** Silhueta num quadro de 100 × 100; os cantos são arredondados pelo contorno. */

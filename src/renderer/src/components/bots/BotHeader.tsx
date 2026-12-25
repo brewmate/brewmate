@@ -1,12 +1,12 @@
 import { BookText, CalendarClock, Settings2 } from 'lucide-react'
-import { avatarOf } from '../../shared/avatar'
-import type { Bot } from '../../shared/types'
-import { AgentName } from './AgentLogo'
+import { avatarOf } from '../../../../shared/avatar'
+import type { Bot } from '../../../../shared/types'
+import { AgentName } from '../../AgentLogo'
 import { BotAvatar } from './BotAvatar'
-import { describeSchedule } from './lib/bots'
-import { errorMessage, folderName } from './lib/format'
-import { warn } from './components/chat/Questions'
-import { t } from '../../shared/i18n'
+import { describeSchedule } from '../../lib/bots'
+import { errorMessage, folderName } from '../../lib/format'
+import { warn } from '../chat/Questions'
+import { t } from '../../../../shared/i18n'
 
 type Props = { bot: Bot; onEdit: () => void }
 

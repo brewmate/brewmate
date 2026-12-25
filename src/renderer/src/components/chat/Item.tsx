@@ -2,7 +2,7 @@ import { ChevronRight, CircleAlert, FilePen, FileText, Globe, Info, ListTodo, Me
 import { memo, useContext, useState, type ReactNode } from 'react'
 import type { ChatItem } from '../../../../shared/types'
 import { avatarOf } from '../../../../shared/avatar'
-import { BotAvatar } from '../../BotAvatar'
+import { BotAvatar } from '../bots/BotAvatar'
 import { Matrix } from '../ui/Matrix'
 import { Prose } from './Prose'
 import { ToolInput, ToolSummary } from './ToolInput'

@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { avatarOf, randomAvatar } from '../../shared/avatar'
+import { avatarOf, randomAvatar } from '../../../../shared/avatar'
 import {
   MODES,
   PROVIDERS,
@@ -10,15 +10,15 @@ import {
   type ModelOption,
   type Provider,
   type Schedule
-} from '../../shared/types'
-import { AgentRow } from './components/settings/AgentRow'
+} from '../../../../shared/types'
+import { AgentRow } from '../settings/AgentRow'
 import { AvatarPicker } from './AvatarPicker'
 import { BotAvatar } from './BotAvatar'
-import { DAYS, FREQUENCY } from './lib/bots'
-import { errorMessage, folderName } from './lib/format'
-import { Select } from './components/ui/Select'
-import { modelOptions, modeOptions, SelectRow, Switch } from './components/settings/SettingsPage'
-import { t } from '../../shared/i18n'
+import { DAYS, FREQUENCY } from '../../lib/bots'
+import { errorMessage, folderName } from '../../lib/format'
+import { Select } from '../ui/Select'
+import { modelOptions, modeOptions, SelectRow, Switch } from '../settings/SettingsPage'
+import { t } from '../../../../shared/i18n'
 
 type Props = {
   /** Ausente ao criar um bot. */

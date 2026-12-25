@@ -1,7 +1,7 @@
 import { ArrowUp, FileText, MessageSquare, Plus, X } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { engineOf, type ImageAttachment, type Mention, type Place, type Prompt, type Provider, type SessionStatus } from '../../../../shared/types'
-import { BotAvatar } from '../../BotAvatar'
+import { BotAvatar } from '../bots/BotAvatar'
 import { errorMessage } from '../../lib/format'
 import { isImage, readImage } from '../../lib/images'
 import { ProjectBadge } from '../../ProjectBadge'
