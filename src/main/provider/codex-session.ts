@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import type { ChatItem, ImageAttachment, PromptAnswer } from '../../shared/types'
 import { AgentSession } from './agent-session'
-import { AppServer } from '../agent/codex/app-server'
-import { editsInside } from '../agent/codex/edits'
-import { findCodex } from '../agent/codex/find-codex'
+import { AppServer } from './codex/app-server'
+import { editsInside } from './codex/edits'
+import { findCodex } from './codex/find-codex'
 import type {
   AccountResponse,
   FileChangeApprovalParams,
@@ -14,8 +14,8 @@ import type {
   ThreadItem,
   ThreadResponse,
   TurnError
-} from '../agent/codex/protocol'
-import { buildAsk, patchInput, type Known } from '../agent/codex/requests'
+} from './codex/protocol'
+import { buildAsk, patchInput, type Known } from './codex/requests'
 import { agentEnv } from '../agent/env'
 import { t, type Label } from '../../shared/i18n'
 
