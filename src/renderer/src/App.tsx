@@ -40,7 +40,7 @@ import { ThreadBar } from './ThreadBar'
 import { toCreate, useIsolation, WorktreeBar } from './Worktree'
 import { Workspace } from './workspace'
 import { locale, setLanguage, t } from '../../shared/i18n'
-import { LanguageContext } from './useLanguage'
+import { LanguageContext } from './i18n/useLanguage'
 
 // O xterm é um quarto do código da tela; só é lido quando alguém abre o terminal.
 const TerminalPanel = lazy(() => import('./TerminalPanel').then((module) => ({ default: module.TerminalPanel })))

@@ -33,7 +33,7 @@ import { warn } from './Questions'
 import { needsYou, newest, pinnedFirst } from './queue'
 import { runThreadMenu, threadMenu, type ThreadActions } from './threadMenu'
 import { locale, t } from '../../shared/i18n'
-import { useLanguage } from './useLanguage'
+import { useLanguage } from './i18n/useLanguage'
 
 type Props = {
   conversations: Summary[]

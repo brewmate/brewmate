@@ -6,7 +6,7 @@ import { describeSteps } from './steps'
 import { duration } from './format'
 import { Item } from './Item'
 import { t } from '../../shared/i18n'
-import { useLanguage } from './useLanguage'
+import { useLanguage } from './i18n/useLanguage'
 
 type Turn = { id: string; items: ChatItem[]; ms?: number }
 

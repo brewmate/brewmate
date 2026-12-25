@@ -8,7 +8,7 @@ import { Prose } from './Prose'
 import { ToolInput, ToolSummary } from './ToolInput'
 import { Workspace } from './workspace'
 import { t, type Label } from '../../shared/i18n'
-import { useLanguage } from './useLanguage'
+import { useLanguage } from './i18n/useLanguage'
 
 type ToolStatus = Extract<ChatItem, { kind: 'tool' }>['status']
 
