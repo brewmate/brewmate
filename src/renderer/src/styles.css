@@ -847,3 +847,14 @@ kbd { font: inherit; font-size: 11px; color: var(--muted); }
   .review-scroll { padding-inline: 20px; }
 }
 
+.terminal-panel { position: relative; flex: none; display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--border); background: var(--background); }
+.terminal-resize { position: absolute; top: -3px; left: 0; right: 0; height: 6px; cursor: row-resize; }
+.terminal-panel header { display: flex; align-items: center; gap: 8px; padding: 4px 10px; font-size: 12px; }
+.terminal-panel header .push { margin-left: auto; }
+.terminal-panel header svg { width: 14px; height: 14px; }
+.terminal-panel .error { padding: 0 12px 6px; color: var(--error); font-size: 12px; }
+.terminal-restart { display: flex; align-items: center; gap: 6px; padding: 1px 8px; font-size: 12px; }
+.terminal-host { flex: 1; min-height: 0; padding: 0 0 4px 10px; overflow: hidden; font-family: var(--mono); color: var(--foreground); background: var(--background); }
+.terminal-host .xterm { height: 100%; }
+.terminal-host .xterm .xterm-viewport, .terminal-host .xterm .xterm-scrollable-element { background-color: transparent !important; }
+
