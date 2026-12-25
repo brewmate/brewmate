@@ -344,3 +344,56 @@ button.round.stop:disabled svg { scale: 0.7; opacity: 0.6; }
 @keyframes stopping { to { rotate: 1turn; } }
 
 .draft { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 20px; padding-bottom: 52px; }
+.draft h2 { text-wrap: balance; font-size: 22px; text-align: center; padding: 0 20px; }
+/* No meio da frase, o select é parte do texto. */
+.draft h2 > .select { display: inline-flex; margin: 0 4px 0 1px; max-width: min(300px, 100%); padding: 0 2px; border-width: 0 0 1px; border-radius: 0; background: none; font-size: inherit; line-height: 1.3; vertical-align: baseline; }
+.draft h2 > .select > svg { width: 18px; height: 18px; }
+.draft h2 > .select:focus-visible { border-color: transparent; border-radius: 6px; outline-offset: 1px; }
+.draft h2 > .select:not(:disabled):is(:hover, [aria-expanded='true']) { border-color: var(--foreground); background: none; }
+.draft .composer { margin-bottom: 0; }
+
+.composer-message { padding: 2px 16px; color: var(--muted); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.composer-message.error { max-height: 120px; overflow-y: auto; color: var(--error); }
+.where { width: calc(100% - 40px); max-width: var(--column); min-height: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-bottom: -12px; padding: 0 6px; color: var(--muted); font-size: 12.5px; }
+.where > .picker { max-width: 60%; }
+.where .picker-button { color: var(--foreground); font-size: 13.5px; }
+.where-fixed { display: flex; align-items: center; gap: 6px; padding: 4px 12px; color: var(--foreground); font-size: 13.5px; }
+.where .warning { margin-left: auto; padding-right: 8px; color: var(--warning); }
+.where .picker-menu { width: 340px; }
+.picker-menu input { position: sticky; top: 0; z-index: 1; width: 100%; margin-bottom: 4px; padding: 6px 10px; border: 0; border-bottom: 1px solid var(--border); background: var(--card); color: var(--foreground); outline: none; font-size: 13px; }
+.picker-menu button:disabled { opacity: 0.5; }
+
+/* Na tela de início a mensagem ocupa a caixa inteira e os controles ficam embaixo dela. */
+.draft .composer { border-radius: 22px; background: color-mix(in srgb, var(--card) 97%, transparent); }
+.draft .composer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: 4px; padding: 10px; }
+.draft .composer > * { grid-column: 1 / -1; }
+.draft :is(.composer-input, .composer-row) { display: contents; }
+.draft .composer textarea { grid-area: 2 / 1 / 3 / -1; min-height: 74px; padding: 4px 8px 10px; font-size: 15px; }
+.draft .attachments { grid-row: 1; padding: 2px 6px 10px; }
+.draft .attach { grid-area: 3 / 1; width: 34px; height: 34px; justify-content: center; align-items: center; padding: 0; border-radius: 50%; background: var(--message); }
+.draft .composer-footer { grid-area: 3 / 2; color: var(--muted); font-size: 12.5px; }
+.draft .composer-footer > .picker.left:first-child { margin-left: 0; }
+.composer-pickers { grid-area: 3 / 3; display: flex; align-items: center; min-width: 0; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.composer-pickers > .model { padding: 0 12px; }
+/* O nome de um modelo de serviço pode ser longo. */
+.composer-pickers .picker-button > .truncate { max-width: 180px; }
+.draft .round { grid-area: 3 / 4; width: 34px; height: 34px; border-radius: 50%; }
+.draft .composer-message { grid-row: 4; padding-top: 8px; }
+
+.starters { width: calc(100% - 40px); max-width: var(--column); display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
+.starters button { display: flex; align-items: center; gap: 8px; max-width: 220px; padding: 5px 14px; border-color: var(--border); border-radius: 999px; background: var(--card); font-size: 13px; }
+.starters button:hover:not(:disabled) { background: var(--selected); }
+.starters button[aria-pressed='true'] { border-color: var(--primary); background: var(--selected); }
+@container main (max-width: 520px) {
+  .draft .composer { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .draft .composer-footer { grid-column: 2 / -1; }
+  .composer-pickers { grid-area: 4 / 1 / 5 / 3; }
+  .draft .round { grid-area: 4 / 3; }
+  .draft .composer-message { grid-row: 5; }
+}
+
+.worktree-bar { width: calc(100% - 40px); max-width: var(--column); margin: 0 auto 6px; flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.worktree-bar > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.worktree-bar .error { color: var(--error); }
+.worktree-bar p { flex-basis: 100%; white-space: pre-wrap; }
+
