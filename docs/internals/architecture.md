@@ -1,31 +1,25 @@
 # Architecture
 
-Brewmate is an Electron app with a React interface, built with electron-vite. The repository is a pnpm workspace:
+Brewmate is an Electron app with a React interface, built with electron-vite. It is a single app: there is no web version and
+no separate server.
 
 ```text
-apps/desktop         Electron: window, dialogs, notifications and the bridge to the interface
-apps/server          Agents, Git, terminals, bots and pull requests
-apps/web             React interface
-packages/contracts   Types the apps exchange
-packages/shared      Rules and text used by more than one app
-assets               Logos
-docs                 Guides for people who use Brewmate and for people who change it
+src/main       Node process: window, agents, Git, terminals, storage
+src/preload    The only bridge between the two sides
+src/renderer   React interface shown in the window
+src/shared     Types, rules and text used by both sides
+resources      Logos
+docs           Guides for people who use Brewmate and for people who change it
 ```
 
-`apps/server` does not import Electron, but it is not a separate program: `apps/desktop` bundles it and runs it in the main
-process. `apps/web` has no access to Node. Both only meet in `apps/desktop`, which also builds and serves the interface.
-
-The interface calls `window.ade`, whose type is `AdeApi` in `packages/contracts/src/types.ts`. A new call needs three edits:
-the type, `apps/desktop/src/preload.ts` and a handler in `apps/desktop/src/main.ts`.
-
-Packages are imported by name, as in `@brewmate/shared/i18n`, and run from their TypeScript source. The Agent SDK and
-`node-pty` cannot be bundled, so they are dependencies of both `apps/server` and `apps/desktop`, with one version in the
-catalog of `pnpm-workspace.yaml`.
+The renderer is sandboxed and has no access to Node; `tsconfig.web.json` checks its code without Node types. It calls
+`window.ade`, whose type is `AdeApi` in `src/shared/types.ts`. A new call needs three edits: the type,
+`src/preload/index.ts` and a handler in `src/main/index.ts`.
 
 ## Agents
 
-`AgentSession` (`apps/server/src/provider/agent-session.ts`) holds what every thread has: items, pending prompts and
-turn status. Each agent has its own subclass:
+`AgentSession` (`src/main/provider/agent-session.ts`) holds what every thread has: items, pending prompts and turn
+status. Each agent has its own subclass:
 
 | Class | How it talks to the agent |
 | --- | --- |
@@ -40,7 +34,7 @@ forwards their events to the window.
 
 ## Around the agents
 
-| File in `apps/server/src` | Responsibility |
+| File in `src/main` | Responsibility |
 | --- | --- |
 | `git/worktrees.ts` | Creates, inspects and removes the worktree of a thread |
 | `review/review.ts` | The request to a reviewer and the feedback to the author |
@@ -53,8 +47,8 @@ forwards their events to the window.
 
 ## Interface
 
-In `apps/web/src`, `App.tsx` puts the screens together and `state/state.ts` holds the reducer that applies events from the
-main process. Components are grouped by the part of the app they belong to:
+In `src/renderer/src`, `App.tsx` puts the screens together and `state/state.ts` holds the reducer that applies events
+from the main process. Components are grouped by the part of the app they belong to:
 
 | Folder in `components` | Content |
 | --- | --- |
@@ -68,17 +62,17 @@ main process. Components are grouped by the part of the app they belong to:
 
 ## Languages
 
-Text is written in English in the code and goes through `t()` from `packages/shared/src/i18n.ts`.
-`packages/shared/src/pt.ts` maps each text to Brazilian Portuguese. Both processes keep the current language: the main
-process sets it in `applySettings`, and `App.tsx` sets it before it renders. A component wrapped in `memo` calls
-`useLanguage()` so it renders again when the language changes.
+Text is written in English in the code and goes through `t()` from `src/shared/i18n.ts`. `src/shared/pt.ts` maps each
+text to Brazilian Portuguese. Both processes keep the current language: the main process sets it in `applySettings`, and
+`App.tsx` sets it before it renders. A component wrapped in `memo` calls `useLanguage()` so it renders again when the
+language changes.
 
 Requests that Brewmate writes to the agents, such as reviews, use the same language.
 
 ## Storage
 
-Everything is in Electron's `userData` folder. Its name comes from `productName` in `apps/desktop/package.json`; with another
-name, the app would open without the existing threads.
+Everything is in Electron's `userData` folder. Its name comes from `name` in `package.json`; with another name,
+the app would open without the existing threads.
 
 | Path | Content |
 | --- | --- |
