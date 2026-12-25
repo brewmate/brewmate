@@ -1,6 +1,7 @@
 import { CalendarDays, Clock, Folder, FolderOpen, Gauge, GitBranch, SquarePlus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { Changes } from '../../../../shared/changes'
+import { isBotFolder } from '../../../../shared/bot-files'
 import type { Limit, Summary, Usage } from '../../../../shared/types'
 import { Totals } from '../diffs/ChangesPanel'
 import { errorMessage, folderName } from '../../lib/format'
@@ -44,7 +45,7 @@ export function Details({ summary, changes, usage, onShowChanges }: Props) {
       <hr />
       <Row
         icon={<Folder />}
-        label={worktree ? t('Own worktree') : workdir === cwd ? t('Project folder') : t('Worktree of the original thread')}
+        label={worktree ? t('Own worktree') : isBotFolder(cwd) ? t('Folder of the bot') : workdir === cwd ? t('Project folder') : t('Worktree of the original thread')}
       />
       {branch && <Row icon={<GitBranch />} label={branch} />}
       {changes?.state === 'ok' && (

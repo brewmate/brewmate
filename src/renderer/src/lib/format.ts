@@ -1,6 +1,8 @@
+import { isBotFolder } from '../../../shared/bot-files'
 import { t } from '../../../shared/i18n'
 
-export const folderName = (path: string): string => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
+export const folderName = (path: string): string =>
+  isBotFolder(path) ? t('No project') : path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
 
 export function ago(time: number, now: number): string {
   const minutes = Math.floor((now - time) / 60_000)

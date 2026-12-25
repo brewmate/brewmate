@@ -1,6 +1,7 @@
 import { Folder, GitBranch, MessageSquare, PanelLeft, PanelRight, SquarePen, SquareTerminal, TableOfContents, X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { avatarOf } from '../../shared/avatar'
+import { isBotFolder } from '../../shared/bot-files'
 import { editedFiles, READ_ONLY_TOOLS } from '../../shared/edits'
 import { isGateway } from '../../shared/gateways'
 import { MODES, type ConnectedGateways, type Mode, type Provider, type Settings, type Summary } from '../../shared/types'
@@ -201,7 +202,14 @@ export function App() {
     dispatch({ type: 'draft' })
   }
   /** Nova thread onde outra trabalha: na worktree dela ou na pasta do projeto. */
-  const newHere = ({ id, cwd }: Summary) => {
+  const newHere = ({ id, cwd, botId }: Summary) => {
+    if (isBotFolder(cwd)) {
+      if (bots.some((other) => other.id === botId)) {
+        openBot(botId!)
+        setDraftProject('')
+      } else startDraft()
+      return
+    }
     resetDraft(settings)
     setDraftProject(cwd)
     setShareId(id)
@@ -224,7 +232,7 @@ export function App() {
   }, [openId])
   const startDraft = useCallback(() => {
     resetDraft(settings)
-    if (currentProject) setDraftProject(currentProject)
+    if (currentProject && !isBotFolder(currentProject)) setDraftProject(currentProject)
     dispatch({ type: 'draft' })
   }, [currentProject, resetDraft, settings])
 
@@ -315,8 +323,10 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [startDraft, toggleTerminal, canUndo])
 
-  const cwd = summary?.cwd ?? share?.cwd ?? bot?.cwd ?? draftProject ?? projects[0]
-  const isolation = useIsolation(ready && !summary ? cwd : undefined)
+  // Vazio, o bot trabalha na pasta dele; sem bot, uma thread precisa de um projeto.
+  const cwd = summary?.cwd ?? share?.cwd ?? bot?.cwd ?? (bot ? (draftProject ?? projects[0] ?? '') : draftProject || projects[0])
+  const alone = cwd === ''
+  const isolation = useIsolation(ready && !summary && !alone ? cwd : undefined)
   const guest = summary?.askedBy !== undefined || summary?.reviewOf !== undefined
   const targets = useMemo(
     () =>
@@ -609,7 +619,7 @@ export function App() {
             onOpen={(id) => void openConversation(id)}
             onAddProject={() => void addProject(false)}
           />
-        ) : cwd ? (
+        ) : cwd !== undefined ? (
           <div
             className="draft"
             onKeyDown={(event) => {
@@ -636,37 +646,41 @@ export function App() {
               </>
             ) : (
               <h2 className={bot ? 'bot-question' : ''}>
-                {t('What should we do in')}{' '}
-                <Select
-                  aria-label={bot ? t('Project') : t('Who to talk to')}
-                  value={cwd}
-                  disabled={bot?.cwd !== undefined}
-                  options={[
-                    ...projects.map((path) => ({
-                      value: path,
-                      label: folderName(path),
-                      icon: <ProjectBadge cwd={path} />,
-                      group: t('Projects')
-                    })),
-                    ...(bot ? [] : bots).map((other) => ({
-                      value: other.id,
-                      label: other.name,
-                      icon: <BotAvatar avatar={avatarOf(other)} />,
-                      group: 'Bots'
-                    })),
-                    ...(bot ? [] : recent).map(({ id, title }) => ({
-                      value: id,
-                      label: title,
-                      icon: <MessageSquare />,
-                      group: 'Threads'
-                    }))
-                  ]}
-                  onChange={(value) => {
-                    if (projects.includes(value)) setDraftProject(value)
-                    else if (bots.some(({ id }) => id === value)) openBot(value)
-                    else void openConversation(value)
-                  }}
-                />
+                {alone ? t('What should we do') : t('What should we do in')}
+                {(!alone || projects.length > 0) && ' '}
+                {(!alone || projects.length > 0) && (
+                  <Select
+                    aria-label={bot ? t('Project') : t('Who to talk to')}
+                    value={cwd}
+                    disabled={bot?.cwd !== undefined}
+                    options={[
+                      ...(bot && !bot.cwd ? [{ value: '', label: t('without a project') }] : []),
+                      ...projects.map((path) => ({
+                        value: path,
+                        label: folderName(path),
+                        icon: <ProjectBadge cwd={path} />,
+                        group: t('Projects')
+                      })),
+                      ...(bot ? [] : bots).map((other) => ({
+                        value: other.id,
+                        label: other.name,
+                        icon: <BotAvatar avatar={avatarOf(other)} />,
+                        group: 'Bots'
+                      })),
+                      ...(bot ? [] : recent).map(({ id, title }) => ({
+                        value: id,
+                        label: title,
+                        icon: <MessageSquare />,
+                        group: 'Threads'
+                      }))
+                    ]}
+                    onChange={(value) => {
+                      if (value === '' || projects.includes(value)) setDraftProject(value)
+                      else if (bots.some(({ id }) => id === value)) openBot(value)
+                      else void openConversation(value)
+                    }}
+                  />
+                )}
                 ?
               </h2>
             )}
@@ -683,7 +697,7 @@ export function App() {
                 </button>
               </div>
             ) : (
-              <BranchPicker {...isolation} />
+              !alone && <BranchPicker {...isolation} />
             )}
             <Composer
               key={`${draftBot}-${withProject}-${shareId}-${cwd}`}
@@ -691,10 +705,10 @@ export function App() {
               targets={targets}
               status="idle"
               provider={draftProvider}
-              place={share ? { id: share.id } : { cwd }}
+              place={share ? { id: share.id } : alone ? { botId: bot!.id } : { cwd }}
               footer={<ModePicker provider={draftProvider} mode={draftMode} onChange={setDraftMode} />}
-              disabledReason={isolation.info || share ? undefined : t('Checking the project…')}
-              sendingLabel={!share && isolation.where.kind !== 'folder' ? t('Creating the worktree…') : undefined}
+              disabledReason={isolation.info || share || alone ? undefined : t('Checking the project…')}
+              sendingLabel={!share && !alone && isolation.where.kind !== 'folder' ? t('Creating the worktree…') : undefined}
               picker={
                 <span className="composer-pickers">
                   {!bot && <AgentPicker value={draftProvider} onChange={chooseProvider} />}
@@ -713,7 +727,7 @@ export function App() {
                   cwd,
                   provider: called?.provider ?? draftProvider,
                   text,
-                  ...(share ? { isolate: false, worktreeOf: share.id } : toCreate(isolation.where)),
+                  ...(share ? { isolate: false, worktreeOf: share.id } : alone ? { isolate: false } : toCreate(isolation.where)),
                   mode: called?.mode ?? draftMode,
                   model: called ? called.model : draftModel,
                   images,
