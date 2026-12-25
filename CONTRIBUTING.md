@@ -19,7 +19,9 @@ The app works on real folders with real agents. Use a throwaway repository while
 ## Code
 
 - Read [docs/architecture.md](docs/architecture.md) first.
-- Interface text and code comments are in Brazilian Portuguese. Commits, issues and documentation are in English.
+- Write interface text in English inside `t('…')`, and add the Brazilian Portuguese version to `src/shared/pt.ts`. The type
+  check fails if a translation is missing or uses different values.
+- Code comments are in Brazilian Portuguese. Commits, issues and documentation are in English.
 - Comments explain why, not what.
 - Use the existing `Select`, `Menu` and `Picker` components instead of native controls.
 - Colors come from the variables at the top of `styles.css`. Check the light and dark themes.
