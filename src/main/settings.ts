@@ -36,6 +36,7 @@ export function sanitize(input: unknown): Settings {
   const model = typeof value.model === 'string' ? value.model : undefined
   return {
     theme: value.theme === 'light' || value.theme === 'dark' ? value.theme : base.theme,
+    language: value.language === 'en' || value.language === 'pt' ? value.language : base.language,
     zoom: ZOOMS.includes(value.zoom!) ? value.zoom! : base.zoom,
     background: flag('background'),
     notifications: flag('notifications'),

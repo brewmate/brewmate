@@ -27,7 +27,7 @@ import {
 } from '../shared/types'
 import { ask, dropQuestions, settle } from './ask'
 import { Conversations } from './agent/conversations'
-import { listCommands, listGatewayModels, listModels } from './agent/models'
+import { forgetModels, listCommands, listGatewayModels, listModels } from './agent/models'
 import { currentBranch, isolation } from './agent/worktrees'
 import type { PullPrompt, PullRef } from '../shared/pulls'
 import { isGateway } from '../shared/gateways'
@@ -42,6 +42,7 @@ import { listFiles } from './files'
 import { forget, notify, setNotifyPreferences } from './notify'
 import { Projects } from './projects'
 import { commit, gitState, pullRequestUrl, push } from './publish'
+import { getLanguage, languageOf, setLanguage, t, type Language } from '../shared/i18n'
 
 app.setName('Brewmate')
 
@@ -62,10 +63,10 @@ async function addProject(): Promise<string | null> {
   const folder = realpathSync(picked.filePaths[0])
   if (projects.has(folder)) return folder
   const trusted = await ask(window, {
-    message: `Você confia em "${basename(folder)}"?`,
+    message: t('Do you trust "{folder}"?', { folder: basename(folder) }),
     detail:
-      'O Claude Code, o Codex e o Grok carregam configurações desta pasta, que podem executar comandos (hooks) sem pedir aprovação.',
-    confirm: 'Confiar e adicionar'
+      t('Claude Code, Codex and Grok load settings from this folder, which can run commands (hooks) without asking for approval.'),
+    confirm: t('Trust and add')
   })
   if (!trusted) return null
   projects.add(folder)
@@ -74,23 +75,23 @@ async function addProject(): Promise<string | null> {
 
 const confirmRemoval = (detail: string): Promise<boolean> =>
   ask(window, {
-    message: 'Remover a worktree desta thread?',
+    message: t('Remove the worktree of this thread?'),
     detail,
-    confirm: 'Remover worktree',
+    confirm: t('Remove worktree'),
     danger: true
   })
 
 const confirmDelete = (title: string, hasWorktree: boolean): Promise<boolean> =>
   ask(window, {
-    message: `Apagar a thread "${title}"?`,
+    message: t('Delete the thread "{title}"?', { title }),
     detail: [
-      'O histórico guardado no Brewmate é apagado e não dá para recuperar.',
-      hasWorktree ? 'A worktree desta thread também é removida.' : '',
-      'Os registros que o agente guarda por conta própria não são apagados.'
+      t('The history kept in Brewmate is deleted and cannot be recovered.'),
+      hasWorktree ? t('The worktree of this thread is also removed.') : '',
+      t('The records the agent keeps on its own are not deleted.')
     ]
       .filter(Boolean)
       .join('\n'),
-    confirm: 'Apagar',
+    confirm: t('Delete'),
     danger: true
   })
 
@@ -98,11 +99,10 @@ async function removeBot(id: string): Promise<boolean> {
   const bot = bots.get(id)
   if (!bot) return false
   const confirmed = await ask(window, {
-    message: `Apagar o bot "${bot.name}"?`,
+    message: t('Delete the bot "{name}"?', { name: bot.name }),
     detail:
-      'A função, a memória e as tarefas agendadas dele são apagadas. As threads continuam, ' +
-      'sem a função nem a memória.',
-    confirm: 'Apagar',
+      t('Its role, memory and scheduled tasks are deleted. The threads stay, without the role or the memory.'),
+    confirm: t('Delete'),
     danger: true
   })
   if (!confirmed) return false
@@ -112,14 +112,20 @@ async function removeBot(id: string): Promise<boolean> {
 
 /** A execução agendada de uma tarefa, com as mesmas escolhas do bot. */
 async function runSchedule(bot: Bot, { cwd, prompt }: Bot['schedules'][number]): Promise<string> {
-  if (!projects.has(cwd)) throw new Error('O projeto desta tarefa não está mais no app.')
+  if (!projects.has(cwd)) throw new Error(t('The project of this task is no longer in the app.'))
   const { provider, model, mode } = bot
   const isolate = (await isolation(cwd)).available
   return conversations.create({ cwd, provider, model, mode, isolate, text: prompt, botId: bot.id })
 }
 
 /** O que o processo principal precisa aplicar; o resto é da tela. */
-function applySettings({ theme, zoom, notifications, badge }: Settings): void {
+const systemLanguage = (): Language => languageOf(app.getPreferredSystemLanguages()[0])
+
+function applySettings({ theme, language, zoom, notifications, badge }: Settings): void {
+  const next = language === 'system' ? systemLanguage() : language
+  // As descrições dos modelos guardadas estão no idioma anterior.
+  if (next !== getLanguage()) forgetModels()
+  setLanguage(next)
   nativeTheme.themeSource = theme
   window?.webContents.setZoomFactor(zoom)
   setNotifyPreferences({ notifications, badge })
@@ -136,12 +142,12 @@ function resetDefaults(id: Provider, change: Partial<Settings>): void {
 function checkModel(model: unknown): void {
   if (model === undefined) return
   if (typeof model !== 'string' || !/^[~a-zA-Z0-9][\w.:/@[\]-]{0,199}$/.test(model)) {
-    throw new Error('Modelo inválido')
+    throw new Error(t('Invalid model'))
   }
 }
 
 function checkProvider(provider: unknown): asserts provider is Provider {
-  if (!isProvider(provider)) throw new Error('Agente desconhecido')
+  if (!isProvider(provider)) throw new Error(t('Unknown agent'))
 }
 
 const MAX_IMAGES = 8
@@ -162,7 +168,7 @@ function checkImages(images: unknown): asserts images is ImageAttachment[] | und
         thumb.startsWith('data:image/') &&
         thumb.length <= MAX_THUMB_CHARS
     )
-  if (!valid) throw new Error('Imagem inválida ou grande demais.')
+  if (!valid) throw new Error(t('Image invalid or too large.'))
 }
 
 const MAX_MENTIONS = 10
@@ -177,13 +183,13 @@ function checkMentions(mentions: unknown): asserts mentions is Mention[] | undef
         ? projects.has(String(mention.cwd))
         : (mention.kind === 'bot' || mention.kind === 'thread') && typeof mention.id === 'string'
     )
-  if (!valid) throw new Error('Não encontrei tudo o que foi citado com @.')
+  if (!valid) throw new Error(t('Could not find everything mentioned with @.'))
 }
 
 /** O renderer só indica a thread ou um projeto já confiado, nunca uma pasta qualquer. */
 function folderOf(place: Place): string {
   if ('id' in place) return conversations.changesSource(place.id).cwd
-  if (!projects.has(place.cwd)) throw new Error(`Projeto desconhecido: ${place.cwd}`)
+  if (!projects.has(place.cwd)) throw new Error(t('Unknown project: {cwd}', { cwd: place.cwd }))
   return place.cwd
 }
 
@@ -200,17 +206,17 @@ function showConversation(id: string): void {
 }
 
 function checkCreate(options: CreateOptions): void {
-  if (!projects.has(options.cwd)) throw new Error(`Projeto desconhecido: ${options.cwd}`)
+  if (!projects.has(options.cwd)) throw new Error(t('Unknown project: {cwd}', { cwd: options.cwd }))
   checkModel(options.model)
   checkProvider(options.provider)
   checkImages(options.images)
   checkMentions(options.mentions)
-  if (!MODES[options.provider].includes(options.mode)) throw new Error('Modo desconhecido')
-  if (options.branch !== undefined && typeof options.branch.name !== 'string') throw new Error('Branch inválida')
+  if (!MODES[options.provider].includes(options.mode)) throw new Error(t('Unknown mode'))
+  if (options.branch !== undefined && typeof options.branch.name !== 'string') throw new Error(t('Invalid branch'))
   if (options.botId !== undefined) {
     const bot = bots.get(options.botId)
     if (!bot || bot.provider !== options.provider || (bot.cwd && bot.cwd !== options.cwd)) {
-      throw new Error('Este bot não existe mais ou é de outro projeto.')
+      throw new Error(t('This bot no longer exists or belongs to another project.'))
     }
   }
 }
@@ -218,8 +224,8 @@ function checkCreate(options: CreateOptions): void {
 /** Uma thread na branch do PR: na worktree que já a tem aberta, na pasta do projeto ou numa nova. */
 async function promptPull({ repo, number, threads, text, ...choices }: PullPrompt): Promise<string> {
   const cwd = await projectOf(String(repo), projects.list())
-  if (!cwd) throw new Error('Adicione a pasta deste repositório como projeto para trabalhar nele.')
-  if (!Array.isArray(threads)) throw new Error('Pull request inválido.')
+  if (!cwd) throw new Error(t('Add the folder of this repository as a project to work on it.'))
+  if (!Array.isArray(threads)) throw new Error(t('Invalid pull request.'))
   const options: CreateOptions = { ...choices, cwd, text: String(text), isolate: false }
   checkCreate(options)
   const source = await readPull({ repo, number })
@@ -240,6 +246,7 @@ function registerIpc(): void {
     bots: bots.list(),
     settings: settings.get(),
     gateways: gateways.list(),
+    systemLanguage: systemLanguage(),
     version: app.getVersion()
   }))
   // O renderer só indica a conversa; a pasta vem daqui.
@@ -257,14 +264,14 @@ function registerIpc(): void {
     sendEvent({ type: 'settings', settings: saved })
   })
   ipcMain.handle('connectGateway', async (_event, id: unknown, key: unknown, plan: unknown) => {
-    if (!isGateway(id)) throw new Error('Provedor desconhecido')
+    if (!isGateway(id)) throw new Error(t('Unknown provider'))
     const before = gateways.get(id)?.plan
     await gateways.connect(id, key, plan)
     // Cada plano tem os próprios modelos.
     if (gateways.get(id)?.plan !== before) resetDefaults(id, {})
   })
   ipcMain.handle('disconnectGateway', (_event, id: unknown) => {
-    if (!isGateway(id)) throw new Error('Provedor desconhecido')
+    if (!isGateway(id)) throw new Error(t('Unknown provider'))
     gateways.disconnect(id)
     resetDefaults(id, { provider: 'claude' })
   })
@@ -286,14 +293,14 @@ function registerIpc(): void {
   ipcMain.handle('readPull', async (_event, ref: PullRef) => (await readPull(ref)).detail)
   ipcMain.handle('promptPull', (_event, prompt: PullPrompt) => promptPull(prompt))
   ipcMain.handle('openOnGitHub', async (_event, url: unknown) => {
-    if (typeof url !== 'string' || !url.startsWith('https://github.com/')) throw new Error('Endereço desconhecido.')
+    if (typeof url !== 'string' || !url.startsWith('https://github.com/')) throw new Error(t('Unknown address.'))
     await shell.openExternal(url)
   })
   ipcMain.handle('listModels', (_event, provider: unknown) => {
     checkProvider(provider)
     if (!isGateway(provider)) return listModels(provider)
     const access = gateways.get(provider)
-    if (!access) throw new Error('Este provedor não está conectado.')
+    if (!access) throw new Error(t('This provider is not connected.'))
     return listGatewayModels(access)
   })
   ipcMain.handle('setModel', (_event, id: string, model?: string) => {
@@ -313,7 +320,7 @@ function registerIpc(): void {
   ipcMain.handle('push', (_event, id: string) => push(conversations.writableFolder(id)))
   ipcMain.handle('openPullRequest', async (_event, id: string) => {
     const url = await pullRequestUrl(folderOf({ id }))
-    if (!url) throw new Error('Só sei abrir pull requests de repositórios no GitHub.')
+    if (!url) throw new Error(t('I can only open pull requests for repositories on GitHub.'))
     await shell.openExternal(url)
   })
   // O renderer só passa o id; a pasta vem da thread.
@@ -356,7 +363,7 @@ function registerIpc(): void {
     conversations.remove(id, confirmDelete, confirmRemoval)
   )
   ipcMain.handle('isolation', (_event, cwd: string) => {
-    if (!projects.has(cwd)) throw new Error(`Projeto desconhecido: ${cwd}`)
+    if (!projects.has(cwd)) throw new Error(t('Unknown project: {cwd}', { cwd }))
     return isolation(cwd)
   })
   ipcMain.handle('removeWorktree', async (_event, id: string) => {

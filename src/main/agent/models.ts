@@ -5,9 +5,13 @@ import { agentEnv, findClaude } from './env'
 import { gatewayModels, type GatewayAccess } from './gateway'
 import { initialize, startGrok } from './grok/connect'
 import { MessageQueue } from './message-queue'
+import { t } from '../../shared/i18n'
 
 const TIMEOUT_MS = 30_000
 const cache = new Map<Provider | GatewayAccess, Promise<ModelOption[]>>()
+
+/** Pede as listas de novo na próxima vez. */
+export const forgetModels = (): void => cache.clear()
 
 /** Os modelos de um agente; lista vazia quando ele não permite escolher. */
 export function listModels(provider: Provider): Promise<ModelOption[]> {
@@ -47,7 +51,7 @@ async function grokModels(): Promise<ModelOption[]> {
     const { availableModels = [], currentModelId } = (await initialize(server))._meta?.modelState ?? {}
     if (availableModels.length === 0) return []
     return [
-      { value: 'default', label: 'Padrão', description: 'O modelo configurado no seu Grok', resolved: currentModelId },
+      { value: 'default', label: t('Default'), description: t('The model set in your Grok'), resolved: currentModelId },
       ...availableModels.map(({ modelId, name, description }) => ({
         value: modelId,
         label: name ?? modelId,
@@ -73,7 +77,7 @@ function claudeModels(): Promise<ModelOption[]> {
     return models.map(({ value, displayName, description, resolvedModel }) => ({
       value,
       label: displayName,
-      description: value === 'default' ? 'O modelo configurado no seu Claude Code' : description,
+      description: value === 'default' ? t('The model set in your Claude Code') : description,
       resolved: value === 'default' ? (current ?? resolvedModel) : resolvedModel
     }))
   })
@@ -115,7 +119,7 @@ async function askClaude<T>(
     return await Promise.race([
       ask(session),
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('O Claude Code demorou a responder.')), TIMEOUT_MS)
+        timer = setTimeout(() => reject(new Error(t('Claude Code took too long to respond.'))), TIMEOUT_MS)
       })
     ])
   } finally {

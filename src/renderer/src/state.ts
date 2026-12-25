@@ -30,6 +30,7 @@ export const initialState: State = {
   bots: [],
   settings: DEFAULT_SETTINGS,
   gateways: {},
+  systemLanguage: 'en',
   version: '',
   openId: null,
   inbox: false,

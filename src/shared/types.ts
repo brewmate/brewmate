@@ -1,5 +1,6 @@
 import type { Avatar } from './avatar'
 import type { Changes, FileDiff, GitState } from './changes'
+import type { Language } from './i18n'
 import type { Pull, PullDetail, PullPrompt, PullRef } from './pulls'
 
 /** Serviço com chave própria, usado pelo Claude Code no lugar da conta da Anthropic. */
@@ -298,6 +299,8 @@ export type AppState = {
   bots: Bot[]
   settings: Settings
   gateways: ConnectedGateways
+  /** O idioma do computador, para quem não escolheu outro. */
+  systemLanguage: Language
   version: string
 }
 
@@ -307,6 +310,8 @@ export const ZOOMS = [0.9, 1, 1.1, 1.25]
 
 export type Settings = {
   theme: Theme
+  /** `system` segue o idioma do computador. */
+  language: 'system' | Language
   /** Escala da interface inteira. */
   zoom: number
   /** A paisagem pontilhada do fundo. */
@@ -321,6 +326,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
+  language: 'system',
   zoom: 1,
   background: true,
   notifications: true,
