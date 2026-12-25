@@ -15,12 +15,14 @@ import { errorMessage } from './format'
 import { MODE_LABEL, modeDescription } from './ModePicker'
 import { Providers } from './Providers'
 import { Select, type SelectOption } from './Select'
+import { useLanguage } from './useLanguage'
 import { Workspace } from './workspace'
+import { t, type Label } from '../../shared/i18n'
 
-const THEMES: [Theme, string][] = [
-  ['system', 'Sistema'],
-  ['light', 'Claro'],
-  ['dark', 'Escuro']
+const THEMES: [Theme, Label][] = [
+  ['system', 'System'],
+  ['light', 'Light'],
+  ['dark', 'Dark']
 ]
 
 type Props = {
@@ -33,6 +35,7 @@ type Props = {
 /** Cada escolha vale e é gravada na hora. */
 export function SettingsPage({ settings, version, onChange }: Props) {
   const { gateways } = useContext(Workspace)
+  const language = useLanguage()
   const [models, setModels] = useState<ModelOption[]>()
   const [error, setError] = useState<string>()
   const page = useRef<HTMLDivElement>(null)
@@ -62,21 +65,21 @@ export function SettingsPage({ settings, version, onChange }: Props) {
       stale = true
     }
     // Um serviço reconectado pode ter outros modelos.
-  }, [settings.provider, gateways])
+  }, [settings.provider, gateways, language])
 
   const { provider, mode, model } = settings
   return (
-    <div ref={page} className="settings" role="region" aria-label="Configurações" tabIndex={-1}>
+    <div ref={page} className="settings" role="region" aria-label={t('Settings')} tabIndex={-1}>
       <div className="settings-column">
         {error && (
           <p className="error" role="alert">
-            Não foi possível salvar: {error}
+            {t('Could not save: {error}', { error })}
           </p>
         )}
 
         <section>
-          <h2>Aparência</h2>
-          <div className="themes" role="radiogroup" aria-label="Tema">
+          <h2>{t('Appearance')}</h2>
+          <div className="themes" role="radiogroup" aria-label={t('Theme')}>
             {THEMES.map(([theme, label]) => (
               <label key={theme}>
                 <input type="radio" name="theme" checked={settings.theme === theme} onChange={() => set({ theme })} />
@@ -84,27 +87,38 @@ export function SettingsPage({ settings, version, onChange }: Props) {
                   {theme !== 'dark' && <Miniature scheme="light" />}
                   {theme !== 'light' && <Miniature scheme="dark" />}
                 </span>
-                {label}
+                {t(label)}
               </label>
             ))}
           </div>
+          <SelectRow
+            label={t('Language')}
+            hint={t('Reviews by other agents are written in it too.')}
+            value={settings.language}
+            options={[
+              { value: 'system', label: t('Same as the system') },
+              { value: 'en', label: 'English' },
+              { value: 'pt', label: 'Português' }
+            ]}
+            onChange={(value) => set({ language: value as Settings['language'] })}
+          />
           <Choice
-            label="Tamanho da interface"
+            label={t('Interface size')}
             options={ZOOMS.map((zoom) => [zoom, `${Math.round(zoom * 100)}%`])}
             value={settings.zoom}
             onChange={(zoom) => set({ zoom })}
           />
           <Switch
-            label="Paisagem pontilhada"
-            hint="O desenho no fundo do app."
+            label={t('Dotted landscape')}
+            hint={t('The drawing in the background of the app.')}
             checked={settings.background}
             onChange={(background) => set({ background })}
           />
         </section>
 
         <section>
-          <h2>Threads novas</h2>
-          <p className="settings-note">Dá para trocar antes de enviar cada uma. Bots têm as próprias escolhas.</p>
+          <h2>{t('New threads')}</h2>
+          <p className="settings-note">{t('You can change these before sending each one. Bots have their own choices.')}</p>
           <AgentRow
             value={provider}
             onChange={(next) =>
@@ -113,14 +127,14 @@ export function SettingsPage({ settings, version, onChange }: Props) {
             }
           />
           <SelectRow
-            label="Modelo"
-            hint={models?.length === 0 ? `O ${AGENT[provider].subject} não informou os modelos.` : undefined}
+            label={t('Model')}
+            hint={models?.length === 0 ? t('{subject} did not report its models.', { subject: AGENT[provider].subject }) : undefined}
             value={model ?? ''}
             options={modelOptions(provider, models, model)}
             onChange={(value) => set({ model: value || undefined })}
           />
           <SelectRow
-            label="Permissão"
+            label={t('Permission')}
             hint={`${modeDescription(provider, mode)}.`}
             value={mode}
             options={modeOptions(provider)}
@@ -131,22 +145,22 @@ export function SettingsPage({ settings, version, onChange }: Props) {
         <Providers />
 
         <section>
-          <h2>Avisos</h2>
+          <h2>{t('Alerts')}</h2>
           <Switch
-            label="Notificações"
-            hint="Quando um agente termina ou precisa de você e o app não está em foco."
+            label={t('Notifications')}
+            hint={t('When an agent finishes or needs you and the app is not in focus.')}
             checked={settings.notifications}
             onChange={(notifications) => set({ notifications })}
           />
           <Switch
-            label="Número no Dock"
-            hint="Quantas threads esperam uma resposta sua."
+            label={t('Number on the Dock')}
+            hint={t('How many threads are waiting for your answer.')}
             checked={settings.badge}
             onChange={(badge) => set({ badge })}
           />
         </section>
 
-        <p className="settings-version">Brewmate, versão {version}</p>
+        <p className="settings-version">{t('Brewmate, version {version}', { version })}</p>
       </div>
     </div>
   )
@@ -224,14 +238,14 @@ export function SelectRow({
 export function modelOptions(provider: Provider, models: ModelOption[] | undefined, chosen?: string): SelectOption[] {
   const listed = models?.filter(({ value }) => value !== 'default') ?? []
   return [
-    { value: '', label: `O padrão do ${AGENT[provider].subject}` },
+    { value: '', label: t('The {subject} default', { subject: AGENT[provider].subject }) },
     ...(chosen && !listed.some(({ value }) => value === chosen) ? [{ value: chosen, label: chosen }] : []),
     ...listed.map(({ value, label, description }) => ({ value, label, description }))
   ]
 }
 
 export const modeOptions = (provider: Provider): SelectOption[] =>
-  MODES[provider].map((value) => ({ value, label: MODE_LABEL[value], description: modeDescription(provider, value) }))
+  MODES[provider].map((value) => ({ value, label: t(MODE_LABEL[value]), description: modeDescription(provider, value) }))
 
 export function Choice<T extends string | number>({
   options,
