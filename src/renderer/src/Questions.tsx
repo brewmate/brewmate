@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useSyncExternalStore } from 'react'
 import type { Confirmation } from '../../shared/types'
+import { t } from '../../shared/i18n'
 
 /** Sem `confirm`, é só um aviso. */
 type Shown = Omit<Confirmation, 'confirm'> & { confirm?: string }
@@ -65,7 +66,7 @@ function QuestionDialog({ question, onAnswer }: { question: Shown; onAnswer: (ye
       <p id={`${id}-detail`}>{detail}</p>
       <footer>
         <button ref={safe} type="button" onClick={() => dialog.current?.close()}>
-          {confirm ? 'Cancelar' : 'Entendi'}
+          {confirm ? t('Cancel') : t('Got it')}
         </button>
         {confirm && (
           <button
