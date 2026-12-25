@@ -1,10 +1,10 @@
 import { ChevronDown, Ellipsis, ShieldQuestionMark } from 'lucide-react'
 import { useContext, useState } from 'react'
-import type { Prompt, PromptAnswer } from '../../shared/types'
-import { AGENT, ProviderContext } from './lib/agents'
+import type { Prompt, PromptAnswer } from '../../../../shared/types'
+import { AGENT, ProviderContext } from '../../lib/agents'
 import { Prose } from './Prose'
 import { ToolInput } from './ToolInput'
-import { t, type Label } from '../../shared/i18n'
+import { t, type Label } from '../../../../shared/i18n'
 
 type CardProps = {
   conversationId: string

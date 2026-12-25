@@ -1,8 +1,8 @@
 import { Folder, GitBranch, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Option, Picker } from './components/ui/Picker'
+import { Option, Picker } from '../ui/Picker'
 import type { useIsolation, Where } from './Worktree'
-import { t } from '../../shared/i18n'
+import { t } from '../../../../shared/i18n'
 
 /** Com muitas branches, a busca é o caminho. */
 const MAX_SHOWN = 50

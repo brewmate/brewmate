@@ -1,14 +1,14 @@
 import { ChevronRight, CircleAlert, FilePen, FileText, Globe, Info, ListTodo, MessageCircleQuestionMark, Search, SquareTerminal, Wrench } from 'lucide-react'
 import { memo, useContext, useState, type ReactNode } from 'react'
-import type { ChatItem } from '../../shared/types'
-import { avatarOf } from '../../shared/avatar'
-import { BotAvatar } from './BotAvatar'
-import { Matrix } from './components/ui/Matrix'
+import type { ChatItem } from '../../../../shared/types'
+import { avatarOf } from '../../../../shared/avatar'
+import { BotAvatar } from '../../BotAvatar'
+import { Matrix } from '../ui/Matrix'
 import { Prose } from './Prose'
 import { ToolInput, ToolSummary } from './ToolInput'
-import { Workspace } from './state/workspace'
-import { t, type Label } from '../../shared/i18n'
-import { useLanguage } from './i18n/useLanguage'
+import { Workspace } from '../../state/workspace'
+import { t, type Label } from '../../../../shared/i18n'
+import { useLanguage } from '../../i18n/useLanguage'
 
 type ToolStatus = Extract<ChatItem, { kind: 'tool' }>['status']
 

@@ -1,12 +1,12 @@
 import { ChevronRight, ListChecks } from 'lucide-react'
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { ChatItem, Conversation } from '../../shared/types'
+import type { ChatItem, Conversation } from '../../../../shared/types'
 import { ChangedFilesCard } from './ChangedFilesCard'
-import { describeSteps } from './lib/steps'
-import { duration } from './lib/format'
+import { describeSteps } from '../../lib/steps'
+import { duration } from '../../lib/format'
 import { Item } from './Item'
-import { t } from '../../shared/i18n'
-import { useLanguage } from './i18n/useLanguage'
+import { t } from '../../../../shared/i18n'
+import { useLanguage } from '../../i18n/useLanguage'
 
 type Turn = { id: string; items: ChatItem[]; ms?: number }
 

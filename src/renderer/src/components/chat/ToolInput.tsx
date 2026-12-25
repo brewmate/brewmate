@@ -1,8 +1,8 @@
 import { useContext } from 'react'
 import { PatchInput } from './PatchInput'
 import { Prose } from './Prose'
-import { useDisplayPath, Workspace } from './state/workspace'
-import { t, type Label } from '../../shared/i18n'
+import { useDisplayPath, Workspace } from '../../state/workspace'
+import { t, type Label } from '../../../../shared/i18n'
 
 type Input = Record<string, unknown>
 

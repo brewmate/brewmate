@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useSyncExternalStore } from 'react'
-import type { Confirmation } from '../../shared/types'
-import { t } from '../../shared/i18n'
+import type { Confirmation } from '../../../../shared/types'
+import { t } from '../../../../shared/i18n'
 
 /** Sem `confirm`, é só um aviso. */
 type Shown = Omit<Confirmation, 'confirm'> & { confirm?: string }

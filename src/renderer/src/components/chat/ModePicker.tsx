@@ -1,7 +1,7 @@
 import { FilePen, ListTodo, ShieldCheck, Zap } from 'lucide-react'
-import { engineOf, MODES, type Engine, type Mode, type Provider } from '../../shared/types'
-import { Option, Picker } from './components/ui/Picker'
-import { t, type Label } from '../../shared/i18n'
+import { engineOf, MODES, type Engine, type Mode, type Provider } from '../../../../shared/types'
+import { Option, Picker } from '../ui/Picker'
+import { t, type Label } from '../../../../shared/i18n'
 
 const MODE: Record<Mode, { label: Label; icon: typeof Zap; description: Partial<Record<Engine, Label>> }> = {
   ask: {

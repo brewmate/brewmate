@@ -12,7 +12,7 @@ import {
 import { AgentRow } from './AgentRow'
 import { AGENT } from './lib/agents'
 import { errorMessage } from './lib/format'
-import { MODE_LABEL, modeDescription } from './ModePicker'
+import { MODE_LABEL, modeDescription } from './components/chat/ModePicker'
 import { Providers } from './Providers'
 import { Select, type SelectOption } from './components/ui/Select'
 import { useLanguage } from './i18n/useLanguage'
