@@ -1,3 +1,5 @@
+import { t } from '../../shared/i18n'
+
 export type LineComment = {
   conversation: string
   path: string
@@ -12,7 +14,7 @@ export type LineComment = {
 export function formatComments(comments: LineComment[]): string {
   const parts = comments.map(
     ({ path, line, removed, code, text }) =>
-      `${path}:${line}${removed ? ' (linha removida)' : ''}\n> ${code.trim()}\n${text}`
+      `${path}:${line}${removed ? t(' (removed line)') : ''}\n> ${code.trim()}\n${text}`
   )
-  return `Comentários sobre as mudanças:\n\n${parts.join('\n\n')}`
+  return t('Comments on the changes:\n\n{comments}', { comments: parts.join('\n\n') })
 }

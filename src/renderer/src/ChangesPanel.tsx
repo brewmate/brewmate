@@ -5,6 +5,7 @@ import type { SessionStatus } from '../../shared/types'
 import type { LineComment } from './comments'
 import { errorMessage } from './format'
 import { Publish } from './Publish'
+import { t, type Label } from '../../shared/i18n'
 
 export function Totals({ additions, deletions }: { additions: number; deletions: number }) {
   return (
@@ -15,12 +16,12 @@ export function Totals({ additions, deletions }: { additions: number; deletions:
   )
 }
 
-const STATUS: Record<FileStatus, [string, string]> = {
-  added: ['A', 'Adicionado'],
-  modified: ['M', 'Modificado'],
-  deleted: ['D', 'Excluído'],
-  renamed: ['R', 'Renomeado'],
-  untracked: ['N', 'Novo, ainda não rastreado']
+const STATUS: Record<FileStatus, [string, Label]> = {
+  added: ['A', 'Added'],
+  modified: ['M', 'Modified'],
+  deleted: ['D', 'Deleted'],
+  renamed: ['R', 'Renamed'],
+  untracked: ['N', 'New, not tracked yet']
 }
 
 type Props = {
@@ -50,27 +51,28 @@ export function ChangesPanel({ id, changes, version, onClose, ...props }: Props)
   const ok = changes?.state === 'ok' ? changes : undefined
 
   return (
-    <aside className="changes" aria-label="Mudanças na pasta">
+    <aside className="changes" aria-label={t('Changes in the folder')}>
       <div className="topbar changes-top">
-        <h2>Mudanças na pasta</h2>
+        <h2>{t('Changes in the folder')}</h2>
         {ok && <Totals additions={ok.additions} deletions={ok.deletions} />}
-        <button className="icon" title="Fechar (Esc)" aria-label="Fechar" onClick={onClose}>
+        <button className="icon" title={t('Close (Esc)')} aria-label={t('Close')} onClick={onClose}>
           <X />
         </button>
       </div>
       <div className="changes-body">
-        {!changes && <p className="changes-empty">Lendo o Git…</p>}
+        {!changes && <p className="changes-empty">{t('Reading Git…')}</p>}
         {changes?.state === 'not-repo' && (
-          <p className="changes-empty">Esta pasta não é um repositório Git.</p>
+          <p className="changes-empty">{t('This folder is not a Git repository.')}</p>
         )}
         {changes?.state === 'error' && <p className="changes-empty error">{changes.message}</p>}
         {ok && (
           <>
             <p className="changes-note">
-              Tudo o que mudou na pasta desde {ok.sinceHead ? 'o último commit' : 'o ponto de partida'},
-              não só o que o agente fez.
+              {t('Everything that changed in the folder since {since}, not only what the agent did.', {
+                since: ok.sinceHead ? t('the last commit') : t('the starting point')
+              })}
             </p>
-            {ok.files.length === 0 && <p className="changes-empty">Nenhuma mudança.</p>}
+            {ok.files.length === 0 && <p className="changes-empty">{t('No changes.')}</p>}
             <ul>
               {ok.files.map((file) => (
                 <li key={`${id}:${file.path}`}>
@@ -93,7 +95,7 @@ export function ChangesPanel({ id, changes, version, onClose, ...props }: Props)
               ))}
             </ul>
             {ok.omitted > 0 && (
-              <p className="changes-note">Mais {ok.omitted} arquivos não aparecem na lista.</p>
+              <p className="changes-note">{t('{count} more files are not in the list.', { count: ok.omitted })}</p>
             )}
           </>
         )}
@@ -103,14 +105,16 @@ export function ChangesPanel({ id, changes, version, onClose, ...props }: Props)
           <button
             className="primary"
             disabled={status !== 'idle'}
-            title={status === 'idle' ? undefined : 'Espere o agente terminar'}
+            title={status === 'idle' ? undefined : t('Wait for the agent to finish')}
             onClick={() => {
               setError(undefined)
               onSendComments(comments).catch((cause) => setError(errorMessage(cause)))
             }}
           >
-            <MessageSquarePlus /> Enviar {comments.length}{' '}
-            {comments.length === 1 ? 'comentário' : 'comentários'} ao agente
+            <MessageSquarePlus /> {' '}
+            {comments.length === 1
+              ? t('Send 1 comment to the agent')
+              : t('Send {count} comments to the agent', { count: comments.length })}
           </button>
           {error && (
             <p className="error" role="alert">
@@ -133,17 +137,17 @@ function FileRow({ file, open, onToggle }: { file: FileChange; open: boolean; on
   return (
     <button className="file" aria-expanded={open} title={path} onClick={onToggle}>
       <ChevronRight className="chevron" />
-      <span className={`file-status ${file.status}`} title={label} aria-label={label}>
+      <span className={`file-status ${file.status}`} title={t(label)} aria-label={t(label)}>
         {letter}
       </span>
       <span className="file-name">
         <span>{file.path.slice(slash + 1)}</span>
-        <small>{file.oldPath ? `de ${file.oldPath}` : file.path.slice(0, Math.max(0, slash))}</small>
+        <small>{file.oldPath ? t('from {path}', { path: file.oldPath }) : file.path.slice(0, Math.max(0, slash))}</small>
       </span>
       {file.additions !== undefined ? (
         <Totals additions={file.additions} deletions={file.deletions ?? 0} />
       ) : (
-        <span className="muted">{file.binary ? 'binário' : 'sem contagem'}</span>
+        <span className="muted">{file.binary ? t('binary') : t('no count')}</span>
       )}
     </button>
   )
@@ -177,11 +181,11 @@ function Diff({ id, path, version, comments, onAdd, onRemove }: DiffProps) {
     }
   }, [id, path, version])
 
-  if (!diff) return <p className="diff-note">Carregando…</p>
+  if (!diff) return <p className="diff-note">{t('Loading…')}</p>
   return (
     <>
       {diff.hunks.length > 0 && (
-        <div className="hunks" tabIndex={0} role="region" aria-label={`Diff de ${path}`}>
+        <div className="hunks" tabIndex={0} role="region" aria-label={t('Diff of {path}', { path })}>
           <div>
             {diff.hunks.map((hunk, index) => (
               <Fragment key={index}>
@@ -192,8 +196,8 @@ function Diff({ id, path, version, comments, onAdd, onRemove }: DiffProps) {
                     {line.type !== 'meta' && (
                       <button
                         className="comment-add"
-                        title="Comentar esta linha"
-                        aria-label={`Comentar a linha ${line.new ?? line.old}`}
+                        title={t('Comment on this line')}
+                        aria-label={t('Comment on line {line}', { line: line.new ?? line.old ?? 0 })}
                         onClick={() => setWriting(line)}
                       >
                         <MessageSquarePlus />
@@ -211,7 +215,7 @@ function Diff({ id, path, version, comments, onAdd, onRemove }: DiffProps) {
                     .map((comment, index) => (
                       <div key={index} className="line-comment">
                         <p>{comment.text}</p>
-                        <button className="icon" title="Apagar comentário" onClick={() => onRemove(comment)}>
+                        <button className="icon" title={t('Delete comment')} onClick={() => onRemove(comment)}>
                           <Trash2 />
                         </button>
                       </div>
@@ -253,8 +257,8 @@ function CommentBox({ onSave, onCancel }: { onSave: (text: string) => void; onCa
         autoFocus
         rows={2}
         value={text}
-        aria-label="Comentário"
-        placeholder="O que mudar aqui?"
+        aria-label={t('Comment|noun')}
+        placeholder={t('What should change here?')}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
@@ -267,10 +271,10 @@ function CommentBox({ onSave, onCancel }: { onSave: (text: string) => void; onCa
         }}
       />
       <button type="button" onClick={onCancel}>
-        Cancelar
+        {t('Cancel')}
       </button>
       <button className="primary" disabled={!text.trim()}>
-        Comentar
+        {t('Comment')}
       </button>
     </form>
   )
