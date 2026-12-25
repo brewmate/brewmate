@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Summary } from '../../shared/types'
 import { folderName } from './format'
 import { best } from './suggest'
+import { t } from '../../shared/i18n'
 
 export type Command = { label: string; shortcut?: string; run: () => void }
 
@@ -39,7 +40,7 @@ export function Palette({ commands, targets, conversations, onOpen, onClose }: P
   ).map(({ id, title, cwd, archived }) => ({
     key: id,
     label: title,
-    detail: archived ? `${folderName(cwd)} · concluída` : folderName(cwd),
+    detail: archived ? t('{folder} · finished', { folder: folderName(cwd) }) : folderName(cwd),
     run: () => onOpen(id)
   }))
   const entries = [...actions, ...found]
@@ -60,7 +61,7 @@ export function Palette({ commands, targets, conversations, onOpen, onClose }: P
     <dialog
       ref={dialog}
       className="palette"
-      aria-label="Buscar comandos e threads"
+      aria-label={t('Search commands and threads')}
       onClose={onClose}
       onPointerDown={(event) => event.target === event.currentTarget && onClose()}
       onKeyDown={(event) => {
@@ -87,8 +88,8 @@ export function Palette({ commands, targets, conversations, onOpen, onClose }: P
         aria-expanded
         aria-controls="palette-list"
         aria-activedescendant={entries.length > 0 ? `palette-${chosen}` : undefined}
-        aria-label="Buscar"
-        placeholder="Buscar threads, bots, projetos e ações"
+        aria-label={t('Search')}
+        placeholder={t('Search threads, bots, projects and actions')}
         onChange={(event) => {
           setQuery(event.target.value)
           setActive(0)
@@ -109,7 +110,7 @@ export function Palette({ commands, targets, conversations, onOpen, onClose }: P
           </li>
         ))}
       </ul>
-      {entries.length === 0 && <p>Nada encontrado.</p>}
+      {entries.length === 0 && <p>{t('Nothing found.')}</p>}
     </dialog>
   )
 }
