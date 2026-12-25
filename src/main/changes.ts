@@ -3,6 +3,7 @@ import { lstat, readFile, readlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Changes, DiffLine, FileChange, FileDiff, FileStatus } from '../shared/changes'
 import { agentEnv } from './agent/env'
+import { t } from '../shared/i18n'
 
 const MAX_FILES = 500
 const MAX_UNTRACKED_BYTES = 1_000_000
@@ -43,7 +44,7 @@ async function resolveBase(cwd: string, base: string): Promise<string> {
   try {
     return (await git(cwd, ['rev-parse', '--verify', '--quiet', '--end-of-options', `${base}^{commit}`])).trim()
   } catch {
-    if (base !== 'HEAD') throw new Error(`Commit de partida não encontrado: ${base}`)
+    if (base !== 'HEAD') throw new Error(t('Starting commit not found: {base}', { base }))
     return (await git(cwd, ['hash-object', '-t', 'tree', '--stdin'])).trim()
   }
 }
@@ -96,7 +97,7 @@ async function list(cwd: string, base: string): Promise<Listing> {
   for (const path of others.split('\0')) {
     if (!path) continue
     const tracked = entries.get(path)
-    if (tracked) tracked.note = 'Removido do índice do Git, mas continua na pasta.'
+    if (tracked) tracked.note = t('Removed from the Git index, but still in the folder.')
     else entries.set(path, { path, status: 'untracked' })
   }
 
@@ -121,17 +122,17 @@ type Content = { text: string } | { binary: true } | { note: string }
 
 /** Lê um arquivo novo sem seguir links nem travar em pipes. */
 async function readUntracked(cwd: string, path: string): Promise<Content> {
-  if (path.endsWith('/')) return { note: 'Outro repositório dentro desta pasta.' }
+  if (path.endsWith('/')) return { note: t('Another repository inside this folder.') }
   try {
     const file = join(cwd, path)
     const stats = await lstat(file)
     if (stats.isSymbolicLink()) return { text: await readlink(file) }
-    if (!stats.isFile()) return { note: 'Não é um arquivo comum.' }
-    if (stats.size > MAX_UNTRACKED_BYTES) return { note: 'Arquivo grande demais para mostrar.' }
+    if (!stats.isFile()) return { note: t('Not a regular file.') }
+    if (stats.size > MAX_UNTRACKED_BYTES) return { note: t('File too large to show.') }
     const data = await readFile(file)
     return data.subarray(0, 8000).includes(0) ? { binary: true } : { text: data.toString('utf8') }
   } catch {
-    return { note: 'Não foi possível ler o arquivo.' }
+    return { note: t('Could not read the file.') }
   }
 }
 
@@ -162,7 +163,7 @@ async function isRepository(cwd: string): Promise<boolean> {
 
 function failure(error: unknown): string {
   const { code, stderr, message } = error as { code?: string; stderr?: string; message: string }
-  if (code === 'ENOENT') return 'Não foi possível executar o Git (ou a pasta não existe mais).'
+  if (code === 'ENOENT') return t('Could not run Git (or the folder no longer exists).')
   return stderr?.trim().split('\n')[0] || message
 }
 
@@ -205,12 +206,12 @@ export async function getPatch(cwd: string, files: FileChange[], base = 'HEAD', 
     if (file.status !== 'untracked') continue
     if (size > limit) break
     const content = await readUntracked(cwd, file.path)
-    const body = 'text' in content ? content.text : 'note' in content ? content.note : 'Arquivo binário.'
-    parts.push(`Arquivo novo: ${file.path}\n${body}`)
+    const body = 'text' in content ? content.text : 'note' in content ? content.note : t('Binary file.')
+    parts.push(t('New file: {path}\n{body}', { path: file.path, body }))
     size += body.length
   }
   const patch = parts.filter(Boolean).join('\n')
-  return patch.length > limit ? `${patch.slice(0, limit)}\n[cortado aqui: leia o resto nos arquivos]` : patch
+  return patch.length > limit ? t('{patch}\n[cut here: read the rest in the files]', { patch: patch.slice(0, limit) }) : patch
 }
 
 function parsePatch(patch: string): FileDiff {
@@ -231,13 +232,13 @@ function parsePatch(patch: string): FileDiff {
     if (raw.startsWith('diff --git ')) lines = null
     if (!lines) continue
     if (++total > MAX_DIFF_LINES) {
-      return { hunks, note: `Diff cortado: só as primeiras ${MAX_DIFF_LINES} linhas.` }
+      return { hunks, note: t('Diff cut: only the first {max} lines.', { max: MAX_DIFF_LINES }) }
     }
     const text = raw.length > MAX_LINE_CHARS ? `${raw.slice(1, MAX_LINE_CHARS)}…` : raw.slice(1)
     if (raw[0] === '+') lines.push({ type: 'add', new: newLine++, text })
     else if (raw[0] === '-') lines.push({ type: 'del', old: oldLine++, text })
     else if (raw[0] === ' ') lines.push({ type: 'context', old: oldLine++, new: newLine++, text })
-    else lines.push({ type: 'meta', text: 'Sem quebra de linha no fim do arquivo' })
+    else lines.push({ type: 'meta', text: t('No newline at end of file') })
   }
   return { hunks }
 }
@@ -247,24 +248,24 @@ export async function getFileDiff(cwd: string, path: string, base = 'HEAD'): Pro
   try {
     const { tree, entries, counts } = await sharedList(cwd, base)
     const entry = entries.find((candidate) => candidate.path === path)
-    if (!entry) return { hunks: [], note: 'Este arquivo não tem mais mudanças.' }
+    if (!entry) return { hunks: [], note: t('This file has no changes anymore.') }
 
     if (entry.status === 'untracked') {
       const content = await readUntracked(cwd, entry.path)
       if ('note' in content) return { hunks: [], note: content.note }
-      if ('binary' in content) return { hunks: [], note: 'Arquivo binário.' }
+      if ('binary' in content) return { hunks: [], note: t('Binary file.') }
       const lines = textLines(content.text)
-      if (lines.length === 0) return { hunks: [], note: 'Arquivo vazio.' }
+      if (lines.length === 0) return { hunks: [], note: t('Empty file.') }
       return parsePatch(`@@ -0,0 +1,${lines.length} @@\n+${lines.join('\n+')}\n`)
     }
 
-    if (counts.get(path)?.binary) return { hunks: [], note: 'Arquivo binário.' }
+    if (counts.get(path)?.binary) return { hunks: [], note: t('Binary file.') }
     const paths = entry.oldPath ? [entry.oldPath, entry.path] : [entry.path]
     const diff = parsePatch(await git(cwd, [...DIFF, '-p', '-U3', tree, '--', ...paths], MAX_PATCH_BYTES))
-    if (diff.hunks.length === 0) diff.note ??= 'Sem mudanças no conteúdo (só nome ou permissões).'
+    if (diff.hunks.length === 0) diff.note ??= t('No changes in the content (only name or permissions).')
     return { ...diff, note: entry.note ?? diff.note }
   } catch (error) {
     const tooBig = (error as { code?: string }).code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER'
-    return { hunks: [], note: tooBig ? 'Diff grande demais para mostrar.' : failure(error) }
+    return { hunks: [], note: tooBig ? t('Diff too large to show.') : failure(error) }
   }
 }
