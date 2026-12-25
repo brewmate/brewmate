@@ -2,6 +2,7 @@ import { Folder, GitBranch, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Option, Picker } from './Picker'
 import type { useIsolation, Where } from './Worktree'
+import { t } from '../../shared/i18n'
 
 /** Com muitas branches, a busca é o caminho. */
 const MAX_SHOWN = 50
@@ -14,7 +15,7 @@ export function BranchPicker({ info, where, choose, load }: ReturnType<typeof us
     return (
       <div className="where">
         <span className="where-fixed">
-          <Folder /> Pasta do projeto
+          <Folder /> {t('Project folder')}
         </span>
         <span className="muted">{info.reason}</span>
       </div>
@@ -22,8 +23,8 @@ export function BranchPicker({ info, where, choose, load }: ReturnType<typeof us
   }
 
   const { branch: current, branches, changes } = info
-  const value = ('name' in where && where.name) || 'Nova branch'
-  const from = `A partir de ${current ?? 'onde a pasta está'}`
+  const value = ('name' in where && where.name) || t('New branch')
+  const from = t('From {branch}', { branch: current ?? t('where the folder is') })
   const term = search.trim()
   // O Git não aceita espaços em nomes de branch.
   const name = term.replace(/\s+/g, '-')
@@ -35,7 +36,7 @@ export function BranchPicker({ info, where, choose, load }: ReturnType<typeof us
       <Picker
         name="Branch"
         value={value}
-        title="Onde a thread trabalha"
+        title={t('Where the thread works')}
         align="left"
         onOpen={() => {
           setSearch('')
@@ -58,8 +59,8 @@ export function BranchPicker({ info, where, choose, load }: ReturnType<typeof us
               <input
                 data-autofocus
                 value={search}
-                placeholder="Buscar ou criar branch"
-                aria-label="Buscar ou criar branch"
+                placeholder={t('Search or create a branch')}
+                aria-label={t('Search or create a branch')}
                 spellCheck={false}
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={(event) => {
@@ -75,7 +76,7 @@ export function BranchPicker({ info, where, choose, load }: ReturnType<typeof us
                 <Option
                   checked={where.kind === 'new' && !where.name}
                   icon={<Plus />}
-                  title="Nova branch"
+                  title={t('New branch')}
                   description={from}
                   onPick={pick({ kind: 'new' })}
                 />
@@ -87,11 +88,11 @@ export function BranchPicker({ info, where, choose, load }: ReturnType<typeof us
                   disabled={inUse}
                   icon={<GitBranch />}
                   title={other}
-                  description={inUse ? 'Já está aberta em outra worktree' : undefined}
+                  description={inUse ? t('Already open in another worktree') : undefined}
                   onPick={pick({ kind: 'branch', name: other })}
                 />
               ))}
-              {found.length > MAX_SHOWN && <p>Mais {found.length - MAX_SHOWN}. Busque pelo nome.</p>}
+              {found.length > MAX_SHOWN && <p>{t('{count} more. Search by name.', { count: found.length - MAX_SHOWN })}</p>}
               {/* O Git não abre a mesma branch em duas pastas. */}
               {term && current?.toLowerCase().includes(term.toLowerCase()) && (
                 <Option
@@ -99,7 +100,7 @@ export function BranchPicker({ info, where, choose, load }: ReturnType<typeof us
                   disabled
                   icon={<GitBranch />}
                   title={current}
-                  description="Aberta na pasta do projeto. Crie uma a partir dela."
+                  description={t('Open in the project folder. Create a new one from it.')}
                   onPick={close}
                 />
               )}
@@ -107,7 +108,7 @@ export function BranchPicker({ info, where, choose, load }: ReturnType<typeof us
                 <Option
                   checked={where.kind === 'new' && where.name === name}
                   icon={<Plus />}
-                  title={`Criar "${name}"`}
+                  title={t('Create "{name}"', { name })}
                   description={from}
                   onPick={pick({ kind: 'new', name })}
                 />
@@ -118,7 +119,7 @@ export function BranchPicker({ info, where, choose, load }: ReturnType<typeof us
       </Picker>
       {where.kind === 'new' && changes > 0 && (
         <span className="warning" role="status">
-          {changes === 1 ? '1 arquivo sem commit fica de fora' : `${changes} arquivos sem commit ficam de fora`}
+          {changes === 1 ? t('1 uncommitted file is left out') : t('{count} uncommitted files are left out', { count: changes })}
         </span>
       )}
     </div>
