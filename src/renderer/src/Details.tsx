@@ -4,6 +4,7 @@ import type { Changes } from '../../shared/changes'
 import type { Limit, Summary, Usage } from '../../shared/types'
 import { Totals } from './ChangesPanel'
 import { errorMessage, folderName } from './format'
+import { locale, t } from '../../shared/i18n'
 
 type Props = {
   summary: Summary
@@ -23,14 +24,14 @@ export function Details({ summary, changes, usage, onShowChanges }: Props) {
   const { session, week, context } = usage ?? {}
 
   return (
-    <aside className="details" aria-label="Detalhes da thread">
+    <aside className="details" aria-label={t('Thread details')}>
       <div className="details-row">
         <Folder />
         <strong className="truncate" title={cwd}>
           {folderName(cwd)}
         </strong>
         {!worktree?.removed && (
-          <button className="icon" title={`Abrir a pasta: ${workdir}`} aria-label="Abrir a pasta" onClick={open}>
+          <button className="icon" title={t('Open the folder: {workdir}', { workdir })} aria-label={t('Open the folder')} onClick={open}>
             <FolderOpen />
           </button>
         )}
@@ -43,25 +44,25 @@ export function Details({ summary, changes, usage, onShowChanges }: Props) {
       <hr />
       <Row
         icon={<Folder />}
-        label={worktree ? 'Worktree própria' : workdir === cwd ? 'Pasta do projeto' : 'Worktree da thread de origem'}
+        label={worktree ? t('Own worktree') : workdir === cwd ? t('Project folder') : t('Worktree of the original thread')}
       />
       {branch && <Row icon={<GitBranch />} label={branch} />}
       {changes?.state === 'ok' && (
         <button className="details-row" onClick={onShowChanges}>
           <SquarePlus />
-          <span>Mudanças</span>
+          <span>{t('Changes')}</span>
           <span className="details-value">
             <Totals additions={changes.additions} deletions={changes.deletions} />
           </span>
         </button>
       )}
       {(session || week || context !== undefined) && <hr />}
-      {session && <LimitRow icon={<Clock />} label="Sessão" limit={session} />}
-      {week && <LimitRow icon={<CalendarDays />} label="Semana" limit={week} />}
+      {session && <LimitRow icon={<Clock />} label={t('Session')} limit={session} />}
+      {week && <LimitRow icon={<CalendarDays />} label={t('Week')} limit={week} />}
       {context !== undefined && (
         <div className="details-row">
           <Gauge />
-          <span>Contexto</span>
+          <span>{t('Context')}</span>
           <span className="meter" aria-hidden>
             <span style={{ width: `${context}%` }} />
           </span>
@@ -84,13 +85,13 @@ function Row({ icon, label }: { icon: ReactNode; label: string }) {
 }
 
 function LimitRow({ icon, label, limit }: { icon: ReactNode; label: string; limit: Limit }) {
-  const resets = limit.resetsAt && new Date(limit.resetsAt).toLocaleString('pt-BR')
+  const resets = limit.resetsAt && new Date(limit.resetsAt).toLocaleString(locale())
   return (
-    <div className="details-row" title={resets ? `Renova em ${resets}` : undefined}>
+    <div className="details-row" title={resets ? t('Resets on {date}', { date: resets }) : undefined}>
       {icon}
       <span>{label}</span>
       <span className="details-value">
-        <strong>{Math.max(0, Math.round(100 - limit.used))}%</strong> livre
+        <strong>{Math.max(0, Math.round(100 - limit.used))}%</strong> {t('left')}
       </span>
     </div>
   )
