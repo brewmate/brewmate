@@ -18,6 +18,7 @@ import {
   type BotInput,
   type CreateOptions,
   type ImageAttachment,
+  type Language,
   type Mention,
   type Mode,
   type Place,
@@ -42,7 +43,7 @@ import { listFiles } from './workspace/files'
 import { forget, notify, setNotifyPreferences } from './notify'
 import { Projects } from './workspace/projects'
 import { commit, gitState, pullRequestUrl, push } from './git/publish'
-import { getLanguage, languageOf, setLanguage, t, type Language } from '../shared/i18n'
+import { getLanguage, languageOf, setLanguage, t } from '../shared/i18n'
 
 app.setName('Brewmate')
 

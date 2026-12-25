@@ -1,6 +1,6 @@
 import { pt } from './pt'
+import type { Language } from './types'
 
-export type Language = 'en' | 'pt'
 /** Todo texto do app, em inglês. O português vem de `pt.ts`. */
 export type Text = keyof typeof pt
 

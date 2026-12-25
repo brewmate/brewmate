@@ -1,6 +1,5 @@
 import type { Avatar } from './avatar'
 import type { Changes, FileDiff, GitState } from './changes'
-import type { Language } from './i18n'
 import type { Pull, PullDetail, PullPrompt, PullRef } from './pulls'
 
 /** Serviço com chave própria, usado pelo Claude Code no lugar da conta da Anthropic. */
@@ -305,6 +304,7 @@ export type AppState = {
 }
 
 export type Theme = 'system' | 'light' | 'dark'
+export type Language = 'en' | 'pt'
 
 export const ZOOMS = [0.9, 1, 1.1, 1.25]
 
