@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import type { ChatItem, ImageAttachment, PromptAnswer } from '../../shared/types'
 import { AgentSession } from './agent-session'
 import type { AppServer } from './codex/app-server'
-import { HANDSHAKE_MS, initialize, startCodex } from './codex/connect'
+import { defaultModel, HANDSHAKE_MS, initialize, startCodex } from './codex/connect'
 import { editsInside } from './codex/edits'
 import type {
   AccountResponse,
@@ -50,6 +50,8 @@ export class CodexSession extends AgentSession {
   private queued = 0
   private chain = Promise.resolve()
   private interrupting = false
+  /** A pessoa voltou ao modelo padrão dela, e o Codex ainda não sabe. */
+  private backToDefault = false
   private readonly requests = new Map<string, Pending>()
   private readonly known = new Map<string, Known>()
   private requestCount = 0
@@ -63,8 +65,13 @@ export class CodexSession extends AgentSession {
     this.deliver(toInput(text + attached, images))
   }
 
-  override setModel(): void {
-    throw new Error(t('The Codex model is the one in its own configuration.'))
+  /** Vale do próximo turno em diante. */
+  override setModel(model: string | undefined): void {
+    this.chosenModel = model
+    this.backToDefault = model === undefined
+    // O modelo informado até aqui já não representa a próxima mensagem.
+    this.model = undefined
+    this.emit({ type: 'chosenModel', model })
   }
 
   override async interrupt(): Promise<void> {
@@ -131,12 +138,22 @@ export class CodexSession extends AgentSession {
     }
     live.starting = true
     try {
+      const chosen = this.chosenModel
+      const wanted = chosen ?? (this.backToDefault ? await defaultModel(live.server, this.cwd) : undefined)
       const { turn } = await live.server.request<{ turn: { id: string } }>('turn/start', {
         threadId,
         input,
         ...APPROVAL,
-        sandboxPolicy: { type: 'workspaceWrite', networkAccess: false }
+        sandboxPolicy: { type: 'workspaceWrite', networkAccess: false },
+        // Vale para este turno e os seguintes.
+        ...(wanted && { model: wanted })
       })
+      // Trocado de novo enquanto o pedido ia, o modelo é o do próximo turno.
+      if (wanted && wanted !== this.model && chosen === this.chosenModel) {
+        this.backToDefault = false
+        this.model = wanted
+        this.emit({ type: 'model', model: wanted })
+      }
       if (!live.completed.has(turn.id)) live.turnId = turn.id
       if (live.interruptPending && live.turnId) this.interruptTurn(live, live.turnId)
     } finally {
@@ -204,6 +221,7 @@ export class CodexSession extends AgentSession {
       cwd: this.cwd,
       ...APPROVAL,
       sandbox: 'workspace-write',
+      model: this.chosenModel,
       developerInstructions: this.instructions?.()
     }
     let response: ThreadResponse | undefined
