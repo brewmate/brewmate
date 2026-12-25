@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { Avatar } from '../../../../shared/avatar'
 
 type Drawing = {
@@ -93,24 +94,62 @@ const DRAWINGS: Record<Avatar['shape'], Drawing> = {
   }
 }
 
-/** Um bot desenhado: a silhueta na cor escolhida, com olhos que podem seguir o ponteiro. */
+/** O olho, com o centro na origem. */
+const EYE = { x: -5.6, y: -11, width: 11.2, height: 22, rx: 5.6 }
+
+/** Um bot desenhado: a silhueta com volume e luz na cor escolhida, com olhos que podem seguir o ponteiro. */
 export function BotAvatar({ avatar: { shape, color } }: { avatar: Avatar }) {
+  const id = useId()
   const { body, round = 0, lines, face } = DRAWINGS[shape]
   const [x, y, scale = 1] = face
+  const ink = `url(#${id}-ink)`
   return (
-    <svg
-      className={`bot-avatar ink-${color}`}
-      viewBox="0 0 100 100"
-      fill="none"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d={body} fill="var(--ink)" stroke="var(--ink)" strokeWidth={round} />
-      {lines && <path d={lines} stroke="var(--ink)" strokeWidth={shape === 'cacto' ? 12 : 8} />}
-      <g transform={`translate(${x} ${y}) scale(${scale})`}>
-        <g className="eyes">
-          <path className="gaze" d="M-9.5 -5.5V5.5M9.5 -5.5V5.5" stroke="#0b0b0c" strokeWidth={9.5} />
+    <svg className={`bot-avatar ink-${color}`} viewBox="0 0 100 100" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <defs>
+        {/* Na medida do quadro, para a silhueta, o contorno e os traços dividirem o mesmo degradê. */}
+        <linearGradient id={`${id}-ink`} gradientUnits="userSpaceOnUse" x1="50" y1="8" x2="50" y2="94">
+          <stop offset="0.25" stopColor="var(--ink)" />
+          <stop offset="1" stopColor="var(--ink-low)" />
+        </linearGradient>
+        <linearGradient id={`${id}-eye`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.35" stopColor="var(--eye)" />
+          <stop offset="1" stopColor="color-mix(in srgb, var(--eye) 78%, var(--ink-low))" />
+        </linearGradient>
+        <radialGradient id={`${id}-pool`}>
+          {/* Vários degraus, para a luz não ter uma borda. */}
+          {[0.9, 0.62, 0.34, 0.14, 0.04, 0].map((opacity, step) => (
+            <stop key={step} offset={step / 5} stopColor="var(--ink)" stopOpacity={opacity} />
+          ))}
+        </radialGradient>
+        {/* A luz que entra pela borda: forte no contorno, some para dentro. */}
+        <filter id={`${id}-rim`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="soft" />
+          <feComposite in="SourceAlpha" in2="soft" operator="out" result="edge" />
+          <feFlood floodColor="var(--rim)" />
+          <feComposite in2="edge" operator="in" result="light" />
+          <feMerge>
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode in="light" />
+          </feMerge>
+        </filter>
+      </defs>
+      <ellipse className="pool" cx="50" cy="107" rx="40" ry="9" fill={`url(#${id}-pool)`} />
+      <g className="figure">
+        <g className="body" filter={`url(#${id}-rim)`}>
+          {lines && <path d={lines} stroke={ink} strokeWidth={shape === 'cacto' ? 12 : 8} />}
+          <path d={body} fill={ink} stroke={ink} strokeWidth={round} />
+        </g>
+        <g transform={`translate(${x} ${y}) scale(${scale})`}>
+          <g className="eyes">
+            <g className="gaze">
+              {[-11.5, 11.5].map((side) => (
+                <g key={side} transform={`translate(${side} 0) rotate(9)`}>
+                  <rect className="eye-shade" {...EYE} y={EYE.y + 1.5} />
+                  <rect {...EYE} fill={`url(#${id}-eye)`} />
+                </g>
+              ))}
+            </g>
+          </g>
         </g>
       </g>
     </svg>

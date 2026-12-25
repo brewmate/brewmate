@@ -572,19 +572,27 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .bots .group { display: flex; align-items: center; justify-content: space-between; }
 .bots .group button { padding: 2px; }
 .bots .group svg { width: 14px; height: 14px; }
-/* As cores servem aos dois temas e são claras o bastante para os olhos pretos. */
-.bot-avatar { flex: none; width: 20px; height: 20px; overflow: visible; }
-.ink-papel { --ink: light-dark(#d8d1c3, #f6f3ec); }
-.ink-barro { --ink: #b98152; }
-.ink-vermelho { --ink: #f0524f; }
-.ink-laranja { --ink: #f5822e; }
-.ink-amarelo { --ink: #f2b632; }
-.ink-erva { --ink: #3fae2a; }
-.ink-menta { --ink: #3dbfa3; }
-.ink-azul { --ink: #4a8dff; }
-.ink-roxo { --ink: #9b72ff; }
-.ink-rosa { --ink: #f364a8; }
-.ink-cinza { --ink: #8e929b; }
+/* Cada cor é um degradê, de cima para baixo, que muda de tom e não só de luz. */
+.bot-avatar { --eye: #fff; --rim: light-dark(color-mix(in srgb, var(--ink-low) 80%, #fff), color-mix(in srgb, var(--ink-low) 40%, #fff)); flex: none; width: 20px; height: 20px; overflow: visible; }
+.ink-papel { --ink: light-dark(#d9d3f5, #d5d3fb); --ink-low: light-dark(#b9e3ea, #cdf6f2); }
+.bot-avatar.ink-papel { --eye: #1f2350; --rim: light-dark(#b3b0dd, #fff); }
+.ink-barro { --ink: #a8552a; --ink-low: #efb27a; }
+.ink-vermelho { --ink: #f5222f; --ink-low: #ff8a5c; }
+.ink-laranja { --ink: #fb5607; --ink-low: #ffb43f; }
+.ink-amarelo { --ink: #fb8b0c; --ink-low: #ffe03d; }
+.ink-erva { --ink: #03963c; --ink-low: #6cea5e; }
+.ink-menta { --ink: #009793; --ink-low: #45f2d2; }
+.ink-azul { --ink: #0b50f5; --ink-low: #45b0ff; }
+.ink-roxo { --ink: #6230f7; --ink-low: #d489ff; }
+.ink-rosa { --ink: #f0107c; --ink-low: #ff86c4; }
+.ink-cinza { --ink: #636a7b; --ink-low: #b9c1d0; }
+.eye-shade { fill: var(--ink); filter: brightness(0.55); opacity: 0.45; }
+/* Nas miniaturas, a borda de luz e a sombra só borrariam o desenho. */
+:is(.row-agent, .suggestions) .bot-avatar .body { filter: none; }
+/* A luz no chão é de quem está solto na tela; numa linha de texto, cairia sobre o que vem embaixo. */
+.pool { display: none; }
+:is(.bot-row, .bot-header, .avatar-preview) .pool { display: block; }
+.figure, .pool { transform-origin: 50px 107px; transition: transform 260ms var(--ease), opacity 260ms var(--ease); }
 .gaze { transform: translate(var(--look-x, 0), var(--look-y, 0)); }
 .avatar-preview { display: grid; place-items: center; flex: 1; min-height: 172px; }
 .avatar-preview .bot-avatar { width: 148px; height: 148px; transition: scale 260ms var(--ease); }
@@ -602,7 +610,7 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .avatar-shapes .bot-avatar { width: 34px; height: 34px; }
 .avatar-colors { display: flex; }
 .avatar-colors label { flex: 1; display: grid; place-items: center; height: 28px; }
-.avatar-colors span { width: 16px; height: 16px; border-radius: 50%; background: var(--ink); }
+.avatar-colors span { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(var(--ink), var(--ink-low)); }
 .avatar-colors label:hover span { scale: 1.15; }
 .avatar-colors :checked + span { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground); }
 .avatar-picker label { position: relative; }
