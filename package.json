@@ -16,9 +16,10 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "electron-vite dev",
-    "build": "pnpm typecheck && electron-vite build",
+    "dev": "pnpm native && electron-vite dev",
+    "build": "pnpm typecheck && pnpm native && electron-vite build",
     "start": "electron-vite preview",
+    "native": "node scripts/build-speech.mjs",
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
   },
   "dependencies": {

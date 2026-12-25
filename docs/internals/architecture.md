@@ -8,6 +8,7 @@ src/main       Node process: window, agents, Git, terminals, storage
 src/preload    The only bridge between the two sides
 src/renderer   React interface shown in the window
 src/shared     Types, rules and text used by both sides
+native         The Swift program that transcribes dictation
 resources      Logos
 docs           Guides for people who use Brewmate and for people who change it
 ```
