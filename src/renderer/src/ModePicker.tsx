@@ -1,35 +1,36 @@
 import { FilePen, ListTodo, ShieldCheck, Zap } from 'lucide-react'
-import { engineOf, MODES, type Mode, type Provider } from '../../shared/types'
+import { engineOf, MODES, type Engine, type Mode, type Provider } from '../../shared/types'
 import { Option, Picker } from './Picker'
+import { t, type Label } from '../../shared/i18n'
 
-const MODE: Record<Mode, { label: string; icon: typeof Zap; description: Record<ReturnType<typeof engineOf>, string> }> = {
+const MODE: Record<Mode, { label: Label; icon: typeof Zap; description: Partial<Record<Engine, Label>> }> = {
   ask: {
-    label: 'Pedir aprovação',
+    label: 'Ask for approval',
     icon: ShieldCheck,
     description: {
-      claude: 'Comandos e escritas esperam você',
-      codex: 'Comandos e escritas esperam você',
-      grok: 'Comandos e escritas esperam você, menos o que as regras do seu Grok já liberam'
+      claude: 'Commands and writes wait for you',
+      codex: 'Commands and writes wait for you',
+      grok: 'Commands and writes wait for you, except what your Grok rules already allow'
     }
   },
   edits: {
-    label: 'Aceitar edições',
+    label: 'Accept edits',
     icon: FilePen,
     description: {
-      claude: 'Edita o projeto e roda mkdir, touch, mv, cp e rm nele sem perguntar',
-      codex: 'Edita arquivos do projeto sem perguntar; comandos continuam pedindo',
-      grok: 'Edita arquivos do projeto sem perguntar; comandos continuam pedindo'
+      claude: 'Edits the project and runs mkdir, touch, mv, cp and rm in it without asking',
+      codex: 'Edits project files without asking; commands still ask',
+      grok: 'Edits project files without asking; commands still ask'
     }
   },
   plan: {
-    label: 'Planejar antes',
+    label: 'Plan first',
     icon: ListTodo,
-    description: { claude: 'Explora e propõe um plano antes de mudar algo', codex: '', grok: '' }
+    description: { claude: 'Explores and proposes a plan before changing anything' }
   },
   auto: {
-    label: 'Automático',
+    label: 'Automatic',
     icon: Zap,
-    description: { claude: 'Um classificador do Claude decide o que roda sem perguntar', codex: '', grok: '' }
+    description: { claude: 'A Claude classifier decides what runs without asking' }
   }
 }
 
@@ -39,26 +40,26 @@ export function ModePicker({ provider, mode, onChange }: Props) {
   const { label, icon: Icon } = MODE[mode]
   return (
     <Picker
-      name="Permissões"
-      value={label}
-      title="Quanto o agente faz sem perguntar"
+      name={t('Permissions')}
+      value={t(label)}
+      title={t('How much the agent does without asking')}
       align="left"
       button={
         <>
           <Icon className={`mode-${mode}`} />
-          <span className="truncate">{label}</span>
+          <span className="truncate">{t(label)}</span>
         </>
       }
     >
       {(close) =>
         MODES[provider].map((option) => {
-          const { label: title, icon: OptionIcon, description } = MODE[option]
+          const { label: title, icon: OptionIcon } = MODE[option]
           return (
             <Option
               key={option}
               checked={option === mode}
-              title={title}
-              description={description[engineOf(provider)]}
+              title={t(title)}
+              description={modeDescription(provider, option)}
               icon={<OptionIcon className={`mode-${option}`} />}
               onPick={() => {
                 onChange(option)
@@ -72,8 +73,11 @@ export function ModePicker({ provider, mode, onChange }: Props) {
   )
 }
 
-export const modeDescription = (provider: Provider, mode: Mode): string => MODE[mode].description[engineOf(provider)]
+export function modeDescription(provider: Provider, mode: Mode): string {
+  const description = MODE[mode].description[engineOf(provider)]
+  return description ? t(description) : ''
+}
 
 export const MODE_LABEL = Object.fromEntries(
   Object.entries(MODE).map(([mode, { label }]) => [mode, label])
-) as Record<Mode, string>
+) as Record<Mode, Label>
