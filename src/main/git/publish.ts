@@ -1,6 +1,6 @@
-import type { GitState } from '../shared/changes'
+import type { GitState } from '../../shared/changes'
 import { git } from './changes'
-import { t } from '../shared/i18n'
+import { t } from '../../shared/i18n'
 
 const read = (cwd: string, ...args: string[]): Promise<string | undefined> =>
   git(cwd, args).then(

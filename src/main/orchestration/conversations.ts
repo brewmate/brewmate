@@ -28,7 +28,7 @@ import type {
 import { isGateway } from '../../shared/gateways'
 import { engineOf, MODES, type Gateway } from '../../shared/types'
 import type { AgentSession, SavedSession } from '../provider/agent-session'
-import { getChanges, getPatch } from '../changes'
+import { getChanges, getPatch } from '../git/changes'
 import { ClaudeSession } from '../provider/claude-session'
 import { CodexSession } from '../provider/codex-session'
 import { GrokSession } from '../provider/grok-session'
@@ -41,7 +41,7 @@ import {
   discardWorktree,
   inspectWorktree,
   removeWorktree
-} from '../agent/worktrees'
+} from '../git/worktrees'
 import { t } from '../../shared/i18n'
 
 const SAVE_DELAY_MS = 500

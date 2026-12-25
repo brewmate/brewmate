@@ -28,7 +28,7 @@ import {
 import { ask, dropQuestions, settle } from './ask'
 import { Conversations } from './orchestration/conversations'
 import { forgetModels, listCommands, listGatewayModels, listModels } from './provider/models'
-import { currentBranch, isolation } from './agent/worktrees'
+import { currentBranch, isolation } from './git/worktrees'
 import type { PullPrompt, PullRef } from '../shared/pulls'
 import { isGateway } from '../shared/gateways'
 import { Bots } from './bots'
@@ -37,11 +37,11 @@ import { fetchPullBranch, listPulls, projectOf, pullContext, readPull } from './
 import { startScheduler } from './scheduler'
 import { SettingsStore } from './settings'
 import { Terminals } from './terminals'
-import { getChanges, getFileDiff } from './changes'
+import { getChanges, getFileDiff } from './git/changes'
 import { listFiles } from './files'
 import { forget, notify, setNotifyPreferences } from './notify'
 import { Projects } from './projects'
-import { commit, gitState, pullRequestUrl, push } from './publish'
+import { commit, gitState, pullRequestUrl, push } from './git/publish'
 import { getLanguage, languageOf, setLanguage, t, type Language } from '../shared/i18n'
 
 app.setName('Brewmate')
