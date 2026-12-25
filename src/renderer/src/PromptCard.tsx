@@ -4,6 +4,7 @@ import type { Prompt, PromptAnswer } from '../../shared/types'
 import { AGENT, ProviderContext } from './agents'
 import { Prose } from './Prose'
 import { ToolInput } from './ToolInput'
+import { t, type Label } from '../../shared/i18n'
 
 type CardProps = {
   conversationId: string
@@ -29,33 +30,34 @@ type Props<K extends Prompt['kind']> = {
   onAnswer: (answer: PromptAnswer) => void
 }
 
-const ACTION: Record<string, string> = {
-  Bash: 'rodar este comando',
-  Edit: 'editar este arquivo',
-  Write: 'escrever este arquivo',
-  WebFetch: 'acessar esta página',
-  ExitPlanMode: 'seguir este plano',
-  Patch: 'alterar estes arquivos',
-  Network: 'acessar a rede',
-  Permissions: 'ter permissões extras'
+const ACTION: Record<string, Label> = {
+  Bash: 'run this command',
+  Edit: 'edit this file',
+  Write: 'write this file',
+  WebFetch: 'open this page',
+  ExitPlanMode: 'follow this plan',
+  Patch: 'change these files',
+  Network: 'access the network',
+  Permissions: 'have extra permissions'
 }
 
 function Approval({ prompt, total, onAnswer }: Props<'approval'>) {
   const [open, setOpen] = useState(true)
   const [more, setMore] = useState(false)
   const { subject } = AGENT[useContext(ProviderContext)]
+  const action = ACTION[prompt.toolName]
   const plan = prompt.toolName === 'ExitPlanMode' && prompt.input.plan
   // Em edições a descrição é só o nome do arquivo, que já aparece no diff.
   const description = ['Edit', 'Write'].includes(prompt.toolName) ? undefined : prompt.description
   return (
-    <section className="prompt" aria-label="Pedido de aprovação">
+    <section className="prompt" aria-label={t('Approval request')}>
       <h2>
         <button className="prompt-title" aria-expanded={open} onClick={() => setOpen(!open)}>
           <ShieldQuestionMark />
           <span>
-            O {subject} quer {ACTION[prompt.toolName] ?? `usar ${prompt.toolName}`}
+            {t('{subject} wants to {action}', { subject, action: action ? t(action) : t('use {tool}', { tool: prompt.toolName }) })}
           </span>
-          {total > 1 && <span className="muted">mais {total - 1} à espera</span>}
+          {total > 1 && <span className="muted">{t('{count} more waiting', { count: total - 1 })}</span>}
           <ChevronDown />
         </button>
       </h2>
@@ -71,15 +73,15 @@ function Approval({ prompt, total, onAnswer }: Props<'approval'>) {
             )}
           </div>
           <div className="actions">
-            <button onClick={() => onAnswer({ type: 'deny' })}>Negar</button>
+            <button onClick={() => onAnswer({ type: 'deny' })}>{t('Deny')}</button>
             <button className="primary" onClick={() => onAnswer({ type: 'allow' })}>
-              {plan ? 'Seguir o plano' : 'Permitir'}
+              {plan ? t('Follow the plan') : t('Allow')}
             </button>
             {prompt.sessionGrant && (
               <button
                 className="more"
-                title="Mais opções"
-                aria-label="Mais opções"
+                title={t('More options')}
+                aria-label={t('More options')}
                 aria-expanded={more}
                 onClick={() => setMore(!more)}
               >
@@ -90,10 +92,10 @@ function Approval({ prompt, total, onAnswer }: Props<'approval'>) {
           {more && prompt.sessionGrant && (
             <div className="actions grant">
               <p>
-                Libera <code>{prompt.sessionGrant}</code>
+                {t('Allows')} <code>{prompt.sessionGrant}</code>
               </p>
               <button onClick={() => onAnswer({ type: 'allowSession' })}>
-                Permitir nesta thread
+                {t('Allow in this thread')}
               </button>
             </div>
           )}
@@ -117,7 +119,7 @@ function Questions({ prompt, total, onAnswer }: Props<'question'>) {
   const complete = Object.values(answers).every(Boolean)
 
   return (
-    <section className="prompt" aria-label={`Pergunta do ${subject}`}>
+    <section className="prompt" aria-label={t('Question from {subject}', { subject })}>
       <div className="prompt-questions">
         {prompt.questions.map(({ question, options, multiSelect }) => (
           <fieldset key={question}>
@@ -149,8 +151,8 @@ function Questions({ prompt, total, onAnswer }: Props<'question'>) {
             })}
             <input
               value={other[question] ?? ''}
-              aria-label={`Outra resposta: ${question}`}
-              placeholder="Outra resposta"
+              aria-label={t('Another answer: {question}', { question })}
+              placeholder={t('Another answer')}
               onChange={(event) => {
                 setOther({ ...other, [question]: event.target.value })
                 if (!multiSelect) setPicked({ ...picked, [question]: [] })
@@ -160,14 +162,14 @@ function Questions({ prompt, total, onAnswer }: Props<'question'>) {
         ))}
       </div>
       <div className="actions">
-        {total > 1 && <span className="muted">mais {total - 1} à espera</span>}
-        <button onClick={() => onAnswer({ type: 'deny' })}>Não responder</button>
+        {total > 1 && <span className="muted">{t('{count} more waiting', { count: total - 1 })}</span>}
+        <button onClick={() => onAnswer({ type: 'deny' })}>{t('Skip')}</button>
         <button
           className="primary"
           disabled={!complete}
           onClick={() => onAnswer({ type: 'answers', answers })}
         >
-          Responder
+          {t('Answer')}
         </button>
       </div>
     </section>
