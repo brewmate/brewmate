@@ -559,3 +559,70 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .bots .group { display: flex; align-items: center; justify-content: space-between; }
 .bots .group button { padding: 2px; }
 .bots .group svg { width: 14px; height: 14px; }
+/* As cores servem aos dois temas e são claras o bastante para os olhos pretos. */
+.bot-avatar { flex: none; width: 20px; height: 20px; overflow: visible; }
+.ink-papel { --ink: light-dark(#d8d1c3, #f6f3ec); }
+.ink-barro { --ink: #b98152; }
+.ink-vermelho { --ink: #f0524f; }
+.ink-laranja { --ink: #f5822e; }
+.ink-amarelo { --ink: #f2b632; }
+.ink-erva { --ink: #3fae2a; }
+.ink-menta { --ink: #3dbfa3; }
+.ink-azul { --ink: #4a8dff; }
+.ink-roxo { --ink: #9b72ff; }
+.ink-rosa { --ink: #f364a8; }
+.ink-cinza { --ink: #8e929b; }
+.gaze { transform: translate(var(--look-x, 0), var(--look-y, 0)); }
+.avatar-preview { display: grid; place-items: center; flex: 1; min-height: 172px; }
+.avatar-preview .bot-avatar { width: 148px; height: 148px; transition: scale 260ms var(--ease); }
+.avatar-preview .gaze { transition: transform 140ms ease-out; }
+.avatar-preview .eyes { animation: blink 5s infinite; }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.08); } }
+@starting-style { .avatar-preview .bot-avatar { scale: 0.86; } }
+.avatar-picker { display: flex; flex-direction: column; gap: 16px; }
+.avatar-shapes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.avatar-shapes > * { display: grid; place-items: center; height: 46px; padding: 0; border: 0; border-radius: 11px; }
+.avatar-shapes > :hover { background: var(--hover); }
+.avatar-shapes > button { color: var(--muted); }
+.avatar-shapes > button svg { width: 20px; height: 20px; }
+.avatar-shapes label:has(:checked) { background: var(--selected); }
+.avatar-shapes .bot-avatar { width: 34px; height: 34px; }
+.avatar-colors { display: flex; }
+.avatar-colors label { flex: 1; display: grid; place-items: center; height: 28px; }
+.avatar-colors span { width: 16px; height: 16px; border-radius: 50%; background: var(--ink); }
+.avatar-colors label:hover span { scale: 1.15; }
+.avatar-colors :checked + span { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground); }
+.avatar-picker label { position: relative; }
+.avatar-picker input { position: absolute; inset: 0; margin: 0; opacity: 0; }
+.avatar-picker label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 0; border-radius: 11px; }
+.bot-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; padding: 2px; }
+.bot-row { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 6px 6px; border-color: transparent; border-radius: 10px; background: var(--hover); font-size: 12px; line-height: 16px; }
+.bot-row:hover:not(:disabled), .bot-row.selected { background: var(--selected); }
+.bot-row.selected { border-color: var(--input); }
+.bot-row .truncate { max-width: 100%; }
+.bot-row .bot-avatar { width: 32px; height: 32px; }
+.bot-state { position: absolute; top: 7px; right: 7px; }
+.bot-header { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: var(--column); padding: 0 20px; text-align: center; }
+.row-agent .bot-avatar { width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; }
+.bot-header .bot-avatar { width: 72px; height: 72px; }
+.bot-header h2 { padding: 0; }
+.bot-header p { font-size: 13px; }
+.bot-role { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+.bot-actions { display: flex; gap: 8px; }
+.bot-actions button { display: flex; align-items: center; gap: 6px; }
+.bot-schedules { width: 100%; max-height: 120px; overflow-y: auto; margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; text-align: left; }
+.bot-schedules li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 3px 0; }
+.bot-schedules li .truncate { flex: 1; min-width: 0; }
+.bot-schedules small { color: var(--muted); }
+.bot-schedules li.off { opacity: 0.6; }
+.bot-schedules small.error { flex-basis: 100%; color: var(--error); }
+.project-header > .badge { width: 48px; height: 48px; border-radius: 12px; font-size: 18px; }
+.project-header ul { width: 100%; max-width: 440px; margin: 8px 0 0; padding: 0; list-style: none; }
+.project-header li button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 10px; border: 0; font-size: 13px; text-align: left; }
+.project-header li .truncate { flex: 1; }
+.project-header small { color: var(--muted); font-size: 12px; }
+.draft .bot-question { font-size: 15px; }
+.bot-dialog { width: min(800px, calc(100vw - 40px)); max-height: calc(100vh - 40px); margin: auto; padding: 0; border: 1px solid var(--input); border-radius: 16px; background: var(--card); color: var(--foreground); box-shadow: 0 16px 48px rgb(0 0 0 / 30%); }
+.bot-dialog[open] { display: flex; flex-direction: column; }
+.bot-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.bot-dialog form { display: flex; flex-direction: column; min-height: 0; }
