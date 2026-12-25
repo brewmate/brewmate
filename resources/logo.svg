@@ -1,0 +1,39 @@
+<!-- Fonte do logo: um mate cujo rosto é o prompt do terminal, >_. O logo.png (ícone do Dock) é este desenho em 1024×1024 com viewBox "0 0 1024 1024", que inclui a margem dos ícones do macOS. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 100 824 824">
+  <defs>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <path d="M572 309L622 330" stroke="#000" stroke-width="66" stroke-linecap="round"/>
+    </mask>
+    <!-- Luz de cima: forte no topo, quase some nos lados e volta de leve embaixo. -->
+    <linearGradient id="luz" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="924">
+      <stop stop-color="#fff" stop-opacity=".24"/>
+      <stop offset=".05" stop-color="#fff" stop-opacity=".1"/>
+      <stop offset=".16" stop-color="#fff" stop-opacity=".07"/>
+      <stop offset=".9" stop-color="#fff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".14"/>
+    </linearGradient>
+    <clipPath id="placa"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+    <filter id="suave" filterUnits="userSpaceOnUse" x="60" y="60" width="904" height="904"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#000"/>
+  <g fill="none" stroke="url(#luz)" clip-path="url(#placa)">
+    <rect x="100" y="100" width="824" height="824" rx="186" stroke-width="22" filter="url(#suave)"/>
+    <rect x="102.5" y="102.5" width="819" height="819" rx="183.5" stroke-width="5"/>
+  </g>
+  <g fill="#f6f3ec" transform="translate(518 514) scale(.95) rotate(-6) translate(-504 -520)">
+    <!-- erva -->
+    <path d="M338 412C334 362 352 322 392 312C428 302 446 324 468 342C494 360 520 376 530 412Z" fill="#2f9e1b"/>
+    <!-- bomba e anel -->
+    <path mask="url(#m)" d="M546 420C562 356 584 304 616 262C638 234 664 221 698 210C726 200 752 189 778 184C810 179 821 228 792 239C766 249 738 252 712 258C686 264 668 271 654 290C628 326 606 370 592 420Z"/>
+    <path d="M572 309L622 330" stroke="#f6f3ec" stroke-width="40" stroke-linecap="round"/>
+    <!-- cuia -->
+    <path d="M350 480C450 488 540 486 632 474C644 473 650 480 650 490C652 556 738 592 742 688C746 796 640 852 486 852C334 852 220 804 222 698C224 600 326 560 332 494C333 484 340 479 350 480Z"/>
+    <path d="M314 396C420 384 566 380 672 386C712 390 712 446 674 450C566 462 424 464 316 458C274 454 274 402 314 396Z"/>
+    <!-- rosto: >_ -->
+    <g fill="#000">
+      <path d="M334 604C344 588 360 588 374 598L442 644C458 656 458 674 442 684L372 728C354 738 338 734 332 720C328 708 334 698 346 690L384 664L346 638C332 628 326 618 334 604Z"/>
+      <path d="M514 690C544 684 586 682 622 684C648 688 648 724 622 728C586 732 546 732 514 730C488 726 488 694 514 690Z"/>
+    </g>
+  </g>
+</svg>
