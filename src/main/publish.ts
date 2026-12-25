@@ -1,5 +1,6 @@
 import type { GitState } from '../shared/changes'
 import { git } from './changes'
+import { t } from '../shared/i18n'
 
 const read = (cwd: string, ...args: string[]): Promise<string | undefined> =>
   git(cwd, args).then(
@@ -36,14 +37,14 @@ export async function gitState(cwd: string): Promise<GitState> {
 
 /** Grava tudo o que mudou na pasta; o que estiver preparado fora dela fica de fora. */
 export async function commit(cwd: string, message: string): Promise<void> {
-  if (!message.trim()) throw new Error('Escreva a mensagem do commit.')
+  if (!message.trim()) throw new Error(t('Write the commit message.'))
   await run(cwd, ['add', '--all', '--', '.'])
   await run(cwd, ['commit', '--quiet', '-m', message.trim(), '--', '.'])
 }
 
 export async function push(cwd: string): Promise<void> {
   const { branch, remote } = await gitState(cwd)
-  if (!branch || !remote) throw new Error('Não há um repositório remoto para onde enviar.')
+  if (!branch || !remote) throw new Error(t('There is no remote repository to push to.'))
   await run(cwd, ['push', '--set-upstream', remote, `HEAD:refs/heads/${branch}`])
 }
 
