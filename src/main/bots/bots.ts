@@ -73,7 +73,7 @@ export class Bots {
       }
       if (!Number.isInteger(day) || day < 0 || day > 6) throw new Error(t('Invalid day.'))
       const cwd = input.cwd ?? schedule.cwd
-      this.checkProject(cwd)
+      if (cwd !== '') this.checkProject(cwd)
       const old = previous?.schedules.find((other) => other.id === schedule.id)
       const same =
         old?.enabled &&

@@ -373,6 +373,7 @@ export const pt = {
   'No open pull requests': 'Nenhum pull request aberto',
   'No open threads': 'Nenhuma thread aberta',
   'No parameters': 'Sem parâmetros',
+  'No project': 'Sem projeto',
   'Nobody is working right now': 'Ninguém trabalhando agora',
   'Not a regular file.': 'Não é um arquivo comum.',
   'not completed': 'não concluído',

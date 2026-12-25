@@ -149,7 +149,7 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
                 {t('Scheduled tasks')}
                 <small>{t('They run only while Brewmate is open. If one needs approval, it waits for you.')}</small>
               </span>
-              <button type="button" className="add-schedule" disabled={projects.length === 0} onClick={addSchedule}>
+              <button type="button" className="add-schedule" onClick={addSchedule}>
                 <Plus /> {t('Add')}
               </button>
             </div>
@@ -185,11 +185,11 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
                     value={schedule.time}
                     onChange={(event) => setSchedule(schedule.id, { time: event.target.value })}
                   />
-                  {!draft.cwd && (
+                  {!draft.cwd && projects.length > 0 && (
                     <Select
                       aria-label={t('Task project')}
                       value={schedule.cwd}
-                      options={projectOptions}
+                      options={[{ value: '', label: t('No project') }, ...projectOptions]}
                       onChange={(cwd) => setSchedule(schedule.id, { cwd })}
                     />
                   )}

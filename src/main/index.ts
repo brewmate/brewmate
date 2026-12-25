@@ -114,8 +114,11 @@ async function removeBot(id: string): Promise<boolean> {
 
 /** A execução agendada de uma tarefa, com as mesmas escolhas do bot. */
 async function runSchedule(bot: Bot, { cwd, prompt }: Bot['schedules'][number]): Promise<string> {
-  if (!projects.has(cwd)) throw new Error(t('The project of this task is no longer in the app.'))
   const { provider, model, mode } = bot
+  if (cwd === '') {
+    return conversations.create({ cwd: bots.home(bot.id), provider, model, mode, isolate: false, text: prompt, botId: bot.id })
+  }
+  if (!projects.has(cwd)) throw new Error(t('The project of this task is no longer in the app.'))
   const isolate = (await isolation(cwd)).available
   return conversations.create({ cwd, provider, model, mode, isolate, text: prompt, botId: bot.id })
 }

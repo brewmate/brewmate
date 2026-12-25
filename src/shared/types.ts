@@ -155,7 +155,7 @@ export type Schedule = {
   time: string
   /** 0 é domingo. */
   day: number
-  /** Projeto em que a tarefa roda. */
+  /** Projeto em que a tarefa roda; vazio, ela roda na pasta do próprio bot. */
   cwd: string
   enabled: boolean
   /** O horário mais recente já tratado; o que veio antes não roda mais. */
