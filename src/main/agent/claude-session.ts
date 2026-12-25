@@ -15,6 +15,7 @@ import { agentEnv, findClaude } from './env'
 import { defaultModel, gatewayEnv, type GatewayAccess } from './gateway'
 import { MessageQueue } from './message-queue'
 import { buildPrompt, toPermissionResult } from './permissions'
+import { t } from '../../shared/i18n'
 
 const MAX_RESULT_CHARS = 20_000
 /** Sem Bash: leem sem pedir aprovação e não têm como gravar. */
@@ -70,7 +71,7 @@ export class ClaudeSession extends AgentSession {
     this.setBusy(true)
     if (this.gateway && !access && !this.live) {
       const name = PROVIDER_NAME[this.gateway.id]
-      this.notice('error', `O ${name} não está conectado. Conecte em Configurações, Provedores, e envie de novo.`)
+      this.notice('error', t('{name} is not connected. Connect it in Settings, Providers, and send again.', { name }))
       return this.finishTurn()
     }
     const live = (this.live ??= this.start(access))
@@ -104,7 +105,7 @@ export class ClaudeSession extends AgentSession {
       if (this.live !== live) return
       super.setMode(previous)
       const detail = error instanceof Error ? error.message : String(error)
-      this.notice('info', `Não foi possível trocar o modo.\n${detail}`)
+      this.notice('info', t('Could not change the mode.\n{detail}', { detail }))
     })
   }
 
@@ -125,7 +126,7 @@ export class ClaudeSession extends AgentSession {
         if (this.live !== live) return
         live.model = previous
         const detail = error instanceof Error ? error.message : String(error)
-        this.notice('error', `Não foi possível trocar o modelo.\n${detail}`)
+        this.notice('error', t('Could not change the model.\n{detail}', { detail }))
       })
   }
 
@@ -194,7 +195,7 @@ export class ClaudeSession extends AgentSession {
     // O processo acabou; a próxima mensagem inicia outro e retoma a thread.
     this.live = null
     if (this.isBusy && !this.interrupting) {
-      const detail = [failure || 'O processo do Claude Code terminou.', stderr().trim()]
+      const detail = [failure || t('The Claude Code process ended.'), stderr().trim()]
       this.notice('error', detail.filter(Boolean).join('\n'))
     }
     this.finishTurn()
@@ -233,7 +234,7 @@ export class ClaudeSession extends AgentSession {
         } else if (message.subtype === 'api_retry' && this.gateway && message.error_status === 401) {
           // O Claude Code insistiria por minutos com uma chave que não vale mais.
           const name = PROVIDER_NAME[this.gateway.id]
-          this.notice('error', `O ${name} não aceita mais a chave guardada. Troque em Configurações, Provedores, e envie de novo.`)
+          this.notice('error', t('{name} no longer accepts the saved key. Change it in Settings, Providers, and send again.', { name }))
           this.stop()
         }
         return
@@ -259,7 +260,7 @@ export class ClaudeSession extends AgentSession {
           if (alreadyShown) this.failed = true
           else this.notice('error', text || message.subtype)
         }
-        if (this.interrupting) this.notice('info', 'Interrompido por você.')
+        if (this.interrupting) this.notice('info', t('Interrupted by you.'))
         this.interrupting = false
         if (!message.queued_turn_count) this.finishTurn()
       }
@@ -346,7 +347,7 @@ function resultText(content: unknown): string {
   if (typeof content === 'string') return content
   if (!Array.isArray(content)) return ''
   return content
-    .map((part) => (part?.type === 'text' ? String(part.text) : `[${part?.type ?? 'conteúdo'}]`))
+    .map((part) => (part?.type === 'text' ? String(part.text) : `[${part?.type ?? t('content')}]`))
     .join('\n')
 }
 

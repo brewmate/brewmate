@@ -1,6 +1,7 @@
 // Adaptado do T3 Code (MIT, ver THIRD_PARTY_NOTICES.md).
 import type { CanUseTool, PermissionResult, PermissionUpdate } from '@anthropic-ai/claude-agent-sdk'
 import type { Prompt, PromptAnswer, Question } from '../../shared/types'
+import { t } from '../../shared/i18n'
 
 type Options = Parameters<CanUseTool>[2]
 
@@ -22,11 +23,11 @@ function describeUpdate(update: PermissionUpdate): string {
     case 'setMode':
       // Este modo do Claude Code também libera comandos de arquivo no Bash, não só edições.
       return update.mode === 'acceptEdits'
-        ? 'editar arquivos e rodar mkdir, touch, mv, cp e rm no projeto'
-        : `modo ${update.mode}`
+        ? t('edit files and run mkdir, touch, mv, cp and rm in the project')
+        : t('{mode} mode', { mode: update.mode })
     case 'addDirectories':
     case 'removeDirectories':
-      return `acesso a ${update.directories.join(', ')}`
+      return t('access to {folders}', { folders: update.directories.join(', ') })
   }
 }
 

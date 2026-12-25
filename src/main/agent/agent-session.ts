@@ -10,6 +10,7 @@ import type {
   SessionStatus,
   Usage
 } from '../../shared/types'
+import { t } from '../../shared/i18n'
 
 type PendingPrompt = { prompt: Prompt; settle: (answer: PromptAnswer) => void }
 
@@ -115,13 +116,12 @@ export abstract class AgentSession {
     for (const item of this.items.values()) {
       if (item.kind === 'user') asked = item.text
       if (item.kind !== 'bot' || item.told || !item.text) continue
-      notes.push(`A pessoa pediu: ${asked}\n\n${item.name} respondeu: ${item.text}`)
+      notes.push(t('The person asked: {asked}\n\n{name} answered: {text}', { asked, name: item.name, text: item.text }))
       this.put({ ...item, told: true })
     }
     if (notes.length === 0) return ''
     return (
-      '\n\n<bots>\nAntes desta mensagem, a pessoa falou com outros agentes (bots) nesta mesma pasta. ' +
-      `Eles podem ter mudado arquivos.\n\n${notes.join('\n\n')}\n</bots>`
+      t('\n\n<bots>\nBefore this message, the person talked to other agents (bots) in this same folder. They may have changed files.\n\n{notes}\n</bots>', { notes: notes.join('\n\n') })
     )
   }
 
