@@ -27,6 +27,7 @@ import {
   type Settings
 } from '../shared/types'
 import { ask, dropQuestions, settle } from './ask'
+import { BOT_FILES } from '../shared/bot-files'
 import { Conversations } from './orchestration/conversations'
 import { forgetModels, listCommands, listGatewayModels, listModels } from './provider/models'
 import { currentBranch, isolation } from './git/worktrees'
@@ -193,9 +194,10 @@ function checkMentions(mentions: unknown): asserts mentions is Mention[] | undef
   if (!valid) throw new Error(t('Could not find everything mentioned with @.'))
 }
 
-/** O renderer só indica a thread ou um projeto já confiado, nunca uma pasta qualquer. */
+/** O renderer só indica a thread, um bot ou um projeto já confiado, nunca uma pasta qualquer. */
 function folderOf(place: Place): string {
   if ('id' in place) return conversations.changesSource(place.id).cwd
+  if ('botId' in place) return bots.home(place.botId)
   if (!projects.has(place.cwd)) throw new Error(t('Unknown project: {cwd}', { cwd: place.cwd }))
   return place.cwd
 }
@@ -213,7 +215,8 @@ function showConversation(id: string): void {
 }
 
 function checkCreate(options: CreateOptions): void {
-  if (!projects.has(options.cwd)) throw new Error(t('Unknown project: {cwd}', { cwd: options.cwd }))
+  const alone = options.cwd === '' && options.botId !== undefined
+  if (!alone && !projects.has(options.cwd)) throw new Error(t('Unknown project: {cwd}', { cwd: options.cwd }))
   checkModel(options.model)
   checkProvider(options.provider)
   checkImages(options.images)
@@ -294,7 +297,9 @@ function registerIpc(): void {
   ipcMain.handle('addProject', addProject)
   ipcMain.handle('create', (_event, options: CreateOptions) => {
     checkCreate(options)
-    return conversations.create(options)
+    if (options.cwd !== '') return conversations.create(options)
+    // Sem projeto não há branch nem worktree: o bot trabalha na pasta dele.
+    return conversations.create({ ...options, cwd: bots.home(options.botId!), isolate: false, branch: undefined, worktreeOf: undefined })
   })
   ipcMain.handle('listPulls', () => listPulls(projects.list()))
   ipcMain.handle('readPull', async (_event, ref: PullRef) => (await readPull(ref)).detail)
@@ -424,6 +429,7 @@ if (!app.requestSingleInstanceLock()) {
     applySettings(settings.get())
     bots = new Bots(
       join(data, 'bots'),
+      join(data, BOT_FILES),
       (cwd) => projects.has(cwd),
       (list) => sendEvent({ type: 'bots', bots: list })
     )

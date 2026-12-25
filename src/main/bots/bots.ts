@@ -17,6 +17,7 @@ export class Bots {
 
   constructor(
     private readonly dir: string,
+    private readonly filesDir: string,
     private readonly knowsProject: (cwd: string) => boolean,
     private readonly onChange: (bots: Bot[]) => void
   ) {
@@ -38,6 +39,14 @@ export class Bots {
 
   get(id: string): Bot | undefined {
     return this.bots.get(id)
+  }
+
+  /** A pasta do próprio bot, para conversar e trabalhar sem projeto. Fica mesmo que ele seja apagado. */
+  home(id: string): string {
+    if (!this.bots.has(id)) throw new Error(t('This bot no longer exists.'))
+    const folder = join(this.filesDir, id)
+    mkdirSync(folder, { recursive: true })
+    return folder
   }
 
   /** Valida o que veio da tela; uma tarefa nova ou alterada só conta a partir de agora. */

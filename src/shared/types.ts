@@ -253,6 +253,7 @@ export type Mention =
   | { kind: 'project'; cwd: string }
 
 export type CreateOptions = {
+  /** Vazio numa thread com um bot e sem projeto: ele trabalha na pasta dele. */
   cwd: string
   provider: Provider
   text: string
@@ -271,8 +272,8 @@ export type CreateOptions = {
 
 export type SlashCommand = { name: string; description: string; hint: string }
 
-/** Uma thread ou, antes de ela existir, um projeto. */
-export type Place = { id: string } | { cwd: string }
+/** Uma thread ou, antes de ela existir, um projeto ou a pasta de um bot. */
+export type Place = { id: string } | { cwd: string } | { botId: string }
 
 export type ModelOption = {
   value: string

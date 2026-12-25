@@ -81,4 +81,5 @@ the app would open without the existing threads.
 | `gateways.json` | Encrypted API keys |
 | `conversations/` | One JSON file per thread |
 | `bots/` | One folder per bot, with `bot.json` and `MEMORY.md` |
+| `bot-files/` | Where each bot works in threads without a project. Kept when the bot is deleted |
 | `worktrees/` | Worktrees created for threads |
