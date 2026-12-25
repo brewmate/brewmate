@@ -12,13 +12,24 @@ type Drawing = {
 }
 
 /** Uma volta em que o raio varia com o ângulo: flor, sol e estrela saem daqui. */
-function around(radius: (angle: number) => number, steps = 120): string {
+function around(radius: (angle: number) => number, steps = 240): string {
   const points = Array.from({ length: steps }, (_, step) => {
     const angle = (step / steps) * Math.PI * 2 - Math.PI / 2
     const r = radius(angle + Math.PI / 2)
     return `${(50 + r * Math.cos(angle)).toFixed(1)} ${(50 + r * Math.sin(angle)).toFixed(1)}`
   })
   return `M${points.join('L')}Z`
+}
+
+/** Um polígono de cantos macios: em cada um, a curva começa no meio do caminho até o vizinho. */
+function rounded(points: [number, number][], softness = 0.36): string {
+  const toward = ([x, y]: [number, number], [a, b]: [number, number]) =>
+    `${(x + (a - x) * softness).toFixed(1)} ${(y + (b - y) * softness).toFixed(1)}`
+  const corners = points.map((point, index) => {
+    const [before, after] = [points.at(index - 1)!, points[(index + 1) % points.length]!]
+    return `${toward(point, before)}Q${point.join(' ')} ${toward(point, after)}`
+  })
+  return `M${corners.join('L')}Z`
 }
 
 const DRAWINGS: Record<Avatar['shape'], Drawing> = {
@@ -34,40 +45,40 @@ const DRAWINGS: Record<Avatar['shape'], Drawing> = {
     face: [50, 69]
   },
   folha: {
-    body: 'M86 12C90 44 84 88 44 88C22 88 12 72 14 56C18 26 52 12 86 12Z',
-    round: 6,
-    lines: 'M26 78L10 92',
-    face: [50, 54]
+    body: 'M80 13C87 13 88 14 88 21C88 56 80 88 46 88C24 88 13 73 14 57C17 28 48 13 80 13Z',
+    round: 5,
+    lines: 'M27 77L12 91',
+    face: [51, 53]
   },
   gota: {
-    body: 'M50 8C58 24 82 42 82 62C82 81 68 92 50 92C32 92 18 81 18 62C18 42 42 24 50 8Z',
-    round: 6,
-    face: [50, 63]
+    body: 'M43 14C46 7 54 7 57 14C64 30 84 44 84 63C84 81 69 92 50 92C31 92 16 81 16 63C16 44 36 30 43 14Z',
+    round: 3,
+    face: [50, 62]
   },
-  sol: { body: around((a) => 40 + 5.5 * Math.cos(a * 12)), round: 3, face: [50, 50] },
+  sol: { body: around((a) => 43 + 3.4 * Math.cos(a * 12)), round: 2, face: [50, 50] },
   nuvem: {
-    body: 'M26 80C12 80 6 70 8 60C10 51 17 47 24 47C24 30 36 20 50 20C63 20 72 28 75 40C87 40 94 49 94 60C94 72 86 80 74 80Z',
-    round: 4,
-    face: [50, 57]
+    body: 'M27 81C13 81 5 72 6 60C7 50 14 44 22 44C27 44 28 42 29 38C32 26 40 19 51 19C62 19 70 26 73 35C75 40 76 41 80 42C89 44 95 51 95 61C95 73 86 81 74 81Z',
+    round: 3,
+    face: [50, 56]
   },
-  flor: { body: around((a) => 36 + 9 * Math.abs(Math.cos(a * 2.5))), round: 5, face: [50, 50] },
+  flor: { body: around((a) => 42.5 + 4.6 * Math.cos(a * 6) - 0.7 * Math.cos(a * 12)), round: 2, face: [50, 50] },
   cogumelo: {
     body: 'M50 9C74 9 91 26 91 44C91 56 82 60 66 60H34C18 60 9 56 9 44C9 26 26 9 50 9ZM36 58H64C62 70 66 76 68 82C70 89 65 92 50 92C35 92 30 89 32 82C34 76 38 70 36 58Z',
     round: 4,
     face: [50, 39]
   },
-  estrela: { body: around((a) => 34 + 9 * Math.cos(a * 5)), round: 10, face: [50, 51] },
+  estrela: { body: around((a) => 39.5 + 8.6 * Math.cos(a * 5) + 1.4 * Math.cos(a * 10)), round: 2, face: [50, 52] },
   pedra: {
     body: 'M30 18C46 8 74 12 84 28C94 44 92 70 78 82C62 94 32 92 18 78C6 64 12 30 30 18Z',
     round: 2,
     face: [50, 51]
   },
-  favo: { body: 'M50 14L81 32V68L50 86L19 68V32Z', round: 15, face: [50, 50] },
+  favo: { body: rounded([[50, 5], [89, 28], [89, 72], [50, 95], [11, 72], [11, 28]]), round: 2, face: [50, 50] },
   chaleira: {
-    body: 'M30 38H66C76 38 80 50 80 64C80 80 76 88 66 88H30C20 88 16 80 16 64C16 50 20 38 30 38ZM76 56L92 40L95 44L80 74Z',
-    round: 6,
-    lines: 'M28 36C28 10 68 10 68 36',
-    face: [47, 63]
+    body: 'M34 38H62C76 38 81 52 81 66C81 82 76 90 62 90H34C20 90 15 82 15 66C15 52 20 38 34 38ZM74 62C83 60 84 49 91 42C95 40 98 43 96 48C90 60 90 76 76 81Z',
+    round: 3,
+    lines: 'M29 40C29 8 67 8 67 40',
+    face: [47, 64]
   },
   bergamota: {
     body: 'M50 26C74 22 90 38 90 58C90 78 72 91 50 91C28 91 10 78 10 58C10 38 26 22 50 26ZM51 25C52 12 64 6 78 9C76 21 64 27 51 25Z',
@@ -75,10 +86,10 @@ const DRAWINGS: Record<Avatar['shape'], Drawing> = {
     face: [50, 59]
   },
   cacto: {
-    body: 'M27 92V34C27 2 73 2 73 34V92Z',
-    round: 4,
-    lines: 'M27 72H20Q12 72 12 64V54M73 64H80Q88 64 88 56V44',
-    face: [50, 42, 0.92]
+    body: 'M26 78V34C26 2 74 2 74 34V78C74 88 69 92 60 92H40C31 92 26 88 26 78Z',
+    round: 2,
+    lines: 'M27 73H21Q11 73 11 63V55M73 64H79Q89 64 89 54V45',
+    face: [50, 42, 0.95]
   }
 }
 
