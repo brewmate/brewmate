@@ -4,32 +4,29 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-catalogs:
-  default:
-    '@anthropic-ai/claude-agent-sdk':
-      specifier: ^0.3.357
-      version: 0.3.357
-    node-pty:
-      specifier: 1.1.0
-      version: 1.1.0
-
 importers:
 
   .:
     dependencies:
       '@anthropic-ai/claude-agent-sdk':
-        specifier: 'catalog:'
+        specifier: ^0.3.357
         version: 0.3.357(@anthropic-ai/sdk@1.25.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(zod@4.6.7))(zod@4.6.7)
+      '@anthropic-ai/sdk':
+        specifier: ^1.25.0
+        version: 1.25.0(zod@4.6.7)
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.3
+        version: 1.32.3(zod@4.6.7)
       node-pty:
-        specifier: 'catalog:'
+        specifier: 1.1.0
         version: 1.1.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@brewmate/contracts':
         specifier: workspace:*
         version: link:packages/contracts
-      '@brewmate/server':
-        specifier: workspace:*
-        version: link:apps/server
       '@brewmate/shared':
         specifier: workspace:*
         version: link:packages/shared
@@ -51,30 +48,6 @@ importers:
       vite:
         specifier: ^8.4.5
         version: 8.4.5(@types/node@26.6.12)
-
-  apps/server:
-    dependencies:
-      '@anthropic-ai/claude-agent-sdk':
-        specifier: 'catalog:'
-        version: 0.3.357(@anthropic-ai/sdk@1.25.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(zod@4.6.7))(zod@4.6.7)
-      '@anthropic-ai/sdk':
-        specifier: ^1.25.0
-        version: 1.25.0(zod@4.6.7)
-      '@brewmate/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@brewmate/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
-      '@modelcontextprotocol/sdk':
-        specifier: ^1.32.3
-        version: 1.32.3(zod@4.6.7)
-      node-pty:
-        specifier: 'catalog:'
-        version: 1.1.0
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
 
   apps/web:
     dependencies:

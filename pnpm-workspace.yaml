@@ -1,10 +1,6 @@
 packages:
   - apps/*
   - packages/*
-# O servidor usa estes pacotes, e o app desktop precisa deles instalados ao lado do código compilado.
-catalog:
-  "@anthropic-ai/claude-agent-sdk": ^0.3.357
-  node-pty: 1.1.0
 allowBuilds:
   electron: true
   esbuild: true
