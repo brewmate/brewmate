@@ -95,6 +95,11 @@ export type ThreadResponse = {
 
 export type AccountResponse = { account: { type: string } | null; requiresOpenaiAuth: boolean }
 
+/** O que o app usa de cada modelo de `model/list`. */
+export type ListedModel = { model: string; displayName: string; description: string; hidden: boolean; isDefault: boolean }
+export type ModelListResponse = { data: ListedModel[]; nextCursor: string | null }
+export type ConfigResponse = { config: { model: string | null } }
+
 export type CommandDecision = 'accept' | 'acceptForSession' | 'decline' | 'cancel'
 
 export type CommandApprovalParams = {

@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import type { ChatItem, ImageAttachment, PromptAnswer } from '../../shared/types'
 import { AgentSession } from './agent-session'
-import { AppServer } from './codex/app-server'
+import type { AppServer } from './codex/app-server'
+import { HANDSHAKE_MS, initialize, startCodex } from './codex/connect'
 import { editsInside } from './codex/edits'
-import { findCodex } from './codex/find-codex'
 import type {
   AccountResponse,
   FileChangeApprovalParams,
@@ -16,11 +16,9 @@ import type {
   TurnError
 } from './codex/protocol'
 import { buildAsk, patchInput, type Known } from './codex/requests'
-import { agentEnv } from '../process/env'
 import { t, type Label } from '../../shared/i18n'
 
 const MAX_RESULT_CHARS = 20_000
-const HANDSHAKE_MS = 30_000
 const INTERRUPT_MS = 8_000
 const LOGIN_HINT: Label =
   'You are not signed in to Codex. Run `codex login` in the Terminal and send the message again.'
@@ -164,15 +162,8 @@ export class CodexSession extends AgentSession {
   }
 
   private start(): Live {
-    const env = agentEnv()
-    const command = findCodex(env)
-    if (!command) {
-      throw new Error(
-        t('Could not find the Codex CLI. Install it with `npm install -g @openai/codex`, run `codex login` in the Terminal and send the message again.')
-      )
-    }
     if (!existsSync(this.cwd)) throw new Error(t('The folder {cwd} no longer exists.', { cwd: this.cwd }))
-    const server: AppServer = new AppServer(command, this.cwd, env, {
+    const server: AppServer = startCodex(this.cwd, {
       notification: (method, params) => {
         if (this.live?.server === server) this.handle({ method, params } as Notification)
       },
@@ -202,16 +193,7 @@ export class CodexSession extends AgentSession {
   }
 
   private async handshake(server: AppServer): Promise<void> {
-    await server.request(
-      'initialize',
-      {
-        clientInfo: { name: 'brewmate', title: 'Brewmate', version: '0.0.1' },
-        // Sem isto o pedido de aprovação não diz quais respostas o Codex oferece.
-        capabilities: { experimentalApi: true, requestAttestation: false }
-      },
-      HANDSHAKE_MS
-    )
-    server.notify('initialized')
+    await initialize(server)
     const account = await server.request<AccountResponse>('account/read', {}, HANDSHAKE_MS)
     if (!account.account && account.requiresOpenaiAuth) throw new Error(t(LOGIN_HINT))
     await this.openThread(server)

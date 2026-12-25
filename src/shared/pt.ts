@@ -546,6 +546,7 @@ export const pt = {
   'The MCP server "{serverName}" asked for data that Brewmate cannot collect yet.': 'O servidor MCP "{serverName}" pediu dados que o Brewmate ainda não sabe coletar.',
   'The memory is empty.': 'A memória está vazia.',
   'The model set in your Claude Code': 'O modelo configurado no seu Claude Code',
+  'The model set in your Codex': 'O modelo configurado no seu Codex',
   'The model set in your Grok': 'O modelo configurado no seu Grok',
   'The ones you open and the ones that ask for your review appear here.': 'Os que você abrir e os que pedirem a sua revisão aparecem aqui.',
   'the permissions above, {scope}': 'as permissões acima, {scope}',

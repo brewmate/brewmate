@@ -3,7 +3,9 @@ import { query, type Query, type SDKUserMessage, type SettingSource } from '@ant
 import { engineOf, type Engine, type ModelOption, type Provider, type SlashCommand } from '../../shared/types'
 import { agentEnv, findClaude } from '../process/env'
 import { gatewayModels, type GatewayAccess } from './gateway'
+import { defaultModel, initialize as initializeCodex, readModels, startCodex } from './codex/connect'
 import { initialize, startGrok } from './grok/connect'
+import type { AppServer } from './codex/app-server'
 import { MessageQueue } from './message-queue'
 import { t } from '../../shared/i18n'
 
@@ -36,8 +38,31 @@ function cached(key: Provider | GatewayAccess, load: () => Promise<ModelOption[]
 
 const MODELS: Record<Engine, () => Promise<ModelOption[]>> = {
   claude: claudeModels,
-  codex: async () => [],
+  codex: codexModels,
   grok: grokModels
+}
+
+/** Abre o Codex só para listar: não há thread, então nada é gasto. */
+async function codexModels(): Promise<ModelOption[]> {
+  const cwd = tmpdir()
+  const server: AppServer = startCodex(cwd, {
+    notification: () => {},
+    request: (id) => server.reject(id, 'Unsupported request.'),
+    exit: () => {}
+  })
+  try {
+    await initializeCodex(server)
+    const models = (await readModels(server)).filter(({ hidden }) => !hidden)
+    if (models.length === 0) return []
+    // Sem saber o padrão, a lista ainda serve.
+    const resolved = await defaultModel(server, cwd, models).catch(() => undefined)
+    return [
+      { value: 'default', label: t('Default'), description: t('The model set in your Codex'), resolved },
+      ...models.map(({ model, displayName, description }) => ({ value: model, label: displayName || model, description, resolved: model }))
+    ]
+  } finally {
+    server.close()
+  }
 }
 
 /** Abre o Grok só até ele se apresentar: não há sessão, então nada é gasto. */
