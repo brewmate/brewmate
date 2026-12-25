@@ -36,6 +36,8 @@ import { locale, t } from '../../../../shared/i18n'
 import { useLanguage } from '../../i18n/useLanguage'
 
 type Props = {
+  /** Escondida, ela continua montada: volta com a mesma busca e rolagem, sem refazer as entradas. */
+  hidden: boolean
   conversations: Summary[]
   bots: Bot[]
   /** Bot cuja tela está aberta. */
@@ -119,7 +121,7 @@ export const Sidebar = memo(function Sidebar(props: Props) {
   )
 
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" inert={props.hidden}>
       <div className="topbar sidebar-top">
         <button className="icon" title={t('Hide sidebar (⌘B)')} onClick={props.onCollapse}>
           <PanelLeft />

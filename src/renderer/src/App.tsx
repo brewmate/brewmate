@@ -399,23 +399,22 @@ export function App() {
           onClose={() => setPalette(false)}
         />
       )}
-      {sidebar && (
-        <Sidebar
-          {...sidebarHandlers}
-          conversations={conversations}
-          bots={bots}
-          botId={summary || inbox || reviewing ? undefined : draftBot}
-          projects={projects}
-          projectOpen={summary || inbox || reviewing || !withProject ? undefined : cwd}
-          inbox={inbox && !summary}
-          pulls={reviewing && !summary}
-          pullsWaiting={pulls.pulls?.filter((pull) => ['act', 'asked'].includes(groupOf(pull))).length ?? 0}
-          settings={configuring}
-          openId={openId}
-          unread={state.unread}
-          actions={threadActions}
-        />
-      )}
+      <Sidebar
+        {...sidebarHandlers}
+        hidden={!sidebar}
+        conversations={conversations}
+        bots={bots}
+        botId={summary || inbox || reviewing ? undefined : draftBot}
+        projects={projects}
+        projectOpen={summary || inbox || reviewing || !withProject ? undefined : cwd}
+        inbox={inbox && !summary}
+        pulls={reviewing && !summary}
+        pullsWaiting={pulls.pulls?.filter((pull) => ['act', 'asked'].includes(groupOf(pull))).length ?? 0}
+        settings={configuring}
+        openId={openId}
+        unread={state.unread}
+        actions={threadActions}
+      />
       <main className={`${configuring ? 'configuring' : ''} ${summary && details !== 'closed' ? 'with-details' : ''}`}>
         {settings.background && (!reviewing || summary || configuring) && <Landscape place={summary || configuring ? 'quiet' : inbox && needsYou(conversations).length > 0 ? 'low' : undefined} />}
         <header className={`topbar ${sidebar ? '' : 'inset'}`}>
