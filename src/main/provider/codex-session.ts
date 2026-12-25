@@ -16,7 +16,7 @@ import type {
   TurnError
 } from './codex/protocol'
 import { buildAsk, patchInput, type Known } from './codex/requests'
-import { agentEnv } from '../agent/env'
+import { agentEnv } from '../process/env'
 import { t, type Label } from '../../shared/i18n'
 
 const MAX_RESULT_CHARS = 20_000

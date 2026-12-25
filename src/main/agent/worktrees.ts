@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import { mkdir, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import type { Isolation } from '../../shared/types'
-import { agentEnv } from './env'
+import { agentEnv } from '../process/env'
 import { t } from '../../shared/i18n'
 
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024

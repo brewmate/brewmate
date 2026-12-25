@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import * as pty from 'node-pty'
 import type { TerminalEvent, TerminalSnapshot } from '../shared/types'
-import { agentEnv } from './agent/env'
+import { agentEnv } from './process/env'
 
 const MAX_BUFFER = 200_000
 /** Intervalo mínimo entre envios à tela: um comando que imprime muito chega em milhares de pedaços. */

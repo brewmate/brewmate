@@ -11,7 +11,7 @@ import {
 } from '@anthropic-ai/claude-agent-sdk'
 import { PROVIDER_NAME, type ConversationEvent, type Gateway, type ImageAttachment, type Limit, type Mode, type Usage } from '../../shared/types'
 import { AgentSession, type SavedSession } from './agent-session'
-import { agentEnv, findClaude } from '../agent/env'
+import { agentEnv, findClaude } from '../process/env'
 import { defaultModel, gatewayEnv, type GatewayAccess } from './gateway'
 import { MessageQueue } from './message-queue'
 import { buildPrompt, toPermissionResult } from './permissions'

@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { lstat, readFile, readlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Changes, DiffLine, FileChange, FileDiff, FileStatus } from '../shared/changes'
-import { agentEnv } from './agent/env'
+import { agentEnv } from './process/env'
 import { t } from '../shared/i18n'
 
 const MAX_FILES = 500
