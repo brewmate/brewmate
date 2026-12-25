@@ -451,3 +451,42 @@ button.file[aria-expanded='true'] > .chevron { transform: rotate(90deg); }
 .changed-card li > span { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .changed-card small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
 
+.picker { position: relative; min-width: 0; }
+.picker.left { flex: none; }
+button.picker-button { display: flex; align-items: center; gap: 6px; max-width: 100%; border: 0; }
+.picker.left .picker-menu { right: auto; left: 0; transform-origin: bottom left; }
+.option-text { flex: 1; white-space: normal; }
+.composer-footer > .picker.left:first-child { margin-left: -10px; }
+.mode-edits, .mode-auto { color: var(--attention); }
+.mode-plan { color: var(--info); }
+.picker-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 2; width: 300px; overflow-y: auto; padding: 4px; border: 1px solid var(--input); border-radius: 12px; background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 20%); }
+.picker-menu button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; border: 0; padding: 6px 10px; text-align: left; line-height: 1.4; }
+.picker-menu button:focus-visible { background: var(--hover); }
+.picker-menu small { display: block; color: var(--muted); font-size: 11px; }
+.picker-menu p { padding: 6px 10px; color: var(--muted); font-size: 12px; }
+
+.select { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 5px 9px; background: var(--card); font-size: 13px; text-align: left; }
+.select > svg { color: var(--muted); }
+.select:disabled > svg { display: none; }
+.select:active:not(:disabled) { scale: none; }
+/* Presa ao botão na camada do topo; vira para cima ou para o outro lado quando falta espaço. */
+.select-list { position: fixed; inset: auto; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; width: max-content; min-width: anchor-size(width); max-width: min(320px, calc(100vw - 16px)); max-height: min(320px, 45vh - 12px); margin: 4px 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--input); border-radius: 12px; background: var(--card); color: var(--foreground); box-shadow: 0 8px 24px rgb(0 0 0 / 20%); font-size: 13px; font-weight: 400; line-height: 1.4; text-align: left; text-wrap: wrap; cursor: default; user-select: none; }
+.select-list.right { position-area: block-end span-inline-start; }
+.select-group { padding: 8px 10px 3px; color: var(--muted); font-size: 12px; }
+.select-option { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; }
+.select-option[data-active] { background: var(--selected); }
+.select-icon { flex: none; display: grid; place-items: center; width: 20px; color: var(--muted); }
+.select-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.select-text small { color: var(--muted); font-size: 12px; }
+
+.menu { position: fixed; inset: auto; min-width: 220px; max-height: calc(100vh - 16px); margin: 0; padding: 4px; overflow-y: auto; border: 1px solid var(--input); border-radius: 12px; background: var(--card); color: var(--foreground); box-shadow: 0 8px 24px rgb(0 0 0 / 20%); font-size: 13px; line-height: 1.4; outline: none; cursor: default; user-select: none; }
+/* Ao lado do item que o abre, com o primeiro item na mesma linha. */
+.submenu { position-area: inline-end span-block-end; position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block; min-width: 180px; margin: -5px 2px; }
+.menu-item { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; padding: 5px 10px; border: 0; text-align: left; white-space: nowrap; transition: none; }
+.menu-item:is(:focus, [aria-expanded='true']) { background: var(--selected); outline: none; }
+.menu-item:hover:not(:disabled, :focus, [aria-expanded='true']) { background: none; }
+.menu-item:active:not(:disabled) { scale: none; }
+.menu-item:disabled { color: var(--muted); opacity: 0.6; }
+.menu-item > svg { color: var(--muted); }
+.menu hr { margin: 4px 10px; border: 0; border-top: 1px solid var(--border); }
+
