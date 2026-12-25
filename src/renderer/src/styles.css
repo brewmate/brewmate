@@ -311,3 +311,14 @@ button.attach { flex: none; padding: 8px; }
 .thumbs { margin: 4px 0 6px; }
 .thumbs:last-child { margin-bottom: 4px; }
 .thumbs img { max-width: 160px; max-height: 120px; border-radius: 10px; }
+.suggestions { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 2; max-height: min(320px, 45vh); overflow-y: auto; padding: 4px; border: 1px solid var(--input); border-radius: 12px; background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 20%); font-size: 13px; }
+.suggestions ul { margin: 0; padding: 0; list-style: none; }
+.suggestions li { display: flex; align-items: baseline; gap: 10px; padding: 5px 10px; border-radius: 8px; }
+.suggestions li[aria-selected='true'] { background: var(--selected); }
+.suggestions li:has(> :is(svg, .badge, .bot-avatar)) { align-items: center; }
+.suggestions li > svg { width: 17px; color: var(--muted); }
+.suggestions li > .bot-avatar { width: 18px; height: 18px; }
+.suggestions li > span:not(.badge, .bot-avatar) { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggestions small { color: var(--muted); font-size: 12px; }
+.suggestions p { padding: 5px 10px; color: var(--muted); }
+.composer-input { display: flex; align-items: flex-end; gap: 4px; padding: 6px 8px; }
