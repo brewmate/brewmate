@@ -69,6 +69,8 @@ export function Menu({ label, at, items, onPick, onClose }: Props) {
   }
   return (
     <div
+      // Sem caixa própria: abrir o menu não empurra nada em volta.
+      style={{ display: 'contents' }}
       onContextMenu={(event) => {
         event.preventDefault()
         event.stopPropagation()
