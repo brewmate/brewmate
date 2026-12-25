@@ -22,14 +22,12 @@
     "typecheck": "tsc --noEmit && pnpm -r typecheck"
   },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.3.357",
-    "@anthropic-ai/sdk": "^1.25.0",
-    "@modelcontextprotocol/sdk": "^1.32.3",
-    "node-pty": "1.1.0",
-    "zod": "^4.6.7"
+    "@anthropic-ai/claude-agent-sdk": "catalog:",
+    "node-pty": "catalog:"
   },
   "devDependencies": {
     "@brewmate/contracts": "workspace:*",
+    "@brewmate/server": "workspace:*",
     "@brewmate/shared": "workspace:*",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-react": "^6.4.0",
