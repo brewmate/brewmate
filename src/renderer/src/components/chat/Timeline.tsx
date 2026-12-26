@@ -1,10 +1,11 @@
-import { ChevronRight, ListChecks } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ChatItem, Conversation } from '../../../../shared/types'
 import { ChangedFilesCard } from './ChangedFilesCard'
 import { describeSteps } from '../../lib/steps'
 import { duration } from '../../lib/format'
 import { Item } from './Item'
+import { Matrix } from '../ui/Matrix'
 import { t } from '../../../../shared/i18n'
 import { useLanguage } from '../../i18n/useLanguage'
 
@@ -95,7 +96,7 @@ function Steps({ tools }: { tools: Tool[] }) {
       {finished.length > 0 && (
         <details className="steps">
           <summary>
-            <ListChecks />
+            <Matrix mark="done" />
             <span className="truncate">{describeSteps(finished)}</span>
             <ChevronRight className="chevron" />
           </summary>

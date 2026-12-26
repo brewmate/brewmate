@@ -1,4 +1,4 @@
-import { ChevronRight, CircleAlert, FilePen, FileText, Globe, Info, ListTodo, MessageCircleQuestionMark, Search, SquareTerminal, Wrench } from 'lucide-react'
+import { ChevronRight, CircleAlert, Info } from 'lucide-react'
 import { memo, useContext, useState, type ReactNode } from 'react'
 import type { ChatItem } from '../../../../shared/types'
 import { avatarOf } from '../../../../shared/avatar'
@@ -6,46 +6,10 @@ import { BotAvatar } from '../bots/BotAvatar'
 import { Matrix } from '../ui/Matrix'
 import { Prose } from './Prose'
 import { ToolInput, ToolSummary } from './ToolInput'
+import { markOf, TOOL_LABEL } from '../../lib/tools'
 import { Workspace } from '../../state/workspace'
-import { t, type Label } from '../../../../shared/i18n'
+import { t } from '../../../../shared/i18n'
 import { useLanguage } from '../../i18n/useLanguage'
-
-type ToolStatus = Extract<ChatItem, { kind: 'tool' }>['status']
-
-const verb = (running: Label, done: Label, error: Label): Record<ToolStatus, Label> => ({ running, done, error })
-const EDIT = verb('Editing', 'Edited', 'Edit')
-const SEARCH = verb('Searching', 'Searched', 'Search')
-
-/** O que cada ferramenta faz; as outras aparecem com o próprio nome. */
-const TOOL_LABEL: Record<string, Record<ToolStatus, Label>> = {
-  Bash: verb('Running', 'Ran', 'Run'),
-  Edit: EDIT,
-  NotebookEdit: EDIT,
-  Patch: EDIT,
-  Write: verb('Writing', 'Wrote', 'Write'),
-  Read: verb('Reading', 'Read|past', 'Read'),
-  Grep: SEARCH,
-  Glob: SEARCH,
-  WebSearch: verb('Searching the web', 'Searched the web', 'Search the web'),
-  WebFetch: verb('Opening', 'Opened', 'Open'),
-  ExitPlanMode: verb('Proposing a plan', 'Proposed a plan', 'Propose a plan'),
-  AskUserQuestion: verb('Asking', 'Asked', 'Ask')
-}
-
-const TOOL_ICON: Record<string, typeof Wrench> = {
-  Bash: SquareTerminal,
-  Edit: FilePen,
-  NotebookEdit: FilePen,
-  Write: FilePen,
-  Patch: FilePen,
-  Read: FileText,
-  Grep: Search,
-  Glob: Search,
-  WebFetch: Globe,
-  WebSearch: Globe,
-  ExitPlanMode: ListTodo,
-  AskUserQuestion: MessageCircleQuestionMark
-}
 
 export const Item = memo(function Item({ item }: { item: ChatItem }) {
   useLanguage()
@@ -76,12 +40,11 @@ export const Item = memo(function Item({ item }: { item: ChatItem }) {
     case 'worked':
       return null
     case 'tool': {
-      const Icon = TOOL_ICON[item.name] ?? Wrench
       const label = TOOL_LABEL[item.name]?.[item.status]
       return (
         <details className={`tool ${item.status} ${item.parentId ? 'nested' : ''}`}>
           <summary>
-            {item.status === 'running' ? <Matrix /> : <Icon />}
+            <Matrix mark={item.status === 'error' ? 'failed' : markOf(item.name)} still={item.status !== 'running'} />
             <span className="tool-name">{label ? t(label) : item.name}</span>
             <ToolSummary input={item.input} />
             {item.status === 'running' && <span className="visually-hidden">{t('in progress')}</span>}
