@@ -32,7 +32,7 @@ import { PromptCard } from './components/chat/PromptCard'
 import { Questions } from './components/chat/Questions'
 import { Select } from './components/ui/Select'
 import { SettingsPage } from './components/settings/SettingsPage'
-import { Sidebar } from './components/sidebar/Sidebar'
+import { rowState, Sidebar } from './components/sidebar/Sidebar'
 import { initialState, reduce, type Action } from './state/state'
 import { Timeline } from './components/chat/Timeline'
 import { useChanges } from './hooks/useChanges'
@@ -349,6 +349,8 @@ export function App() {
   if (!ready) return null
   /** A tela aberta é a do bot que está sendo editado. */
   const onBotScreen = !openId && !inbox && !reviewing && draftBot === editing
+  /** Com a barra lateral fechada, o botão dela diz quantas threads terminaram ou esperam a pessoa. */
+  const calling = conversations.filter((thread) => !thread.archived && !thread.snoozedUntil && ['waiting', 'failed', 'done'].includes(rowState(thread, state.unread.has(thread.id))[0])).length
   const recent = newest(conversations.filter(({ archived }) => !archived)).slice(0, 8)
 
   const mod = IS_MAC ? '⌘' : 'Ctrl+'
@@ -435,8 +437,9 @@ export function App() {
         {settings.background && (!reviewing || summary || configuring) && <Landscape place={summary || configuring ? 'quiet' : inbox && needsYou(conversations).length > 0 ? 'low' : undefined} />}
         <header className={`topbar ${sidebar ? '' : 'inset'}`}>
           {!sidebar && (
-            <button className="icon" title={t('Show sidebar (⌘B)')} onClick={() => setSidebar(true)}>
+            <button className="icon show-sidebar" title={t('Show sidebar (⌘B)')} onClick={() => setSidebar(true)}>
               <PanelLeft />
+              {calling > 0 && <span>{calling}</span>}
             </button>
           )}
           {configuring && (

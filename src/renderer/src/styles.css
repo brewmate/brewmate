@@ -685,7 +685,8 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .sidebar-footer { flex: none; display: flex; gap: 4px; padding: 6px 10px 10px; }
 .sidebar-footer .icon { align-items: center; gap: 5px; }
 .sidebar-footer .icon[aria-current] { background: var(--selected); color: var(--foreground); }
-.sidebar-footer span { font-size: 11.5px; line-height: 16px; font-variant-numeric: tabular-nums; }
+:is(.sidebar-footer, .show-sidebar) span { font-size: 11.5px; line-height: 16px; font-variant-numeric: tabular-nums; }
+button.show-sidebar { align-items: center; gap: 5px; }
 
 /* O que está por baixo continua montado, mas fora da vista e do teclado. */
 /* Classes em vez de `main:has(…)`: com `:has`, cada letra que chega reavaliava a thread inteira. */
