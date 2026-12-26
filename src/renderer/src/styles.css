@@ -587,14 +587,10 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .ink-rosa { --ink: #f0107c; --ink-low: #ff86c4; }
 .ink-cinza { --ink: #636a7b; --ink-low: #b9c1d0; }
 .eye-shade { fill: var(--ink); filter: brightness(0.55); opacity: 0.45; }
-/* Nas miniaturas, a borda de luz e a sombra só borrariam o desenho. */
+/* Nas miniaturas, a borda de luz só borraria o desenho. */
 :is(.row-agent, .suggestions) .bot-avatar .body { filter: none; }
-/* A luz no chão é de quem está solto na tela; numa linha de texto, cairia sobre o que vem embaixo. */
-.pool { display: none; }
-:is(.bot-row, .bot-header, .avatar-preview) .pool { display: block; }
-.figure, .pool { transform-origin: 50px 107px; transition: transform 260ms var(--ease), opacity 260ms var(--ease); }
+.figure { transition: transform 260ms var(--ease); }
 .bot-row:hover .figure { transform: translateY(-5px); }
-.bot-row:hover .pool { transform: scale(0.8); opacity: 0.7; }
 .gaze { transform: translate(var(--look-x, 0), var(--look-y, 0)); }
 .avatar-preview { display: grid; place-items: center; flex: 1; min-height: 172px; }
 .avatar-preview .bot-avatar { width: 148px; height: 148px; transition: scale 260ms var(--ease); }

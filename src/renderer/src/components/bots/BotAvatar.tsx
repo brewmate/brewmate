@@ -115,12 +115,6 @@ export function BotAvatar({ avatar: { shape, color } }: { avatar: Avatar }) {
           <stop offset="0.35" stopColor="var(--eye)" />
           <stop offset="1" stopColor="color-mix(in srgb, var(--eye) 78%, var(--ink-low))" />
         </linearGradient>
-        <radialGradient id={`${id}-pool`}>
-          {/* Vários degraus, para a luz não ter uma borda. */}
-          {[0.9, 0.62, 0.34, 0.14, 0.04, 0].map((opacity, step) => (
-            <stop key={step} offset={step / 5} stopColor="var(--ink)" stopOpacity={opacity} />
-          ))}
-        </radialGradient>
         {/* A luz que entra pela borda: forte no contorno, some para dentro. */}
         <filter id={`${id}-rim`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
           <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="soft" />
@@ -133,7 +127,6 @@ export function BotAvatar({ avatar: { shape, color } }: { avatar: Avatar }) {
           </feMerge>
         </filter>
       </defs>
-      <ellipse className="pool" cx="50" cy="107" rx="40" ry="9" fill={`url(#${id}-pool)`} />
       <g className="figure">
         <g className="body" filter={`url(#${id}-rim)`}>
           {lines && <path d={lines} stroke={ink} strokeWidth={shape === 'cacto' ? 12 : 8} />}
