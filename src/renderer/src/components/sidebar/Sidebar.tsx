@@ -135,26 +135,6 @@ export const Sidebar = memo(function Sidebar(props: Props) {
           {IS_MAC ? '⌘K' : 'Ctrl K'}
         </button>
       </label>
-      <button
-        className="inbox-button"
-        aria-current={props.inbox || undefined}
-        title={t('Inbox ({keys})', { keys: IS_MAC ? '⌘I' : 'Ctrl+I' })}
-        onClick={props.onInbox}
-      >
-        <Inbox />
-        {t('Inbox')}
-        {pending > 0 && <span>{pending}</span>}
-      </button>
-      <button
-        className="inbox-button"
-        aria-current={props.pulls || undefined}
-        title={t('Your pull requests ({keys})', { keys: IS_MAC ? '⌘G' : 'Ctrl+G' })}
-        onClick={props.onPulls}
-      >
-        <GitPullRequest />
-        Code review
-        {props.pullsWaiting > 0 && <span>{props.pullsWaiting}</span>}
-      </button>
       <div className="bots">
         <h2 className="group">
           Bots
@@ -222,10 +202,19 @@ export const Sidebar = memo(function Sidebar(props: Props) {
           </>
         )}
       </nav>
-      <button className="settings-button" aria-current={props.settings || undefined} title={t('Settings ({keys})', { keys: IS_MAC ? '⌘,' : 'Ctrl+,' })} onClick={props.onSettings}>
-        <Settings />
-        {t('Settings')}
-      </button>
+      <footer className="sidebar-footer">
+        <button className="icon" aria-current={props.settings || undefined} title={t('Settings ({keys})', { keys: IS_MAC ? '⌘,' : 'Ctrl+,' })} aria-label={t('Settings')} onClick={props.onSettings}>
+          <Settings />
+        </button>
+        <button className="icon" aria-current={props.inbox || undefined} title={t('Inbox ({keys})', { keys: IS_MAC ? '⌘I' : 'Ctrl+I' })} aria-label={t('Inbox')} onClick={props.onInbox}>
+          <Inbox />
+          {pending > 0 && <span>{pending}</span>}
+        </button>
+        <button className="icon" aria-current={props.pulls || undefined} title={t('Your pull requests ({keys})', { keys: IS_MAC ? '⌘G' : 'Ctrl+G' })} aria-label="Code review" onClick={props.onPulls}>
+          <GitPullRequest />
+          {props.pullsWaiting > 0 && <span>{props.pullsWaiting}</span>}
+        </button>
+      </footer>
     </aside>
   )
 })
