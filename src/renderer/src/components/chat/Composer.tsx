@@ -16,6 +16,8 @@ import { t } from '../../../../shared/i18n'
 const MAX_IMAGES = 8
 /** Se o agente não reagir nesse tempo, dá para pedir de novo. */
 const STOP_RETRY_MS = 8000
+/** A partir de quantos segundos de fala o descarte pede confirmação. */
+const LONG_DICTATION = 10
 
 type Props = {
   status: SessionStatus
@@ -73,11 +75,14 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
     setDraftState(latest.current)
   }
 
+  /** Perguntando se é para descartar o ditado, que segue ouvindo. */
+  const [discarding, setDiscarding] = useState(false)
   /** O texto de antes do ditado, partido onde estava o cursor. */
   const spoken = useRef({ before: '', after: '', end: 0 })
   const voice = useVoice({
     onStart: () => {
       const at = input.current?.selectionStart ?? latest.current.text.length
+      setDiscarding(false)
       spoken.current = { before: latest.current.text.slice(0, at), after: latest.current.text.slice(at), end: at }
       setDraft({ error: undefined })
       input.current?.focus()
@@ -103,6 +108,10 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
     }
   })
   const dictating = voice.phase !== 'off'
+  const discard = () => {
+    if (voice.seconds >= LONG_DICTATION) setDiscarding(true)
+    else voice.cancel()
+  }
 
   const token = prompt || dictating || dismissed === text ? null : tokenAt(text, caret)
   const { suggestions, note } = useSuggestions(token, place, provider, targets)
@@ -305,7 +314,7 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
             if (dictating) {
               if (event.key === 'Escape') {
                 event.stopPropagation()
-                voice.cancel()
+                discard()
               } else if (event.key === 'Enter') {
                 event.preventDefault()
                 voice.finish()
@@ -343,7 +352,7 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
         <span className="composer-send">
           {dictating ? (
             <>
-              <button type="button" className="icon" title={t('Cancel (Esc)')} onClick={voice.cancel}>
+              <button type="button" className="icon" title={t('Cancel (Esc)')} onClick={discard}>
                 <X />
               </button>
               <button type="button" className="round" title={t('Finish (Enter)')} disabled={voice.phase === 'finishing'} onClick={voice.finish}>
@@ -380,7 +389,15 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
       )}
       {sending && sendingLabel && <p className="composer-message">{sendingLabel}</p>}
       {dictating ? (
-        <VoiceBar voice={voice} onPicked={() => input.current?.focus()} />
+        <VoiceBar
+          voice={voice}
+          onPicked={() => input.current?.focus()}
+          discarding={discarding}
+          onKeep={() => {
+            setDiscarding(false)
+            input.current?.focus()
+          }}
+        />
       ) : (
         <div className="composer-row">
           <span className="composer-footer truncate">{footer}</span>

@@ -13,8 +13,16 @@ function languageName(tag: string): string {
   return name[0]!.toUpperCase() + name.slice(1)
 }
 
+type Props = {
+  voice: Voice
+  onPicked: () => void
+  /** Uma fala longa só é descartada depois de confirmar. */
+  discarding: boolean
+  onKeep: () => void
+}
+
 /** O que aparece durante o ditado: de qual microfone vem o som, a faixa de áudio e o idioma. */
-export function VoiceBar({ voice, onPicked }: { voice: Voice; onPicked: () => void }) {
+export function VoiceBar({ voice, onPicked, discarding, onKeep }: Props) {
   const { phase, progress, label, microphones, microphone, locales, locale, seconds } = voice
   const message = {
     starting: t('Preparing…'),
@@ -23,6 +31,30 @@ export function VoiceBar({ voice, onPicked }: { voice: Voice; onPicked: () => vo
     listening: undefined,
     off: undefined
   }[phase]
+  const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+  if (discarding) {
+    return (
+      <div
+        className="composer-row voice-bar"
+        role="alertdialog"
+        aria-label={t('Discard what you said?')}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return
+          event.stopPropagation()
+          onKeep()
+        }}
+      >
+        <span className="voice-message truncate">{t('Discard what you said?')}</span>
+        <time className="voice-time">{time}</time>
+        <button type="button" autoFocus onClick={onKeep}>
+          {t('Keep dictating')}
+        </button>
+        <button type="button" className="danger" onClick={voice.cancel}>
+          {t('Discard')}
+        </button>
+      </div>
+    )
+  }
   return (
     <div className="composer-row voice-bar">
       <Picker
@@ -54,7 +86,7 @@ export function VoiceBar({ voice, onPicked }: { voice: Voice; onPicked: () => vo
         }
       </Picker>
       {message ? <span className="voice-message truncate" role="status">{message}</span> : <Waveform levels={voice.levels} />}
-      <time className="voice-time">{`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`}</time>
+      <time className="voice-time">{time}</time>
       <Picker name={t('Language you speak')} value={locale} title={t('Language you speak')} button={locale.split('-')[0]!.toUpperCase()}>
         {(close) =>
           [...locales]
