@@ -127,13 +127,15 @@ const TurnView = memo(function TurnView({ turn: { items, ms } }: { turn: Turn })
   if (ms === undefined || lastStep === -1) return show(items)
   const first = items[0]?.kind === 'user' ? 1 : 0
   const steps = items.slice(first, lastStep + 1)
+  const updates = steps.filter((item) => item.kind === 'assistant' && item.text).length
   return (
     <>
       {show(items.slice(0, first))}
       <button className="worked" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {t('Worked for {time}', { time: duration(ms) })} <ChevronRight />
+        {t('Worked for {time}', { time: duration(ms) })}
+        {updates > 0 && `, ${updates === 1 ? t('1 update') : t('{count} updates', { count: updates })}`} <ChevronRight />
       </button>
-      {show(expanded ? steps : steps.filter(({ kind }) => kind === 'notice'))}
+      {expanded ? <div className="updates">{show(steps)}</div> : show(steps.filter(({ kind }) => kind === 'notice'))}
       {show(items.slice(lastStep + 1))}
       <ChangedFilesCard items={items} />
     </>

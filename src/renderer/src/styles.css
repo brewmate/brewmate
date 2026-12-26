@@ -179,6 +179,9 @@ button.icon.push { margin-left: auto; }
 .user-more:hover:not(:disabled) { background: none; color: inherit; }
 .worked { align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 2px 0; border: 0; border-radius: 6px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .worked:hover:not(:disabled) { background: none; color: var(--foreground); }
+/* O caminho até a resposta, em segundo plano. */
+.updates { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.updates > .prose { color: var(--muted); font-size: 13px; }
 .working { flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .working .muted { font-weight: 400; }
 .notice { display: flex; gap: 8px; color: var(--muted); font-size: 13px; line-height: 20px; }
