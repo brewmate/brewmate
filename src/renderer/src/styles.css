@@ -19,6 +19,10 @@
   --info: light-dark(#1d4ed8, #60a5fa);
   --success: light-dark(#047857, #34d399);
   --attention: light-dark(#c2570c, #f59e42);
+  /* O que um nome é: arquivos em azul, conversas em roxo, ferramentas em laranja. */
+  --file: var(--info);
+  --chat: light-dark(#6d3fd1, #b39df8);
+  --tool: light-dark(#b0480b, #f0935a);
   --details: 256px;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --column: 46rem;
@@ -220,6 +224,10 @@ button.icon.push { margin-left: auto; }
 .prose th { color: var(--muted); font-size: 12px; font-weight: 500; }
 code, pre { font-family: var(--mono); font-size: 12.5px; }
 :not(pre) > code { padding: 1px 5px; border-radius: 5px; background: var(--hover); }
+.ref.file { color: var(--file); }
+.ref.chat { color: var(--chat); }
+.ref.tool { color: var(--tool); }
+:not(pre) > code.ref { padding: 0; background: none; }
 pre { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); white-space: pre-wrap; overflow-wrap: anywhere; }
 .added { color: var(--success); }
 .removed { color: var(--error); }

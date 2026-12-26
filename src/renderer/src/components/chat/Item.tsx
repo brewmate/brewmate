@@ -6,6 +6,7 @@ import { BotAvatar } from '../bots/BotAvatar'
 import { Matrix } from '../ui/Matrix'
 import { Prose } from './Prose'
 import { ToolInput, ToolSummary } from './ToolInput'
+import { splitRefs } from '../../lib/refs'
 import { markOf, TOOL_LABEL } from '../../lib/tools'
 import { Workspace } from '../../state/workspace'
 import { t } from '../../../../shared/i18n'
@@ -96,11 +97,21 @@ const LONG_LINES = 12
 
 /** Uma mensagem longa aparece recolhida, para não empurrar a resposta para longe. */
 function UserText({ text }: { text: string }) {
+  const { bots } = useContext(Workspace)
   const [open, setOpen] = useState(false)
-  if (text.length <= LONG_CHARS && text.split('\n').length <= LONG_LINES) return text
+  const parts = splitRefs(text, bots.map(({ name }) => name)).map(({ text, ref }, index) =>
+    ref ? (
+      <span key={index} className={`ref ${ref}`}>
+        {text}
+      </span>
+    ) : (
+      text
+    )
+  )
+  if (text.length <= LONG_CHARS && text.split('\n').length <= LONG_LINES) return parts
   return (
     <>
-      <div className={open ? '' : 'user-clamped'}>{text}</div>
+      <div className={open ? '' : 'user-clamped'}>{parts}</div>
       <button className="user-more" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? t('Show less') : t('Show all')}
       </button>
