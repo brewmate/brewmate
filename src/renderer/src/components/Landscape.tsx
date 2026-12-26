@@ -1,20 +1,10 @@
 import { useEffect, useRef } from 'react'
+import { BAYER } from '../lib/bayer'
 import { porongal } from '../lib/porongal'
 
 /** Lado de cada ponto da grade, em pixels de CSS. */
 const CELL = 3
 const DOT = 2
-
-/** Matriz de Bayer 8×8: o limiar de cada ponto, que transforma tons de cinza em pontilhado. */
-const BAYER = (() => {
-  let matrix = [[0]]
-  while (matrix.length < 8) {
-    const rows = (add: [number, number]) =>
-      matrix.map((row) => add.flatMap((offset) => row.map((value) => value * 4 + offset)))
-    matrix = [...rows([0, 2]), ...rows([3, 1])]
-  }
-  return matrix.map((row) => row.map((value) => (value + 0.5) / 64))
-})()
 
 /** Um quero-quero ao longe, em pontos da grade, e onde ele voa. */
 const BIRD = ['#.....#', '##...##', '.##.##.', '...#...']

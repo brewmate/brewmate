@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { Avatar } from '../../../../shared/avatar'
+import { MARGIN, shade } from '../../lib/shading'
 
 type Drawing = {
   /** Silhueta num quadro de 100 × 100; os cantos são arredondados pelo contorno. */
@@ -94,43 +95,45 @@ const DRAWINGS: Record<Avatar['shape'], Drawing> = {
   }
 }
 
+/** A luz de cada forma, calculada na primeira vez que ela aparece; a cor vem do CSS. */
+const shades = new Map<Avatar['shape'], string[]>()
+function shadesOf(shape: Avatar['shape']): string[] {
+  const { body, round = 0, lines } = DRAWINGS[shape]
+  const known = shades.get(shape) ?? shade({ body, round, lines, lineWidth: lineWidthOf(shape) })
+  shades.set(shape, known)
+  return known
+}
+
+const lineWidthOf = (shape: Avatar['shape']): number => (shape === 'cacto' ? 12 : 8)
+
 /** O olho, com o centro na origem. */
 const EYE = { x: -5.6, y: -11, width: 11.2, height: 22, rx: 5.6 }
 
-/** Um bot desenhado: a silhueta com volume e luz na cor escolhida, com olhos que podem seguir o ponteiro. */
+/** Um bot desenhado: a silhueta com a luz em pontos na cor escolhida, com olhos que podem seguir o ponteiro. */
 export function BotAvatar({ avatar: { shape, color } }: { avatar: Avatar }) {
   const id = useId()
   const { body, round = 0, lines, face } = DRAWINGS[shape]
   const [x, y, scale = 1] = face
-  const ink = `url(#${id}-ink)`
+  const frame = { x: -MARGIN, y: -MARGIN, width: 100 + 2 * MARGIN, height: 100 + 2 * MARGIN }
   return (
     <svg className={`bot-avatar ink-${color}`} viewBox="0 0 100 100" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <defs>
-        {/* Na medida do quadro, para a silhueta, o contorno e os traços dividirem o mesmo degradê. */}
-        <linearGradient id={`${id}-ink`} gradientUnits="userSpaceOnUse" x1="50" y1="8" x2="50" y2="94">
-          <stop offset="0.25" stopColor="var(--ink)" />
-          <stop offset="1" stopColor="var(--ink-low)" />
-        </linearGradient>
         <linearGradient id={`${id}-eye`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0.35" stopColor="var(--eye)" />
           <stop offset="1" stopColor="color-mix(in srgb, var(--eye) 78%, var(--ink-low))" />
         </linearGradient>
-        {/* A luz que entra pela borda: forte no contorno, some para dentro. */}
-        <filter id={`${id}-rim`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
-          <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="soft" />
-          <feComposite in="SourceAlpha" in2="soft" operator="out" result="edge" />
-          <feFlood floodColor="var(--rim)" />
-          <feComposite in2="edge" operator="in" result="light" />
-          <feMerge>
-            <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="light" />
-          </feMerge>
-        </filter>
+        {/* O contorno fica liso: os pontos passam dele e a máscara corta. */}
+        <mask id={`${id}-shape`} maskUnits="userSpaceOnUse" {...frame}>
+          {lines && <path d={lines} stroke="#fff" strokeWidth={lineWidthOf(shape)} />}
+          <path d={body} fill="#fff" stroke="#fff" strokeWidth={round} />
+        </mask>
       </defs>
       <g className="figure">
-        <g className="body" filter={`url(#${id}-rim)`}>
-          {lines && <path d={lines} stroke={ink} strokeWidth={shape === 'cacto' ? 12 : 8} />}
-          <path d={body} fill={ink} stroke={ink} strokeWidth={round} />
+        <g mask={`url(#${id}-shape)`}>
+          <rect {...frame} fill="var(--ink)" />
+          {shadesOf(shape).map((dots, tone) => (
+            <path key={tone} className={`tone-${tone + 1}`} d={dots} />
+          ))}
         </g>
         <g transform={`translate(${x} ${y}) scale(${scale})`}>
           <g className="eyes">
