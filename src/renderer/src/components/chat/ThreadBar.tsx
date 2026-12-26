@@ -16,6 +16,8 @@ type Props = {
   /** Numa revisão, a thread revisada. */
   reviewed?: Summary
   hasNext: boolean
+  /** A ferramenta que o agente usa agora. */
+  tool?: string
   onOpen: (id: string) => void
   onConclude: () => void
   onReopen: () => void
@@ -52,7 +54,7 @@ export function ThreadBar(props: Props) {
   if (status === 'waiting' && !hasNext) return null
   return (
     <div className="thread-bar">
-      {status === 'running' && <Working since={updatedAt} />}
+      {status === 'running' && <Working since={updatedAt} tool={props.tool} />}
       {canApply && (
         <button
           disabled={busy || reviewed.status !== 'idle'}

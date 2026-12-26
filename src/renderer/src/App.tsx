@@ -548,6 +548,7 @@ export function App() {
               reviewed={conversations.find(({ id }) => id === summary.reviewOf)}
               onOpen={(id) => void openConversation(id)}
               hasNext={next !== undefined}
+              tool={open?.items.flatMap((item) => (item.kind === 'tool' && item.status === 'running' && !item.parentId ? [item.name] : [])).at(-1)}
               onConclude={() => void conclude(summary.id)}
               onReopen={() => void reopen(summary.id)}
               onNext={goNext}
