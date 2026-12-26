@@ -466,7 +466,15 @@ export function App() {
           )}
           {!configuring && summary && (
             <h1>
-              <ProjectBadge cwd={summary.cwd} />
+              {!isBotFolder(summary.cwd) && (
+                <>
+                  <button className="crumb" title={t('Talk to the project {name}', { name: folderName(summary.cwd) })} onClick={() => openProject(summary.cwd)}>
+                    <ProjectBadge cwd={summary.cwd} />
+                    <span className="truncate">{folderName(summary.cwd)}</span>
+                  </button>
+                  <span className="crumb-slash" aria-hidden>/</span>
+                </>
+              )}
               <span className="truncate">{summary.title}</span>
             </h1>
           )}
