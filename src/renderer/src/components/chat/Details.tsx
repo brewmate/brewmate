@@ -4,7 +4,7 @@ import type { Changes } from '../../../../shared/changes'
 import { isBotFolder } from '../../../../shared/bot-files'
 import type { Limit, Summary, Usage } from '../../../../shared/types'
 import { Totals } from '../diffs/ChangesPanel'
-import { errorMessage, folderName } from '../../lib/format'
+import { errorMessage } from '../../lib/format'
 import { locale, t } from '../../../../shared/i18n'
 
 type Props = {
@@ -26,23 +26,18 @@ export function Details({ summary, changes, usage, onShowChanges }: Props) {
 
   return (
     <aside className="details" aria-label={t('Thread details')}>
-      <div className="details-row">
-        <Folder />
-        <strong className="truncate" title={cwd}>
-          {folderName(cwd)}
-        </strong>
-        {!worktree?.removed && (
-          <button className="icon" title={t('Open the folder: {workdir}', { workdir })} aria-label={t('Open the folder')} onClick={open}>
-            <FolderOpen />
-          </button>
-        )}
-      </div>
+      {!worktree?.removed && (
+        <button className="details-row" title={t('Open the folder: {workdir}', { workdir })} onClick={open}>
+          <FolderOpen />
+          <span>{t('Open the folder')}</span>
+        </button>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-      <hr />
+      {!worktree?.removed && <hr />}
       <Row
         icon={<Folder />}
         label={worktree ? t('Own worktree') : isBotFolder(cwd) ? t('Folder of the bot') : workdir === cwd ? t('Project folder') : t('Worktree of the original thread')}
