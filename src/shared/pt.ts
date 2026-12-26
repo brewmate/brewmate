@@ -247,6 +247,7 @@ export const pt = {
   Failed: 'Falhou',
   'Failed checks': 'Verificações que falharam',
   'Failed checks:\n{checks}': 'Verificações que falharam:\n{checks}',
+  'Faster than an even pace': 'Mais rápido que um ritmo constante',
   File: 'Arquivo',
   file: 'arquivo',
   'File too large to show.': 'Arquivo grande demais para mostrar.',

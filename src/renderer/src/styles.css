@@ -518,18 +518,21 @@ button.picker-button { display: flex; align-items: center; gap: 6px; max-width: 
 .thread { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .details-area { position: absolute; top: 4px; right: 14px; z-index: 1; width: calc(var(--details) - 14px); }
 .thread.details-auto .details-area { display: none; }
-.details { padding: 5px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); font-size: 12.5px; }
-.details hr { margin: 5px -5px; border: 0; border-top: 1px solid var(--border); }
+.details { padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); font-size: 12.5px; }
+.details hr { margin: 6px -6px; border: 0; border-top: 1px solid var(--border); }
 .details-row { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 28px; padding: 0 8px; border: 0; text-align: left; }
 .details-row svg { color: var(--muted); }
 .details-row strong { font-weight: 500; }
+.details-row > :is(svg, .icon) { flex: none; }
 .details-row .icon { margin: 0 -6px 0 auto; }
-.details-value { margin-left: auto; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.details-value { margin-left: auto; flex: none; display: flex; align-items: center; gap: 5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .details-value strong { color: var(--foreground); }
 .details .error { padding: 2px 8px 6px; color: var(--error); overflow-wrap: anywhere; }
-.meter { flex: 1; height: 4px; border-radius: 2px; background: var(--selected); overflow: hidden; }
-/* Pontilhado como o resto do visual. */
-.meter > span { display: block; height: 100%; background: repeating-linear-gradient(to right, var(--foreground) 0 2px, transparent 2px 3px); }
+/* O que resta, cheio; o que já foi, no pontilhado do resto do visual. */
+.meter { position: relative; flex: 1; height: 5px; color: var(--foreground); background: conic-gradient(color-mix(in srgb, currentColor 32%, transparent) 25%, transparent 0 50%, color-mix(in srgb, currentColor 32%, transparent) 0 75%, transparent 0) 0 0 / 2px 2px; }
+.meter > span { position: absolute; inset: 0 auto 0 0; border-radius: 3px 0 0 3px; background: linear-gradient(to right, color-mix(in srgb, currentColor 62%, var(--card)), currentColor); }
+.meter > i { position: absolute; left: var(--at); top: -2px; bottom: -2px; width: 3px; translate: -50%; border: solid var(--card); border-width: 0 1px; background: currentColor; }
+.details-row.fast :is(.meter, strong, .details-value svg) { color: var(--attention); }
 @container main (min-width: 860px) {
   .thread.details-auto .details-area { display: block; }
   .thread:is(.details-auto, .details-open) { padding-right: var(--details); }
