@@ -195,7 +195,7 @@ export type Summary = {
   provider: Provider
   title: string
   updatedAt: number
-  /** Fica no topo do projeto. */
+  /** Fica no topo do grupo dela na barra lateral. */
   pinned?: boolean
   /** Fora da vista até este momento, ou até o agente precisar da pessoa. */
   snoozedUntil?: number

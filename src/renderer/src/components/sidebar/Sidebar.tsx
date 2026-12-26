@@ -1,8 +1,8 @@
 import {
   Check,
   ChevronRight,
+  CircleAlert,
   CircleCheck,
-  Folder,
   FolderPlus,
   GitBranch,
   GitPullRequest,
@@ -17,7 +17,7 @@ import {
   SquarePen,
   Trash2
 } from 'lucide-react'
-import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { avatarOf } from '../../../../shared/avatar'
 import { isBotFolder } from '../../../../shared/bot-files'
 import type { Bot, Summary } from '../../../../shared/types'
@@ -25,7 +25,6 @@ import { AgentLogo } from '../AgentLogo'
 import { AGENT } from '../../lib/agents'
 import { BotAvatar } from '../bots/BotAvatar'
 import { BotTiles } from '../bots/BotTiles'
-import './agents.css'
 import { ago, errorMessage, folderName, IS_MAC } from '../../lib/format'
 import { Matrix } from '../ui/Matrix'
 import { Menu } from '../ui/Menu'
@@ -70,25 +69,12 @@ type Props = {
   onPalette: () => void
 }
 
-/** Os projetos recolhidos, lembrados entre uma abertura e outra. */
-const COLLAPSED_KEY = 'projetos-recolhidos'
-
-function readCollapsed(): string[] {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]')
-    return Array.isArray(saved) ? saved : []
-  } catch {
-    return []
-  }
-}
-
 /** Com `memo`: enquanto um agente escreve, a tela renderiza várias vezes por segundo e nada muda aqui. */
 export const Sidebar = memo(function Sidebar(props: Props) {
   useLanguage()
   const [search, setSearch] = useState('')
   const [showArchived, setShowArchived] = useState(false)
   const [showSnoozed, setShowSnoozed] = useState(false)
-  const [collapsed, setCollapsed] = useState(readCollapsed)
   const now = useNow()
 
   const term = search.trim().toLowerCase()
@@ -99,17 +85,17 @@ export const Sidebar = memo(function Sidebar(props: Props) {
   const snoozed = visible.filter(({ snoozedUntil }) => snoozedUntil)
   const archived = visible.filter((conversation) => conversation.archived)
   const pending = needsYou(props.conversations).length
-  // Todo projeto aparece, mesmo sem threads; numa busca, só os que têm algo.
-  const groups = [...new Set([...props.projects, ...active.map(({ cwd }) => cwd)])]
-    .map((cwd) => ({ cwd, threads: pinnedFirst(active.filter((thread) => thread.cwd === cwd)) }))
-    .filter(({ cwd, threads }) => threads.length > 0 || folderName(cwd).toLowerCase().includes(term))
-  const projects = groups.filter(({ cwd }) => !isBotFolder(cwd))
-  const chats = groups.filter(({ cwd }) => isBotFolder(cwd))
-  const toggle = (cwd: string) => {
-    const next = collapsed.includes(cwd) ? collapsed.filter((other) => other !== cwd) : [...collapsed, cwd]
-    setCollapsed(next)
-    localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next))
-  }
+  const threads = pinnedFirst(active)
+  const inState = (...states: string[]) => threads.filter((thread) => states.includes(rowState(thread, false)[0]))
+  // O que espera a pessoa vem antes; o que está parado, por último.
+  const groups = [
+    { name: t('Needs you'), threads: inState('waiting', 'failed') },
+    { name: t('Working'), threads: inState('running') },
+    { name: t('Idle'), threads: inState('') }
+  ].filter(({ threads }) => threads.length > 0)
+  // Todo projeto aparece, mesmo sem threads; numa busca, só os que têm o nome.
+  const projects = [...new Set([...props.projects, ...props.conversations.filter(({ archived }) => !archived).map(({ cwd }) => cwd)])]
+    .filter((cwd) => !isBotFolder(cwd) && folderName(cwd).toLowerCase().includes(term))
 
   const row = (summary: Summary) => (
     <Row
@@ -179,41 +165,36 @@ export const Sidebar = memo(function Sidebar(props: Props) {
         <BotTiles bots={props.bots} conversations={props.conversations} selected={props.botId} onOpen={props.onOpenBot} onEdit={props.onEditBot} />
       </div>
       <nav aria-label="Threads">
-        {chats.length > 0 && <h2 className="group">{t('Bot chats')}</h2>}
-        {chats.map(({ cwd, threads }) => {
-          const bot = props.bots.find(({ id }) => id === threads[0]!.botId)
-          return (
-            <ProjectTree
-              key={cwd}
-              name={bot?.name ?? t('Deleted bot')}
-              title={bot && t('Talk to {name}', { name: bot.name })}
-              threads={threads}
-              selected={false}
-              open={term !== '' || !collapsed.includes(cwd)}
-              onToggle={() => toggle(cwd)}
-              onOpen={() => (bot ? props.onOpenBot(bot.id) : toggle(cwd))}
-            >
-              {threads.map(row)}
-            </ProjectTree>
-          )
-        })}
-        <h2 className="group">{t('Projects')}</h2>
-        {projects.map(({ cwd, threads }) => (
-          <ProjectTree
-            key={cwd}
-            name={folderName(cwd)}
-            title={t('Talk to the project {name}', { name: folderName(cwd) })}
-            threads={threads}
-            selected={props.projectOpen === cwd}
-            // A busca mostra o que achou mesmo num projeto recolhido.
-            open={term !== '' || !collapsed.includes(cwd)}
-            onToggle={() => toggle(cwd)}
-            onOpen={() => props.onOpenProject(cwd)}
-          >
+        {groups.map(({ name, threads }) => (
+          <section key={name} className="threads" aria-label={name}>
+            <h2 className="group">
+              {name}
+              <span>{threads.length}</span>
+            </h2>
             {threads.map(row)}
-          </ProjectTree>
+          </section>
         ))}
-        {projects.length === 0 && (
+        {projects.length > 0 && (
+          <section className="projects" aria-label={t('Projects')}>
+            <h2 className="group">
+              {t('Projects')}
+              <span>{projects.length}</span>
+            </h2>
+            {projects.map((cwd) => (
+              <button
+                key={cwd}
+                className="project-row"
+                title={t('Talk to the project {name}', { name: folderName(cwd) })}
+                aria-current={props.projectOpen === cwd || undefined}
+                onClick={() => props.onOpenProject(cwd)}
+              >
+                <ProjectBadge cwd={cwd} />
+                <span className="truncate">{folderName(cwd)}</span>
+              </button>
+            ))}
+          </section>
+        )}
+        {groups.length === 0 && projects.length === 0 && (
           <p className="sidebar-empty">{term ? t('Nothing found.') : t('Your projects appear here.')}</p>
         )}
         {snoozed.length > 0 && (
@@ -249,51 +230,6 @@ export const Sidebar = memo(function Sidebar(props: Props) {
   )
 })
 
-type TreeProps = {
-  name: string
-  title?: string
-  threads: Summary[]
-  selected: boolean
-  open: boolean
-  onToggle: () => void
-  onOpen: () => void
-  children: ReactNode
-}
-
-/** Um projeto, ou um bot que trabalha sem um, e as threads abertas dele. */
-function ProjectTree({ name, title, threads, selected, open, onToggle, onOpen, children }: TreeProps) {
-  // Recolhido, o projeto responde pelas threads que esconde.
-  const states = open ? [] : threads.map((thread) => rowState(thread, false)[0])
-  const state = ['waiting', 'running'].find((state) => states.includes(state))
-  return (
-    <section className="project" aria-label={name}>
-      <div className="project-head">
-        <button
-          className="icon"
-          aria-expanded={open}
-          aria-label={t('Threads of {name}', { name })}
-          title={open ? t('Collapse') : t('Expand')}
-          disabled={threads.length === 0}
-          onClick={onToggle}
-        >
-          <ChevronRight />
-        </button>
-        <button
-          className="project-row"
-          title={title}
-          aria-current={selected || undefined}
-          onClick={onOpen}
-        >
-          <span className="truncate">{name}</span>
-          {state && <span className={`row-dot ${state}`}>{state === 'running' && <Matrix />}</span>}
-          {threads.length > 0 && <small>{threads.length}</small>}
-        </button>
-      </div>
-      {open && threads.length > 0 && <div className="tree">{children}</div>}
-    </section>
-  )
-}
-
 type RowProps = {
   summary: Summary
   now: number
@@ -306,9 +242,8 @@ type RowProps = {
 
 function Row({ summary, now, selected, unread, bot, onOpen, actions }: RowProps) {
   const { id, cwd, title, status, archived, waitingFor, failed, branch, snoozedUntil } = summary
-  // As concluídas ficam fora da árvore: ali, o que situa é o projeto.
-  const place = archived || snoozedUntil ? folderName(cwd) : (branch?.replace(/^brewmate\//, '') ?? folderName(cwd))
-  const time = ago(summary.updatedAt, now)
+  const place = isBotFolder(cwd) ? (bot?.name ?? t('Deleted bot')) : folderName(cwd)
+  const agent = bot?.name ?? AGENT[summary.provider].subject
   const [state, label] = rowState(summary, unread)
   const [renaming, setRenaming] = useState(false)
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
@@ -338,25 +273,39 @@ function Row({ summary, now, selected, unread, bot, onOpen, actions }: RowProps)
         onKeyDown={(event) => event.key === 'F2' && setRenaming(true)}
       >
         <span className="row-line">
-          <ProjectBadge cwd={cwd} />
           <span className="row-title truncate">{title}</span>
           {summary.pinned && <Pin className="row-pin" aria-label={t('Pinned')} />}
-          <span className="row-status">
-            <span className="visually-hidden">{label ?? time}</span>
-            {status === 'idle' && !summary.asking && !failed ? (
-              <CircleCheck className={unread ? 'fresh' : ''} />
+          <span className={`row-status ${state}`} title={label}>
+            <span className="visually-hidden">{label}</span>
+            {state === 'running' ? (
+              <Matrix />
+            ) : state === 'waiting' || state === 'failed' ? (
+              <CircleAlert />
+            ) : state === 'done' ? (
+              <CircleCheck />
+            ) : snoozedUntil ? (
+              t('back {time}', { time: returnTime(snoozedUntil) })
             ) : (
-              <span className={`row-dot ${state}`}>{state === 'running' && <Matrix />}</span>
+              ago(summary.updatedAt, now)
             )}
           </span>
         </span>
         <span className="row-line row-detail">
-          {summary.workdir !== cwd ? <GitBranch /> : <Folder />}
-          <span className={`truncate ${waitingFor ? 'row-waiting' : ''}`}>{waitingFor ?? place}</span>
-          <span className="row-time">{snoozedUntil ? `volta ${returnTime(snoozedUntil)}` : time}</span>
-          <span className="row-agent">
+          <ProjectBadge cwd={cwd} />
+          <span className="row-place truncate">{place}</span>
+          {waitingFor ? (
+            <span className="row-waiting truncate">{waitingFor}</span>
+          ) : (
+            branch && (
+              <>
+                <GitBranch />
+                <span className="truncate">{branch.replace(/^brewmate\//, '')}</span>
+              </>
+            )
+          )}
+          <span className="row-agent" title={agent}>
+            <span className="visually-hidden">{agent}</span>
             {bot ? <BotAvatar avatar={avatarOf(bot)} /> : <AgentLogo provider={summary.provider} />}
-            {bot?.name ?? AGENT[summary.provider].subject}
           </span>
         </span>
       </button>

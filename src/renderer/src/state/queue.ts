@@ -14,6 +14,6 @@ export function nextInLine(conversations: Summary[], id: string | null): Summary
   return next?.id === id ? undefined : next
 }
 
-/** Dentro de um projeto, as fixadas vêm antes. */
+/** Dentro de um grupo, as fixadas vêm antes. */
 export const pinnedFirst = (threads: Summary[]): Summary[] =>
   newest(threads).sort((a, b) => Number(b.pinned ?? false) - Number(a.pinned ?? false))
