@@ -139,7 +139,7 @@ export function BotAvatar({ avatar: { shape, color } }: { avatar: Avatar }) {
           <g className="eyes">
             <g className="gaze">
               {[-11.5, 11.5].map((side) => (
-                <g key={side} transform={`translate(${side} 0) rotate(9)`}>
+                <g key={side} transform={`translate(${side} 0)`}>
                   <rect className="eye-shade" {...EYE} y={EYE.y + 1.5} />
                   <rect {...EYE} fill={`url(#${id}-eye)`} />
                 </g>
