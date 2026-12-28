@@ -20,7 +20,9 @@
     "build": "pnpm typecheck && pnpm native && electron-vite build",
     "start": "electron-vite preview",
     "dist": "pnpm build && node node_modules/electron/install.js && electron-builder --mac --publish never",
+    "pack:app": "pnpm native && electron-vite build && node node_modules/electron/install.js && electron-builder --mac dir --publish never",
     "native": "node scripts/build-speech.mjs",
+    "test": "node --test tests/journeys.test.mjs",
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
   },
   "dependencies": {

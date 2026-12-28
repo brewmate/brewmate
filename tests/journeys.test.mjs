@@ -1,0 +1,148 @@
+// Os caminhos que não podem quebrar, no app de verdade. Ver `docs/internals/testing.md`.
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, test } from 'node:test'
+import { openApp, sandbox, until, useSavedData } from './app.mjs'
+
+const AGENTS = [
+  { provider: 'claude', name: 'Claude Code' },
+  { provider: 'codex', name: 'Codex' },
+  { provider: 'grok', name: 'Grok' }
+]
+
+/** Escolhe o agente no menu que mostra `from`. */
+async function pick(app, from, to) {
+  if (from === to) return
+  await app.click(`Agent: ${from}`)
+  await app.click(to)
+  await until(`${to} to be chosen`, () => app.run((label) => [...document.querySelectorAll('button')].some((button) => button.ariaLabel === label), `Agent: ${to}`))
+}
+
+// Cada caminho abre o próprio app, com os próprios dados; três por vez cabem numa máquina comum.
+describe('journeys', { concurrency: 3 }, () => {
+  for (const { provider, name } of AGENTS) {
+    test(`${name}: sends, receives and shows errors`, async (t) => {
+      const box = sandbox(t)
+      const app = await openApp(t, box)
+      await pick(app, 'Claude Code', name)
+      await app.say('Hello')
+      await app.sees(`${provider} #1: Hello`)
+      const { id, provider: used } = await app.idle()
+      assert.equal(used, provider)
+
+      await app.say('fail')
+      await app.sees('fake failure')
+      await app.idle(id)
+      // Depois de o processo cair, a próxima mensagem retoma a mesma sessão.
+      await app.say('crash')
+      await app.sees('fake agent crashed')
+      await app.idle(id)
+      await app.say('Still there?')
+      await app.sees(`${provider} #4: Still there?`)
+    })
+
+    test(`${name}: runs a command only after approval`, async (t) => {
+      const box = sandbox(t)
+      const app = await openApp(t, box)
+      await pick(app, 'Claude Code', name)
+      await app.say('run: touch denied.txt')
+      await app.click('Deny')
+      await app.sees('Command declined')
+      const { id } = await app.idle()
+      await app.say('run: touch allowed.txt')
+      await app.click('Allow')
+      await app.sees('Command finished')
+      await app.idle(id)
+      const { path } = (await app.threads())[0].worktree
+      assert.equal(existsSync(join(path, 'denied.txt')), false)
+      assert.equal(existsSync(join(path, 'allowed.txt')), true)
+      // A pasta do projeto fica como estava.
+      assert.equal(box.git('status', '--porcelain'), '')
+    })
+
+    test(`${name}: stops, and resumes after the app is closed`, async (t) => {
+      const box = sandbox(t)
+      const first = await openApp(t, box)
+      await pick(first, 'Claude Code', name)
+      await first.say('wait')
+      await first.sees('Working on it')
+      await first.click('Stop')
+      await first.sees('Interrupted by you.')
+      await first.idle()
+      await first.say('Before closing')
+      await first.sees(`${provider} #2: Before closing`)
+      await first.close()
+
+      const second = await openApp(t, box)
+      await second.openThread('wait')
+      await second.sees('Before closing')
+      await second.say('After opening')
+      await second.sees(`${provider} #3: After opening`)
+      const sessions = new Set(box.received().map(({ session }) => session))
+      assert.equal(sessions.size, 1)
+    })
+  }
+
+  test('switches the agent of a thread and hands over the history', async (t) => {
+    const box = sandbox(t)
+    const app = await openApp(t, box)
+    await app.say('The word is pineapple')
+    await app.sees('claude #1: The word is pineapple')
+    await app.idle()
+    await pick(app, 'Claude Code', 'Codex')
+    await app.say('What was the word?')
+    await app.sees('codex #1: What was the word?')
+    await app.idle()
+    const handed = box.received().at(-1)
+    assert.equal(handed.agent, 'codex')
+    assert.match(handed.text, /pineapple/)
+
+    // O primeiro retoma a sessão dele e recebe só o que perdeu.
+    await pick(app, 'Codex', 'Claude Code')
+    await app.say('And now?')
+    await app.sees('claude #2: And now?')
+    const back = box.received().at(-1)
+    assert.match(back.text, /What was the word\?/)
+    assert.doesNotMatch(back.text, /pineapple/)
+  })
+
+  test('removes a worktree without losing work', async (t) => {
+    const box = sandbox(t)
+    const app = await openApp(t, box)
+    await app.say('run: echo kept > kept.txt && git add kept.txt && git commit -qm Kept && echo draft > draft.txt')
+    await app.click('Allow')
+    await app.sees('Command finished')
+    const { id } = await app.idle()
+    const { worktree } = (await app.threads())[0]
+    await app.run((id) => window.ade.setArchived(id, true), id)
+
+    // Cancelar não apaga nada.
+    await app.click('Remove worktree')
+    await until('the question', () => app.run(() => document.querySelector('dialog.question')?.innerText.includes('draft.txt')))
+    await app.click('Cancel')
+    await until('the question to close', () => app.run(() => !document.querySelector('dialog.question')))
+    assert.equal(readFileSync(join(worktree.path, 'draft.txt'), 'utf8'), 'draft\n')
+
+    await app.click('Remove worktree')
+    await until('the question', () => app.run(() => Boolean(document.querySelector('dialog.question'))))
+    await app.run(() => document.querySelector('dialog.question button.danger').click())
+    await until('the folder to go away', () => !existsSync(worktree.path))
+    // O commit continua na branch dele, e o projeto não muda.
+    assert.equal(box.git('show', `${worktree.branch}:kept.txt`), 'kept')
+    assert.equal(box.git('status', '--porcelain'), '')
+  })
+
+  test('opens data saved by an old version', async (t) => {
+    const box = sandbox(t)
+    useSavedData(box, 'first-version')
+    const broken = join(box.data, 'conversations/broken.json')
+    const before = readFileSync(broken, 'utf8')
+    const app = await openApp(t, box)
+    await app.openThread('Saved long ago')
+    await app.sees('An answer from the first version')
+    assert.equal((await app.threads()).length, 1)
+    // Um arquivo ilegível não impede o resto de abrir e não é apagado.
+    assert.equal(readFileSync(broken, 'utf8'), before)
+  })
+})
