@@ -1,0 +1,32 @@
+{
+  "id": "0b1f6c1e-7a44-4c0e-9a57-0d6f3f1f2a10",
+  "cwd": "/PROJECT",
+  "title": "Saved long ago",
+  "updatedAt": 1767225600000,
+  "archived": false,
+  "sessionId": "lost-session",
+  "model": "claude-old",
+  "mode": "ask",
+  "items": [
+    {
+      "kind": "user",
+      "id": "u1",
+      "text": "Saved long ago"
+    },
+    {
+      "kind": "assistant",
+      "id": "a1",
+      "text": "An answer from the first version"
+    },
+    {
+      "kind": "tool",
+      "id": "t1",
+      "name": "Bash",
+      "input": {
+        "command": "ls"
+      },
+      "status": "done",
+      "result": "README.md"
+    }
+  ]
+}
