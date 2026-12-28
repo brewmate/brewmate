@@ -1,5 +1,5 @@
-import { useId } from 'react'
-import type { Avatar } from '../../../../shared/avatar'
+import { useId, type CSSProperties } from 'react'
+import { isCustomColor, type Avatar } from '../../../../shared/avatar'
 import { MARGIN, shade } from '../../lib/shading'
 
 type Drawing = {
@@ -114,6 +114,13 @@ const lineWidthOf = (shape: Avatar['shape']): number => (shape === 'cacto' ? 12 
 /** O olho, com o centro na origem. */
 const EYE = { x: -5.6, y: -11, width: 11.2, height: 22, rx: 5.6 }
 
+/** O degradê de uma cor escolhida à mão; sobre uma cor clara, os olhos escurecem. */
+function customInk(color: string): CSSProperties {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16)) as [number, number, number]
+  const light = 0.299 * r + 0.587 * g + 0.114 * b > 186
+  return { '--ink': color, '--ink-low': `color-mix(in oklab, ${color} 62%, #fff)`, ...(light && { '--eye': '#1f2350' }) } as CSSProperties
+}
+
 /** Um bot desenhado: a silhueta com a luz em pontos na cor escolhida, com olhos que podem seguir o ponteiro. */
 export function BotAvatar({ avatar: { shape, color, terminal } }: { avatar: Avatar }) {
   const id = useId()
@@ -121,7 +128,7 @@ export function BotAvatar({ avatar: { shape, color, terminal } }: { avatar: Avat
   const [x, y, scale = 1] = face
   const frame = { x: -MARGIN, y: -MARGIN, width: 100 + 2 * MARGIN, height: 100 + 2 * MARGIN }
   return (
-    <svg className={`bot-avatar ink-${color}${terminal ? ' terminal' : ''}`} viewBox="0 0 100 100" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg style={isCustomColor(color) ? customInk(color) : undefined} className={`bot-avatar ink-${color}${terminal ? ' terminal' : ''}`} viewBox="0 0 100 100" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <defs>
         <linearGradient id={`${id}-eye`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0.35" stopColor="var(--eye)" />

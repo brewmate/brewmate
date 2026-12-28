@@ -9,14 +9,17 @@ export const COLORS = [
 
 export type Avatar = {
   shape: (typeof SHAPES)[number]
-  color: (typeof COLORS)[number]
+  /** Uma das cores prontas ou uma escolhida à mão, em #rrggbb. */
+  color: (typeof COLORS)[number] | `#${string}`
   /** A variação de terminal antigo: a própria forma é a tela, numa cor só. */
   terminal?: boolean
 }
 
+export const isCustomColor = (color: unknown): color is `#${string}` => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)
+
 export const isAvatar = (value: unknown): value is Avatar => {
   const { shape, color } = (value ?? {}) as Partial<Avatar>
-  return SHAPES.includes(shape!) && COLORS.includes(color!)
+  return SHAPES.includes(shape!) && (COLORS.includes(color as (typeof COLORS)[number]) || isCustomColor(color))
 }
 
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!

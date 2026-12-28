@@ -1,5 +1,6 @@
 import { Dices } from 'lucide-react'
-import { COLORS, randomAvatar, SHAPES, type Avatar } from '../../../../shared/avatar'
+import type { CSSProperties } from 'react'
+import { COLORS, isCustomColor, randomAvatar, SHAPES, type Avatar } from '../../../../shared/avatar'
 import { BotAvatar } from './BotAvatar'
 import { t, type Label } from '../../../../shared/i18n'
 
@@ -52,6 +53,18 @@ export function AvatarPicker({ value, onChange }: Props) {
             <span className={`ink-${color}`} />
           </label>
         ))}
+        <label title={t('Custom color')}>
+          <input
+            type="color"
+            aria-label={t('Custom color')}
+            value={isCustomColor(value.color) ? value.color : '#2fd8c4'}
+            onChange={(event) => onChange({ ...value, color: event.target.value as `#${string}` })}
+          />
+          <span
+            className={isCustomColor(value.color) ? 'custom-color chosen' : 'custom-color'}
+            style={isCustomColor(value.color) ? ({ '--custom': value.color } as CSSProperties) : undefined}
+          />
+        </label>
       </div>
     </div>
   )
@@ -80,7 +93,7 @@ const SHAPE_NAME: Record<Avatar['shape'], Label> = {
   cacto: 'Cactus'
 }
 
-const COLOR_NAME: Record<Avatar['color'], Label> = {
+const COLOR_NAME: Record<(typeof COLORS)[number], Label> = {
   papel: 'Paper',
   barro: 'Clay',
   vermelho: 'Red',

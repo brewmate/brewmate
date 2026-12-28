@@ -629,9 +629,12 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .avatar-colors label { flex: 1; display: grid; place-items: center; height: 28px; }
 .avatar-colors span { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(var(--ink), var(--ink-low)); }
 .avatar-colors label:hover span { scale: 1.15; }
-.avatar-colors :checked + span { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground); }
+/* A cor à escolha: um arco-íris até ser usada, depois a própria cor. */
+.avatar-colors .custom-color { background: conic-gradient(#f5222f, #ffe03d, #6cea5e, #45b0ff, #d489ff, #f5222f); }
+.avatar-colors .custom-color.chosen { background: var(--custom); }
+.avatar-colors :checked + span, .avatar-colors .custom-color.chosen { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground); }
 .avatar-picker label { position: relative; }
-.avatar-picker input { position: absolute; inset: 0; margin: 0; opacity: 0; }
+.avatar-picker input:not([role='switch']) { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; margin: 0; opacity: 0; }
 .avatar-picker label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 0; border-radius: 11px; }
 .bot-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; padding: 2px; }
 .bot-row { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 6px 7px; border-color: transparent; border-radius: 12px; color: var(--muted); font-size: 12px; line-height: 16px; }

@@ -534,6 +534,7 @@ export const pt = {
   'Show sidebar': 'Mostrar barra lateral',
   'Show sidebar (⌘B)': 'Mostrar barra lateral (⌘B)',
   Shuffle: 'Sortear',
+  'Custom color': 'Outra cor',
   Style: 'Estilo',
   Skip: 'Não responder',
   Snooze: 'Adiar',
