@@ -53,7 +53,8 @@ import { Projects } from './workspace/projects'
 import { commit, gitState, pullRequestUrl, push } from './git/publish'
 import { getLanguage, languageOf, setLanguage, t } from '../shared/i18n'
 
-app.setName('Brewmate')
+// O nome decide a pasta dos dados: rodando do código, as threads e chaves do app instalado ficam de fora.
+app.setName(app.isPackaged ? 'Brewmate' : 'Brewmate Dev')
 
 let window: BrowserWindow | null = null
 let projects: Projects

@@ -77,8 +77,9 @@ Requests that Brewmate writes to the agents, such as reviews, use the same langu
 
 ## Storage
 
-Everything is in Electron's `userData` folder. Its name comes from `name` in `package.json`; with another name,
-the app would open without the existing threads.
+Everything is in Electron's `userData` folder. Its name comes from `app.setName` in `src/main/index.ts`: `Brewmate` for the
+installed app and `Brewmate Dev` when it runs from the code. With another name, the app would open without the existing
+threads.
 
 | Path | Content |
 | --- | --- |
