@@ -38,6 +38,9 @@ type Handlers = {
   onCancel: () => void
 }
 
+/** Quem está ditando: com a tela dividida há duas caixas, e o transcritor avisa todas. */
+let speaker: (() => void) | undefined
+
 export function useVoice(handlers: Handlers): Voice {
   const [phase, setPhase] = useState<Voice['phase']>('off')
   const [progress, setProgress] = useState(0)
@@ -99,6 +102,9 @@ export function useVoice(handlers: Handlers): Voice {
 
   const start = async () => {
     if (phase !== 'off') return
+    // A outra caixa para, com o texto que já tinha.
+    if (speaker !== release) speaker?.()
+    speaker = release
     const current = ++session.current
     live.current = { audio: undefined, final: '', partial: '', chunks: 0, ready: false, sending: true, switching: false }
     levels.current = []
@@ -168,6 +174,7 @@ export function useVoice(handlers: Handlers): Voice {
   useEffect(
     () =>
       window.ade.onVoice((event) => {
+        if (speaker !== release) return
         const state = live.current
         // Ainda do idioma anterior.
         if (state.switching) return
@@ -187,7 +194,7 @@ export function useVoice(handlers: Handlers): Voice {
           latest.current.onText((state.final + state.partial).trim())
         }
       }),
-    [end, heard]
+    [end, heard, release]
   )
 
   // Um microfone ligado ou desligado durante a fala.
