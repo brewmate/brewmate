@@ -1,14 +1,21 @@
 import { useEffect, useRef } from 'react'
 import { BAYER } from '../lib/bayer'
-import { porongal } from '../lib/porongal'
 
 /** Lado de cada ponto da grade, em pixels de CSS. */
-const CELL = 3
-const DOT = 2
+const CELL = 2
+const DOT = 1.25
 
-/** Um quero-quero ao longe, em pontos da grade, e onde ele voa. */
-const BIRD = ['#.....#', '##...##', '.##.##.', '...#...']
-const FLOCK = [[0.13, 0.2], [0.29, 0.11], [0.71, 0.14], [0.9, 0.24]] as const
+/** Até onde os pontos sobem a partir do pé, em pixels, no ponto mais alto. */
+const REACH = 150
+
+/** Quanto de ponto há neste lugar: mais cheio no pé, sumindo para cima numa beirada ondulada. */
+function tone(x: number, y: number, height: number): number {
+  const crest = 0.75 + Math.sin(x / 140) * 0.15 + Math.sin(x / 47 + 2) * 0.1
+  const far = (height - y) / (REACH * crest)
+  if (far >= 1) return 0
+  const grain = Math.sin(x / 23 + far * 9) * 0.1 + Math.sin(far * 26 - x / 61) * 0.1
+  return ((1 - far) ** 1.6 + grain * (1 - far)) * 0.8
+}
 
 function draw(canvas: HTMLCanvasElement): void {
   const { clientWidth: width, clientHeight: height } = canvas
@@ -18,29 +25,14 @@ function draw(canvas: HTMLCanvasElement): void {
   canvas.width = Math.round(width * scale)
   canvas.height = Math.round(height * scale)
   context.scale(scale, scale)
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches
   context.fillStyle = getComputedStyle(canvas).color
-  const tone = porongal(width, height, dark)
   for (let row = 0; row * CELL < height; row++) {
     for (let column = 0; column * CELL < width; column++) {
-      const value = tone(column * CELL, row * CELL)
+      const value = tone(column * CELL, row * CELL, height)
       if (value <= BAYER[row % 8]![column % 8]!) continue
-      // No tema claro o sol é o próprio papel, cercado de pontos.
-      if (!dark && value > 1) continue
       context.globalAlpha = Math.min(1, 0.3 + value * 0.8)
-      const size = value > 1.15 ? CELL : DOT
-      context.fillRect(column * CELL, row * CELL, size, size)
+      context.fillRect(column * CELL, row * CELL, DOT, DOT)
     }
-  }
-  context.globalAlpha = 0.8
-  for (const [left, top] of FLOCK) {
-    const x = Math.round((left * width) / CELL)
-    const y = Math.round((top * height) / CELL)
-    BIRD.forEach((line, row) =>
-      [...line].forEach((cell, column) => {
-        if (cell === '#') context.fillRect((x + column) * CELL, (y + row) * CELL, CELL, CELL)
-      })
-    )
   }
 }
 
