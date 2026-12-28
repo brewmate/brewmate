@@ -24,6 +24,7 @@ and no Brewmate server.
 ## What it does
 
 - **Threads side by side.** Each thread has its own agent, model and permission mode, and can work in its own Git worktree.
+  Split the window to keep two of them in view.
 - **Switch agents mid-thread.** Pick another agent in the message box: it gets the history of the thread with your next message.
 - **Approvals in one place.** See the command or the diff before you allow it. An inbox gathers the threads waiting for you.
 - **Review.** Read the changes of a thread, comment on lines, and ask a second agent for a review.

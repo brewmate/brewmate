@@ -5,6 +5,8 @@
 | <kbd>⌘</kbd> <kbd>N</kbd> | New thread |
 | <kbd>⌘</kbd> <kbd>K</kbd> | Search threads and commands |
 | <kbd>⌘</kbd> <kbd>J</kbd> | Next thread |
+| <kbd>⌘</kbd> <kbd>\</kbd> | Open another thread beside this one, or close it |
+| <kbd>⌘</kbd> click on a thread | Open it beside this one |
 | <kbd>⌘</kbd> <kbd>I</kbd> | Inbox |
 | <kbd>⌘</kbd> <kbd>G</kbd> | Pull requests |
 | <kbd>⌘</kbd> <kbd>D</kbd> | Changes |
