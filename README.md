@@ -60,6 +60,15 @@ pnpm dev
 
 See the [shortcuts](docs/user/shortcuts.md) once it is open.
 
+### Build the Mac app
+
+```bash
+pnpm dist
+```
+
+The disk image goes to `dist/`, for the kind of Mac you build on. It has no Apple Developer ID signature, so macOS blocks
+the first launch on other computers: open System Settings › Privacy & Security and choose Open Anyway.
+
 ## Your data
 
 Threads, bots, settings and worktrees stay on your computer. On macOS they are in
