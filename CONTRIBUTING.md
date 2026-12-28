@@ -13,8 +13,10 @@ Follow [Run it](README.md#run-it) in the README. These are the commands you will
 | `pnpm typecheck` | Checks types |
 | `pnpm build` | Checks types and builds to `out/` |
 | `pnpm start` | Runs the last build |
+| `pnpm test` | Opens the last build and goes through [the main journeys](docs/internals/testing.md) with a fake agent |
 
-The app works on real folders with real agents. Use a throwaway repository while you develop.
+The app works on real folders with real agents. Use a throwaway repository while you develop. Its data stays apart from the
+installed app, in `~/Library/Application Support/Brewmate Dev`.
 
 ## Code
 
@@ -40,8 +42,8 @@ fix(worktrees): keep the branch when removal fails
 ## Pull requests
 
 1. Create a branch from `main`.
-2. Run `pnpm build`.
-3. Try the change in the app. There are no automated tests yet, so say what you tried.
+2. Run `pnpm build` and `pnpm test`.
+3. Try the change in the app and say what you tried. The tests only cover the main journeys.
 4. Include before and after screenshots for interface changes.
 
 By contributing, you agree that your work is released under the [MIT License](LICENSE).

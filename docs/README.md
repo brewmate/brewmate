@@ -7,4 +7,5 @@ For people who use Brewmate:
 For people who change it:
 
 - [Architecture](internals/architecture.md)
+- [Testing](internals/testing.md)
 - [Contributing](../CONTRIBUTING.md)
