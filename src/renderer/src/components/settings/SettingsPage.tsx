@@ -14,6 +14,7 @@ import { AgentRow } from './AgentRow'
 import { AGENT } from '../../lib/agents'
 import { errorMessage } from '../../lib/format'
 import { MODE_LABEL, modeDescription } from '../chat/ModePicker'
+import { Agents } from './Agents'
 import { Providers } from './Providers'
 import { Select, type SelectOption } from '../ui/Select'
 import { useLanguage } from '../../i18n/useLanguage'
@@ -45,7 +46,9 @@ export function SettingsPage({ settings, version, update, onChange }: Props) {
     setError(undefined)
     const next = { ...settings, ...change }
     onChange(next)
-    window.ade.saveSettings(next).catch((cause) => setError(errorMessage(cause)))
+    const saving = window.ade.saveSettings(next)
+    saving.catch((cause) => setError(errorMessage(cause)))
+    return saving
   }
 
   // Ao sair, o foco volta para onde estava.
@@ -67,7 +70,7 @@ export function SettingsPage({ settings, version, update, onChange }: Props) {
       stale = true
     }
     // Um serviço reconectado pode ter outros modelos.
-  }, [settings.provider, gateways, language])
+  }, [settings.provider, settings.agents, gateways, language])
 
   const { provider, mode, model } = settings
   return (
@@ -143,6 +146,8 @@ export function SettingsPage({ settings, version, update, onChange }: Props) {
             onChange={(value) => set({ mode: value as Mode })}
           />
         </section>
+
+        <Agents settings={settings} onChange={(agents) => set({ agents })} />
 
         <Providers />
 
