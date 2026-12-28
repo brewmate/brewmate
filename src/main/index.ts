@@ -357,6 +357,10 @@ function registerIpc(): void {
     conversations.setModel(id, model)
   })
   ipcMain.handle('setMode', (_event, id: string, mode: Mode) => conversations.setMode(id, mode))
+  ipcMain.handle('setProvider', (_event, id: string, provider: unknown) => {
+    checkProvider(provider)
+    conversations.setProvider(id, provider)
+  })
   ipcMain.handle('listFiles', (_event, place: Place) => listFiles(folderOf(place)))
   ipcMain.handle('listCommands', (_event, place: Place, provider: unknown) => {
     checkProvider(provider)

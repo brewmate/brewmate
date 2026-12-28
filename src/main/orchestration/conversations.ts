@@ -10,7 +10,7 @@ import {
 } from 'node:fs'
 import { basename, join } from 'node:path'
 import type { Bots } from '../bots/bots'
-import { projectContext, threadContext } from './context'
+import { handoffContext, projectContext, threadContext } from './context'
 import type {
   AppEvent,
   Conversation,
@@ -26,7 +26,7 @@ import type {
   Worktree
 } from '../../shared/types'
 import { isGateway } from '../../shared/gateways'
-import { engineOf, MODES, type Bot, type Gateway } from '../../shared/types'
+import { engineOf, MODES, PROVIDER_NAME, type Bot, type Gateway } from '../../shared/types'
 import type { AgentSession, SavedSession } from '../provider/agent-session'
 import { getChanges, getPatch } from '../git/changes'
 import { ClaudeSession } from '../provider/claude-session'
@@ -73,7 +73,13 @@ type Meta = {
   snoozedUntil?: number
   /** Subpasta do projeto dentro do repositório, repetida dentro da worktree. */
   subdir?: string
+  /** Os agentes que já trabalharam aqui e saíram, para retomarem de onde pararam. */
+  former?: Partial<Record<Provider, Former>>
+  /** O agente atual ainda não sabe o que aconteceu a partir do item `from`. */
+  handoff?: { from: number; announced?: true }
 }
+/** `seen` é quantos itens da thread o agente já conhecia ao sair. */
+type Former = { sessionId?: string; chosenModel?: string; seen: number }
 type SavedFile = Meta & SavedSession
 type Entry = {
   meta: Meta
@@ -83,6 +89,8 @@ type Entry = {
   saveDelay?: number
   /** Texto recebido que ainda não seguiu para a tela. */
   delta?: { id: string; text: string; timer: NodeJS.Timeout }
+  /** Quantos itens havia quando o histórico seguiu para o agente que assumiu; falta ele responder. */
+  handingAt?: number
 }
 
 /** Um bot não usa o padrão do agente: sem um modelo dele, não começa. */
@@ -272,8 +280,76 @@ export class Conversations {
     if (bot?.kind === 'bot') return this.callBot(entry, bot.id, text, images, attached)
     entry.meta.archived = false
     entry.meta.updatedAt = Date.now()
-    entry.session.send(text, images, attached + entry.session.takeBotNotes())
+    const handoff = this.takeHandoff(entry)
+    entry.session.send(text, images, attached + handoff + entry.session.takeBotNotes())
     this.changed(entry)
+  }
+
+  /** Troca o agente da thread. O novo recebe o que não viu junto da próxima mensagem. */
+  setProvider(id: string, provider: Provider): void {
+    const entry = this.get(id)
+    const { meta, session } = entry
+    if (meta.provider === provider) return
+    if (meta.review || meta.asked) throw new Error(t('The agent of this thread cannot be changed.'))
+    if (meta.botId && this.bots.get(meta.botId)) throw new Error(t('A bot always uses the agent it was created with.'))
+    if (isGateway(provider) && !this.access(provider)) throw new Error(t('This provider is not connected.'))
+    this.assertRunnable(entry)
+    if (session.status !== 'idle') throw new Error(t('Wait for the agent to finish.'))
+    this.assertNoBot(id)
+
+    this.flushDelta(entry)
+    const { items } = session.snapshot()
+    const back = meta.former?.[provider]
+    meta.former = {
+      ...meta.former,
+      [meta.provider]: {
+        sessionId: session.sessionId,
+        chosenModel: session.chosenModel,
+        // Se ele nem chegou a receber o histórico, continua sem conhecê-lo.
+        seen: meta.handoff?.from ?? items.length
+      }
+    }
+    delete meta.former[provider]
+    // Sem sessão para retomar, ele não lembra de nada.
+    const from = back?.sessionId ? back.seen : 0
+    meta.handoff = from < items.length ? { from } : undefined
+    entry.handingAt = undefined
+    session.stop()
+    meta.provider = provider
+    const mode = MODES[provider].includes(session.mode) ? session.mode : 'ask'
+    entry.session = this.open(entry, { items, sessionId: back?.sessionId, chosenModel: back?.chosenModel, mode })
+    for (const event of [
+      { type: 'chosenModel', model: back?.chosenModel },
+      { type: 'mode', mode },
+      { type: 'usage', usage: {} }
+    ] satisfies ConversationEvent[]) {
+      this.emit({ type: 'conversation', id, event })
+    }
+    this.changed(entry)
+    this.save(entry)
+  }
+
+  /** O histórico para o agente que assumiu a thread; vazio se ele já o tem. */
+  private takeHandoff(entry: Entry): string {
+    const { meta, session } = entry
+    if (!meta.handoff || entry.handingAt !== undefined) return ''
+    const { from, announced } = meta.handoff
+    const text = handoffContext(session.snapshot().items.slice(from), from > 0)
+    if (!announced) {
+      session.announce(PROVIDER_NAME[meta.provider])
+      meta.handoff = { from, announced: true }
+    }
+    entry.handingAt = session.snapshot().items.length
+    return `\n\n${text}`
+  }
+
+  /** Fim do turno: sem resposta, como num login vencido, o histórico vai de novo na próxima mensagem. */
+  private settleHandoff(entry: Entry): void {
+    const { meta, session, handingAt } = entry
+    if (handingAt === undefined) return
+    entry.handingAt = undefined
+    const answered = session.snapshot().items.slice(handingAt).some(({ kind }) => kind === 'assistant' || kind === 'tool')
+    if (answered && !session.failed) meta.handoff = undefined
   }
 
   /** O bot trabalha na mesma pasta, numa thread dele, e a resposta volta para cá. */
@@ -535,39 +611,50 @@ export class Conversations {
   }
 
   private add(meta: Meta, saved: SavedSession): Entry {
-    const entry: Entry = {
-      meta,
-      session: createSession(
-        meta.provider,
-        runDir(meta),
-        saved,
-        (event) => {
-          if (this.entries.get(meta.id) !== entry) return
-          if (event.type === 'textDelta') this.addDelta(entry, event.id, event.delta)
-          else {
-            this.flushDelta(entry)
-            this.emit({ type: 'conversation', id: meta.id, event })
-          }
-          if (event.type === 'usage') return
-          this.scheduleSave(entry)
-        },
-        () => {
-          const idle = entry.session.status === 'idle'
-          // Se há algo acontecendo, a thread não está mais adiada.
-          meta.snoozedUntil = undefined
-          if (idle) meta.updatedAt = Date.now()
-          this.changed(entry)
-          const host = meta.asked && this.entries.get(meta.asked.of)
-          if (host && idle) this.deliver(entry)
-          else if (host) this.changed(host)
-        },
-        () => (meta.botId ? this.bots.instructions(meta.botId) : undefined),
-        meta.review !== undefined,
-        this.access
-      )
-    }
+    const entry = { meta } as Entry
+    entry.session = this.open(entry, saved)
     this.entries.set(meta.id, entry)
     return entry
+  }
+
+  /** A sessão do agente atual da thread. */
+  private open(entry: Entry, saved: SavedSession): AgentSession {
+    const { meta } = entry
+    // Um agente trocado por outro ainda pode avisar algo enquanto encerra.
+    const current = (): boolean => this.entries.get(meta.id) === entry && entry.session === session
+    const session = createSession(
+      meta.provider,
+      runDir(meta),
+      saved,
+      (event) => {
+        if (!current()) return
+        if (event.type === 'textDelta') this.addDelta(entry, event.id, event.delta)
+        else {
+          this.flushDelta(entry)
+          this.emit({ type: 'conversation', id: meta.id, event })
+        }
+        if (event.type === 'usage') return
+        this.scheduleSave(entry)
+      },
+      () => {
+        if (!current()) return
+        const idle = session.status === 'idle'
+        // Se há algo acontecendo, a thread não está mais adiada.
+        meta.snoozedUntil = undefined
+        if (idle) {
+          meta.updatedAt = Date.now()
+          this.settleHandoff(entry)
+        }
+        this.changed(entry)
+        const host = meta.asked && this.entries.get(meta.asked.of)
+        if (host && idle) this.deliver(entry)
+        else if (host) this.changed(host)
+      },
+      () => (meta.botId ? this.bots.instructions(meta.botId) : undefined),
+      meta.review !== undefined,
+      this.access
+    )
+    return session
   }
 
   private get(id: string): Entry {
@@ -578,7 +665,7 @@ export class Conversations {
 
   private summary({ meta, session }: Entry): Summary {
     const { status, failed } = session
-    const { subdir: _, worktree, review, asked, shared: _shared, ...saved } = meta
+    const { subdir: _, worktree, review, asked, shared: _shared, former: _former, handoff: _handoff, ...saved } = meta
     const working = this.botAtWork(meta.id)
     const rest = { ...saved, reviewOf: review?.of, askedBy: asked?.of, asking: working && (working.session.status === 'waiting' ? ('waiting' as const) : ('running' as const)), waitingFor: waitingFor(session.prompts()[0]), preview: toPreview(session.lastReply()) }
     const workdir = runDir(meta)

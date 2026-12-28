@@ -99,6 +99,11 @@ export abstract class AgentSession {
     this.put({ kind: 'bot', id: randomUUID(), status: 'running', ...bot })
   }
 
+  /** Este agente assumiu a thread no lugar de outro. */
+  announce(name: string): void {
+    this.notice('info', t('{name} took over this thread.', { name }))
+  }
+
   /** O bot terminou; devolve `false` se ninguém esperava por ele. */
   settleBot(threadId: string, reply: string | undefined): boolean {
     const item = [...this.items.values()].findLast(

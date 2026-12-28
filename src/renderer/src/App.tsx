@@ -163,6 +163,8 @@ export function App() {
   }
 
   const summary = conversations.find(({ id }) => id === openId)
+  // Uma revisão e a thread de um bot chamado dependem do agente com que começaram.
+  const canSwitch = summary !== undefined && !summary.reviewOf && !summary.askedBy && !summary.worktree?.removed
   const currentProject = summary?.cwd
 
   // Muda quando um turno ou uma ferramenta que pode ter mudado algo termina, para reler o Git.
@@ -594,12 +596,27 @@ export function App() {
               picker={
                 // O modelo de um bot é parte de quem ele é.
                 !bots.some(({ id }) => id === summary.botId) && (
-                  <ModelPicker
-                    provider={summary.provider}
-                    chosen={open?.chosenModel}
-                    reported={open?.model}
-                    onChange={(model) => void window.ade.setModel(summary.id, model)}
-                  />
+                  <span className="composer-pickers">
+                    {canSwitch && (
+                      <AgentPicker
+                        value={summary.provider}
+                        locked={
+                          summary.status !== 'idle' || summary.asking
+                            ? t('Wait for the agent to finish before changing it.')
+                            : undefined
+                        }
+                        onChange={(provider) => void window.ade.setProvider(summary.id, provider)}
+                      />
+                    )}
+                    <ModelPicker
+                      key={summary.provider}
+                      provider={summary.provider}
+                      chosen={open?.chosenModel}
+                      reported={open?.model}
+                      bare={canSwitch}
+                      onChange={(model) => void window.ade.setModel(summary.id, model)}
+                    />
+                  </span>
                 )
               }
               prompt={open?.prompts[0]}

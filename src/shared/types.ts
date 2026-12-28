@@ -434,6 +434,8 @@ export type AdeApi = {
   listModels(provider: Provider): Promise<ModelOption[]>
   setModel(id: string, model: string | undefined): Promise<void>
   setMode(id: string, mode: Mode): Promise<void>
+  /** Troca o agente de uma thread parada; o novo recebe o histórico com a próxima mensagem. */
+  setProvider(id: string, provider: Provider): Promise<void>
   /** Arquivos que podem ser citados com `@`. */
   listFiles(place: Place): Promise<string[]>
   /** Comandos `/` do agente; vazio quando ele não os informa. */

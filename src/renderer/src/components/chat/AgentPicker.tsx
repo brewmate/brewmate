@@ -8,10 +8,15 @@ import { Option, Picker } from '../ui/Picker'
 import { Workspace } from '../../state/workspace'
 import { t } from '../../../../shared/i18n'
 
-type Props = { value: Provider; onChange: (provider: Provider) => void }
+type Props = {
+  value: Provider
+  /** Por que não dá para trocar agora. */
+  locked?: string
+  onChange: (provider: Provider) => void
+}
 
-/** Escolha do agente; vale para a thread inteira. */
-export function AgentPicker({ value, onChange }: Props) {
+/** Escolha do agente, antes de a thread começar ou no meio dela. */
+export function AgentPicker({ value, locked, onChange }: Props) {
   const providers = useProviders(value)
   const { gateways, configure } = useContext(Workspace)
   const more = Object.keys(gateways).length < Object.keys(GATEWAYS).length
@@ -23,6 +28,7 @@ export function AgentPicker({ value, onChange }: Props) {
             <Option
               key={provider}
               checked={provider === value}
+              disabled={locked !== undefined && provider !== value}
               icon={<AgentLogo provider={provider} />}
               title={AGENT[provider].name}
               onPick={() => {
@@ -31,6 +37,7 @@ export function AgentPicker({ value, onChange }: Props) {
               }}
             />
           ))}
+          {locked && <p>{locked}</p>}
           {more && (
             <button
               className="picker-more"

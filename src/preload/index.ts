@@ -59,6 +59,7 @@ const api: AdeApi = {
   listModels: (provider) => ipcRenderer.invoke('listModels', provider),
   setModel: (id, model) => ipcRenderer.invoke('setModel', id, model),
   setMode: (id, mode) => ipcRenderer.invoke('setMode', id, mode),
+  setProvider: (id, provider) => ipcRenderer.invoke('setProvider', id, provider),
   listFiles: (place) => ipcRenderer.invoke('listFiles', place),
   listCommands: (place, provider) => ipcRenderer.invoke('listCommands', place, provider),
   pathOf: (file) => webUtils.getPathForFile(file),
