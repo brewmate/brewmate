@@ -14,8 +14,10 @@ export const AGENT: Record<Provider, { name: string; subject: string }> = {
 /** O agente da thread aberta, para os textos que o citam. */
 export const ProviderContext = createContext<Provider>('claude')
 
-/** Os agentes que dá para escolher: um serviço só aparece conectado, ou se já é o escolhido. */
+/** Os agentes que dá para escolher: um serviço só aparece conectado, e um agente, ligado; o escolhido, sempre. */
 export function useProviders(value: Provider): Provider[] {
-  const { gateways } = useContext(Workspace)
-  return PROVIDERS.filter((provider) => !isGateway(provider) || gateways[provider] || provider === value)
+  const { gateways, agents } = useContext(Workspace)
+  return PROVIDERS.filter(
+    (provider) => provider === value || (isGateway(provider) ? gateways[provider] : !agents[provider]?.off)
+  )
 }

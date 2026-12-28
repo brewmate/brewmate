@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Bot, ConnectedGateways } from '../../../shared/types'
+import type { Bot, ConnectedGateways, Settings } from '../../../shared/types'
 
 /** A pasta da thread aberta e atalhos para o painel de mudanças e outras threads. */
 export const Workspace = createContext<{
@@ -10,6 +10,7 @@ export const Workspace = createContext<{
   botWaiting: boolean
   bots: Bot[]
   gateways: ConnectedGateways
+  agents: Settings['agents']
   /** Abre as configurações. */
   configure: () => void
 }>({
@@ -18,6 +19,7 @@ export const Workspace = createContext<{
   botWaiting: false,
   bots: [],
   gateways: {},
+  agents: {},
   configure: () => {}
 })
 

@@ -190,9 +190,10 @@ export function App() {
       botWaiting: summary?.asking === 'waiting',
       bots,
       gateways,
+      agents: settings.agents,
       configure: showProviders
     }),
-    [bots, gateways, showProviders, summary?.workdir, summary?.asking, showChanges, openConversation]
+    [bots, gateways, settings.agents, showProviders, summary?.workdir, summary?.asking, showChanges, openConversation]
   )
   const { refresh } = git
   useEffect(() => {
