@@ -9,6 +9,11 @@ export type State = AppState & {
   /** O mesmo, com a tela de pull requests. */
   pulls: boolean
   open: Conversation | null
+  /** A thread ao lado, com a tela dividida. A ativa é sempre `openId`: focar a outra troca as duas de papel. */
+  sideId: string | null
+  side: Conversation | null
+  /** A do lado está à esquerda da ativa. Muda junto com o foco, para nenhuma sair do lugar. */
+  sideFirst: boolean
   /** Terminaram enquanto outra thread estava aberta. */
   unread: ReadonlySet<string>
 }
@@ -21,6 +26,10 @@ export type Action =
   | { type: 'pulls' }
   | { type: 'unread'; id: string }
   | { type: 'open'; id: string }
+  /** Abre ao lado da ativa. */
+  | { type: 'split'; id: string }
+  | { type: 'focusSide' }
+  | { type: 'closePane'; id: string }
   | { type: 'loaded'; conversation: Conversation }
   | { type: 'event'; event: AppEvent }
 
@@ -36,6 +45,9 @@ export const initialState: State = {
   inbox: false,
   pulls: false,
   open: null,
+  sideId: null,
+  side: null,
+  sideFirst: false,
   unread: new Set()
 }
 
@@ -57,14 +69,25 @@ export function reduce(state: State, action: Action): State {
       return { ...state, openId: null, inbox: false, pulls: true, open: null }
     case 'open': {
       if (action.id === state.openId) return state
-      const unread = new Set(state.unread)
-      unread.delete(action.id)
-      return { ...state, openId: action.id, open: null, unread }
+      if (action.id === state.sideId) return state.openId ? swap(state) : read(promote(state), action.id)
+      return read({ ...state, openId: action.id, open: null }, action.id, state.sideId)
     }
+    case 'split': {
+      const { openId, open, sideId } = state
+      if (!openId || action.id === openId || action.id === sideId) return reduce(state, { type: 'open', id: action.id })
+      return read(
+        // Já dividida, a nova entra no lugar da que não estava em foco.
+        { ...state, openId: action.id, open: null, sideId: openId, side: open, sideFirst: sideId ? !state.sideFirst : true },
+        action.id
+      )
+    }
+    case 'focusSide':
+      return state.openId && state.sideId ? swap(state) : state
+    case 'closePane':
+      return closePane(state, action.id)
     case 'loaded':
-      return action.conversation.id === state.openId
-        ? { ...state, open: action.conversation }
-        : state
+      if (action.conversation.id === state.openId) return { ...state, open: action.conversation }
+      return action.conversation.id === state.sideId ? { ...state, side: action.conversation } : state
     case 'event': {
       const { event } = action
       if (event.type === 'focus') return state
@@ -74,15 +97,37 @@ export function reduce(state: State, action: Action): State {
       if (event.type === 'update') return { ...state, update: event.update }
       if (event.type === 'removed') {
         const conversations = state.conversations.filter(({ id }) => id !== event.id)
-        const closed = state.openId === event.id
-        return { ...state, conversations, ...(closed && { openId: null, open: null }) }
+        return closePane({ ...state, conversations }, event.id)
       }
       if (event.type === 'summary') return applySummary(state, event.summary)
-      return state.open?.id === event.id
-        ? { ...state, open: applyEvent(state.open, event.event) }
-        : state
+      if (state.open?.id === event.id) return { ...state, open: applyEvent(state.open, event.event) }
+      return state.side?.id === event.id ? { ...state, side: applyEvent(state.side, event.event) } : state
     }
   }
+}
+
+const swap = (state: State): State => ({
+  ...state,
+  openId: state.sideId,
+  open: state.side,
+  sideId: state.openId,
+  side: state.open,
+  sideFirst: !state.sideFirst
+})
+
+/** A do lado fica sozinha na tela. */
+const promote = (state: State): State => ({ ...state, openId: state.sideId, open: state.side, sideId: null, side: null })
+
+function closePane(state: State, id: string): State {
+  if (id === state.sideId) return { ...state, sideId: null, side: null }
+  return id === state.openId ? promote(state) : state
+}
+
+/** Tira da lista de não lidas o que passou a estar à vista. */
+function read(state: State, ...ids: (string | null)[]): State {
+  const unread = new Set(state.unread)
+  for (const id of ids) if (id) unread.delete(id)
+  return { ...state, unread }
 }
 
 function applySummary(state: State, summary: Summary): State {
@@ -97,7 +142,7 @@ function applySummary(state: State, summary: Summary): State {
     ...state,
     conversations: [summary, ...state.conversations.filter(({ id }) => id !== summary.id)],
     unread:
-      finished && summary.id !== state.openId ? new Set([...state.unread, summary.id]) : state.unread
+      finished && summary.id !== state.openId && !(state.openId && summary.id === state.sideId) ? new Set([...state.unread, summary.id]) : state.unread
   }
 }
 
