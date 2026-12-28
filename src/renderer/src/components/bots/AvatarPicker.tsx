@@ -5,10 +5,23 @@ import { t, type Label } from '../../../../shared/i18n'
 
 type Props = { value: Avatar; onChange: (avatar: Avatar) => void }
 
-/** Forma e cor do bot. São opções de rádio, então as setas do teclado passeiam por elas. */
+/** Estilo, forma e cor do bot. São opções de rádio, então as setas do teclado passeiam por elas. */
 export function AvatarPicker({ value, onChange }: Props) {
   return (
     <div className="avatar-picker">
+      <div className="avatar-style" role="radiogroup" aria-label={t('Style')}>
+        {[false, true].map((terminal) => (
+          <label key={String(terminal)}>
+            <input
+              type="radio"
+              name="avatar-style"
+              checked={(value.terminal === true) === terminal}
+              onChange={() => onChange({ ...value, terminal })}
+            />
+            {terminal ? 'Terminal' : 'Dither'}
+          </label>
+        ))}
+      </div>
       <div className="avatar-shapes" role="radiogroup" aria-label={t('Shape')}>
         {SHAPES.map((shape) => (
           <label key={shape} title={t(SHAPE_NAME[shape])}>
@@ -46,7 +59,7 @@ export function AvatarPicker({ value, onChange }: Props) {
 
 /** Um sorteio que sempre muda a forma, para o clique nunca parecer sem efeito. */
 function another(current: Avatar): Avatar {
-  const next = randomAvatar()
+  const next = { ...current, ...randomAvatar() }
   return next.shape === current.shape ? another(current) : next
 }
 

@@ -622,6 +622,9 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .avatar-shapes > button svg { width: 20px; height: 20px; }
 .avatar-shapes label:has(:checked) { background: var(--selected); }
 .avatar-shapes .bot-avatar { width: 34px; height: 34px; }
+.avatar-style { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; border-radius: 11px; background: var(--hover); }
+.avatar-style label { display: grid; place-items: center; height: 28px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+.avatar-style label:has(:checked) { background: var(--selected); color: var(--foreground); }
 .avatar-colors { display: flex; }
 .avatar-colors label { flex: 1; display: grid; place-items: center; height: 28px; }
 .avatar-colors span { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(var(--ink), var(--ink-low)); }
