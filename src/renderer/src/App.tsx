@@ -84,7 +84,7 @@ export function App() {
   /** A última concluída, enquanto dá para desfazer. */
   const [concluded, setConcluded] = useState<Summary>()
   const [comments, setComments] = useState<LineComment[]>([])
-  const { projects, conversations, openId, inbox, pulls: reviewing, open, bots, settings, gateways, version } = state
+  const { projects, conversations, openId, inbox, pulls: reviewing, open, bots, settings, gateways, version, update } = state
   const bot = bots.find(({ id }) => id === draftBot)
   const share = conversations.find(({ id }) => id === shareId)
   const chooseProvider = (provider: Provider) => {
@@ -431,6 +431,7 @@ export function App() {
         pulls={reviewing && !summary}
         pullsWaiting={pulls.pulls?.filter((pull) => ['act', 'asked'].includes(groupOf(pull))).length ?? 0}
         settings={configuring}
+        update={update}
         openId={openId}
         unread={state.unread}
         actions={threadActions}
@@ -515,6 +516,7 @@ export function App() {
           <SettingsPage
             settings={settings}
             version={version}
+            update={update}
             onChange={(next) => dispatch({ type: 'event', event: { type: 'settings', settings: next } })}
           />
         )}

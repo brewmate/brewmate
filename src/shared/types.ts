@@ -301,6 +301,10 @@ export type AppEvent =
   | { type: 'bots'; bots: Bot[] }
   | { type: 'settings'; settings: Settings }
   | { type: 'gateways'; gateways: ConnectedGateways }
+  | { type: 'update'; update: Update }
+
+/** Uma versão do app mais nova que a instalada, e a página dela no GitHub. */
+export type Update = { version: string; url: string }
 
 export type AppState = {
   projects: string[]
@@ -311,6 +315,7 @@ export type AppState = {
   /** O idioma do computador, para quem não escolheu outro. */
   systemLanguage: Language
   version: string
+  update?: Update
 }
 
 export type Theme = 'system' | 'light' | 'dark'

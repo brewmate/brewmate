@@ -20,7 +20,7 @@ import {
 import { memo, useEffect, useRef, useState } from 'react'
 import { avatarOf } from '../../../../shared/avatar'
 import { isBotFolder } from '../../../../shared/bot-files'
-import type { Bot, Summary } from '../../../../shared/types'
+import type { Bot, Summary, Update } from '../../../../shared/types'
 import { AgentLogo } from '../AgentLogo'
 import { AGENT } from '../../lib/agents'
 import { BotAvatar } from '../bots/BotAvatar'
@@ -65,6 +65,7 @@ type Props = {
   onCollapse: () => void
   /** As configurações estão abertas. */
   settings: boolean
+  update?: Update
   onSettings: () => void
   onPalette: () => void
 }
@@ -214,6 +215,11 @@ export const Sidebar = memo(function Sidebar(props: Props) {
           <GitPullRequest />
           {props.pullsWaiting > 0 && <span>{props.pullsWaiting}</span>}
         </button>
+        {props.update && (
+          <button className="update" title={t('Version {version} is available', { version: props.update.version })} onClick={() => void window.ade.openOnGitHub(props.update!.url)}>
+            {t('Download update')}
+          </button>
+        )}
       </footer>
     </aside>
   )

@@ -78,7 +78,8 @@ Dictation is transcribed on the Mac and the audio is not saved. macOS downloads 
 use it.
 
 Agents still talk to their own providers, as they do in a terminal. Brewmate also contacts OpenRouter or OpenCode when you
-connect them, and GitHub through your own `gh` and `git`.
+connect them, and GitHub through your own `gh` and `git`. The installed app asks GitHub for new versions when it opens and
+every six hours; it only tells you about them, and you download them yourself.
 
 ## Contributing
 

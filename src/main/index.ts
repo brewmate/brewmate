@@ -26,7 +26,8 @@ import {
   type Place,
   type PromptAnswer,
   type Provider,
-  type Settings
+  type Settings,
+  type Update
 } from '../shared/types'
 import { ask, dropQuestions, settle } from './ask'
 import { unpacked } from './process/env'
@@ -41,6 +42,7 @@ import { Gateways } from './provider/gateways'
 import { fetchPullBranch, listPulls, projectOf, pullContext, readPull } from './pullRequest/pulls'
 import { startScheduler } from './scheduledTasks/scheduler'
 import { SettingsStore } from './settings'
+import { watchUpdates } from './updates'
 import { Terminals } from './terminal/terminals'
 import { Voice } from './voice/voice'
 import { getChanges, getFileDiff } from './git/changes'
@@ -60,6 +62,7 @@ let settings: SettingsStore
 let gateways: Gateways
 let terminals: Terminals
 let voice: Voice
+let update: Update | undefined
 
 async function addProject(): Promise<string | null> {
   if (!window) return null
@@ -265,7 +268,8 @@ function registerIpc(): void {
     settings: settings.get(),
     gateways: gateways.list(),
     systemLanguage: systemLanguage(),
-    version: app.getVersion()
+    version: app.getVersion(),
+    update
   }))
   // O renderer só indica a conversa; a pasta vem daqui.
   ipcMain.handle('openTerminal', (_event, id: string, cols: number, rows: number) =>
@@ -522,6 +526,14 @@ if (!app.requestSingleInstanceLock()) {
       update: (botId, scheduleId, change) => bots.updateSchedule(botId, scheduleId, change)
     })
     app.on('will-quit', stopScheduler)
+    // Rodando do código, quem atualiza é o Git.
+    if (app.isPackaged) {
+      const stopUpdates = watchUpdates(app.getVersion(), (next) => {
+        update = next
+        sendEvent({ type: 'update', update: next })
+      })
+      app.on('will-quit', stopUpdates)
+    }
     app.on('activate', () => {
       if (!window) createWindow()
     })

@@ -71,6 +71,7 @@ export function reduce(state: State, action: Action): State {
       if (event.type === 'bots') return { ...state, bots: event.bots }
       if (event.type === 'settings') return { ...state, settings: event.settings }
       if (event.type === 'gateways') return { ...state, gateways: event.gateways }
+      if (event.type === 'update') return { ...state, update: event.update }
       if (event.type === 'removed') {
         const conversations = state.conversations.filter(({ id }) => id !== event.id)
         const closed = state.openId === event.id

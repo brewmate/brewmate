@@ -7,7 +7,8 @@ import {
   type Mode,
   type Provider,
   type Settings,
-  type Theme
+  type Theme,
+  type Update
 } from '../../../../shared/types'
 import { AgentRow } from './AgentRow'
 import { AGENT } from '../../lib/agents'
@@ -28,12 +29,13 @@ const THEMES: [Theme, Label][] = [
 type Props = {
   settings: Settings
   version: string
+  update?: Update
   /** Mostra a escolha na hora, antes de o processo principal gravar. */
   onChange: (settings: Settings) => void
 }
 
 /** Cada escolha vale e é gravada na hora. */
-export function SettingsPage({ settings, version, onChange }: Props) {
+export function SettingsPage({ settings, version, update, onChange }: Props) {
   const { gateways } = useContext(Workspace)
   const language = useLanguage()
   const [models, setModels] = useState<ModelOption[]>()
@@ -160,7 +162,14 @@ export function SettingsPage({ settings, version, onChange }: Props) {
           />
         </section>
 
-        <p className="settings-version">{t('Brewmate, version {version}', { version })}</p>
+        <div className="settings-version">
+          <p>{t('Brewmate, version {version}', { version })}</p>
+          {update && (
+            <button onClick={() => void window.ade.openOnGitHub(update.url)}>
+              {t('Download version {version}', { version: update.version })}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )
