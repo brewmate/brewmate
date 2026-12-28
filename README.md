@@ -14,8 +14,8 @@
 
 ![A thread in Brewmate asking for approval before running git push](docs/screenshot.png)
 
-Brewmate runs the agents already installed on your computer, with the login you already use. There is no Brewmate account
-and no Brewmate server.
+Brewmate runs the agents already installed on your computer, with the login you already use. OpenRouter and OpenCode run
+on Claude Code, so they need it installed too. There is no Brewmate account and no Brewmate server.
 
 > [!NOTE]
 > Brewmate is at version 0.0.1. There is no installer yet, so you run it from source. It is developed on macOS; Windows
@@ -34,6 +34,8 @@ and no Brewmate server.
 - **Dictation.** Speak and watch the message take shape, with the microphone in use on screen. The transcription runs on
   your Mac (macOS 26 or later).
 - **English and Portuguese.** The interface follows your system language, or the one you choose in Settings.
+- **Your agents, your way.** Settings shows which agents are installed and how to install the others. Hide the ones you do
+  not use, or set the command, arguments and environment variables of each.
 - **Terminal.** A shell for each thread, in the folder where the agent is working.
 
 ## Agents
