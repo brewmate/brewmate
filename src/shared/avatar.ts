@@ -7,7 +7,12 @@ export const COLORS = [
   'papel', 'barro', 'vermelho', 'laranja', 'amarelo', 'erva', 'menta', 'azul', 'roxo', 'rosa', 'cinza'
 ] as const
 
-export type Avatar = { shape: (typeof SHAPES)[number]; color: (typeof COLORS)[number] }
+export type Avatar = {
+  shape: (typeof SHAPES)[number]
+  color: (typeof COLORS)[number]
+  /** A variação de terminal antigo: a própria forma é a tela, numa cor só. */
+  terminal?: boolean
+}
 
 export const isAvatar = (value: unknown): value is Avatar => {
   const { shape, color } = (value ?? {}) as Partial<Avatar>

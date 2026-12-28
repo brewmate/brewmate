@@ -103,7 +103,7 @@ export class Bots {
     this.write({
       id,
       name,
-      ...(input.avatar && { avatar: { shape: input.avatar.shape, color: input.avatar.color } }),
+      ...(input.avatar && { avatar: { shape: input.avatar.shape, color: input.avatar.color, terminal: input.avatar.terminal === true } }),
       role,
       cwd: input.cwd,
       provider,
