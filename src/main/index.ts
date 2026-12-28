@@ -34,6 +34,7 @@ import { unpacked } from './process/env'
 import { BOT_FILES } from '../shared/bot-files'
 import { Conversations } from './orchestration/conversations'
 import { forgetModels, listCommands, listGatewayModels, listModels } from './provider/models'
+import { configureAgents, detectAgents } from './provider/find-cli'
 import { currentBranch, isolation } from './git/worktrees'
 import type { PullPrompt, PullRef } from '../shared/pulls'
 import { isGateway } from '../shared/gateways'
@@ -139,7 +140,13 @@ const TOPBAR_MIDDLE = 27
 /** Os botões de janela do macOS têm 14 px e não acompanham o zoom da tela. */
 const windowButtons = (zoom: number): { x: number; y: number } => ({ x: 16, y: Math.round(TOPBAR_MIDDLE * zoom - 7) })
 
-function applySettings({ theme, language, zoom, notifications, badge }: Settings): void {
+let appliedAgents = ''
+
+function applySettings({ theme, language, zoom, notifications, badge, agents }: Settings): void {
+  configureAgents(agents)
+  // Outro programa ou outra conta pode ter outros modelos.
+  if (JSON.stringify(agents) !== appliedAgents) forgetModels()
+  appliedAgents = JSON.stringify(agents)
   const next = language === 'system' ? systemLanguage() : language
   // As descrições dos modelos guardadas estão no idioma anterior.
   if (next !== getLanguage()) forgetModels()
@@ -285,6 +292,7 @@ function registerIpc(): void {
     applySettings(saved)
     sendEvent({ type: 'settings', settings: saved })
   })
+  ipcMain.handle('detectAgents', () => detectAgents())
   ipcMain.handle('connectGateway', async (_event, id: unknown, key: unknown, plan: unknown) => {
     if (!isGateway(id)) throw new Error(t('Unknown provider'))
     const before = gateways.get(id)?.plan

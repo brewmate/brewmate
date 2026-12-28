@@ -39,6 +39,7 @@ const api: AdeApi = {
     return () => void ipcRenderer.removeListener('terminal', handle)
   },
   saveSettings: (settings) => ipcRenderer.invoke('saveSettings', settings),
+  detectAgents: () => ipcRenderer.invoke('detectAgents'),
   connectGateway: (id, key, plan) => ipcRenderer.invoke('connectGateway', id, key, plan),
   disconnectGateway: (id) => ipcRenderer.invoke('disconnectGateway', id),
   saveBot: (input) => ipcRenderer.invoke('saveBot', input),

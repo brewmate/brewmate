@@ -428,6 +428,8 @@ export type AdeApi = {
   /** Pede confirmação se houver algo a perder; devolve `false` se a pessoa desistir. */
   removeWorktree(id: string): Promise<boolean>
   saveSettings(settings: Settings): Promise<void>
+  /** Procura de novo os agentes instalados. */
+  detectAgents(): Promise<FoundAgents>
   /** Confere a chave no serviço e a guarda cifrada; também serve para trocá-la. */
   connectGateway(id: Gateway, key: string, plan?: GatewayPlan): Promise<void>
   /** Apaga a chave guardada. */
