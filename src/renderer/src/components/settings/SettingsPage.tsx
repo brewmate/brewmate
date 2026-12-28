@@ -109,8 +109,8 @@ export function SettingsPage({ settings, version, onChange }: Props) {
             onChange={(zoom) => set({ zoom })}
           />
           <Switch
-            label={t('Dotted landscape')}
-            hint={t('The drawing in the background of the app.')}
+            label={t('Dotted footer')}
+            hint={t('Details at the bottom of the app.')}
             checked={settings.background}
             onChange={(background) => set({ background })}
           />
