@@ -33,6 +33,10 @@ OpenRouter and OpenCode are gateways: they run on `ClaudeSession` with another e
 `Conversations` (`orchestration/conversations.ts`) owns all threads. It creates and resumes sessions, saves them, and
 forwards their events to the window.
 
+A thread can change agents (`setProvider`). The items stay and a new session takes over; the next message carries the
+history that agent has not seen (`handoffContext`). The session id of the agent that left is kept, so it resumes its own
+session if it comes back and only receives what it missed.
+
 ## Around the agents
 
 | File in `src/main` | Responsibility |
