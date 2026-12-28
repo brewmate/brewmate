@@ -323,6 +323,19 @@ export type Language = 'en' | 'pt'
 
 export const ZOOMS = [0.9, 1, 1.1, 1.25]
 
+/** Os ajustes da pessoa para um agente; o que falta segue o normal. */
+export type AgentConfig = {
+  /** Fora das escolhas de agente. */
+  off?: true
+  /** Nome ou caminho completo do programa. */
+  command?: string
+  args?: string
+  /** Uma variável `NOME=valor` por linha. */
+  env?: string
+}
+export type FoundAgent = { path: string; version?: string }
+export type FoundAgents = Partial<Record<Engine, FoundAgent>>
+
 export type Settings = {
   theme: Theme
   /** `system` segue o idioma do computador. */
@@ -337,6 +350,7 @@ export type Settings = {
   provider: Provider
   model?: string
   mode: Mode
+  agents: Partial<Record<Engine, AgentConfig>>
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -347,7 +361,8 @@ export const DEFAULT_SETTINGS: Settings = {
   notifications: true,
   badge: true,
   provider: 'claude',
-  mode: 'ask'
+  mode: 'ask',
+  agents: {}
 }
 
 /** O que já saiu no terminal e a posição do próximo pedaço, para não repetir nada. */
