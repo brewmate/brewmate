@@ -1,10 +1,10 @@
-import { Folder, GitBranch, MessageSquare, PanelLeft, PanelRight, SquarePen, SquareTerminal, TableOfContents, X } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { Columns2, Folder, GitBranch, MessageSquare, PanelLeft, PanelRight, SquarePen, SquareTerminal, TableOfContents, X } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { avatarOf } from '../../shared/avatar'
 import { isBotFolder } from '../../shared/bot-files'
-import { editedFiles, READ_ONLY_TOOLS } from '../../shared/edits'
+import { READ_ONLY_TOOLS } from '../../shared/edits'
 import { isGateway } from '../../shared/gateways'
-import { MODES, type ConnectedGateways, type Mode, type Provider, type Settings, type Summary } from '../../shared/types'
+import { MODES, type ConnectedGateways, type Conversation, type Mode, type Provider, type Settings, type Summary } from '../../shared/types'
 import { AgentPicker } from './components/chat/AgentPicker'
 import { BotAvatar } from './components/bots/BotAvatar'
 import { BranchPicker } from './components/chat/BranchPicker'
@@ -14,11 +14,9 @@ import { ProjectHeader } from './components/sidebar/ProjectHeader'
 import { allTargets, calledBot } from './lib/targets'
 import { CodeReview, RefreshPulls } from './components/pullRequest/CodeReview'
 import { groupOf, usePulls } from './lib/pulls'
-import { ProviderContext } from './lib/agents'
 import { ChangesPanel } from './components/diffs/ChangesPanel'
 import { formatComments, type LineComment } from './lib/comments'
 import { Composer } from './components/chat/Composer'
-import { Details } from './components/chat/Details'
 import { errorMessage, IS_MAC, TERMINAL_KEY, folderName } from './lib/format'
 import { warn } from './lib/questions'
 import { Inbox } from './components/Inbox'
@@ -28,27 +26,32 @@ import { Palette, type Command } from './components/Palette'
 import { ModelPicker } from './components/chat/ModelPicker'
 import { Landscape } from './components/Landscape'
 import { ProjectBadge } from './components/ProjectBadge'
-import { PromptCard } from './components/chat/PromptCard'
 import { Questions } from './components/chat/Questions'
 import { Select } from './components/ui/Select'
 import { SettingsPage } from './components/settings/SettingsPage'
 import { rowState, Sidebar } from './components/sidebar/Sidebar'
 import { initialState, reduce, type Action } from './state/state'
-import { Timeline } from './components/chat/Timeline'
 import { useChanges } from './hooks/useChanges'
 import { useHandlers } from './hooks/useHandlers'
 import { needsYou, newest, nextInLine } from './state/queue'
-import { ThreadBar } from './components/chat/ThreadBar'
-import { toCreate, useIsolation, WorktreeBar } from './components/chat/Worktree'
+import { ThreadPane } from './components/chat/ThreadPane'
+import { toCreate, useIsolation } from './components/chat/Worktree'
 import { Workspace } from './state/workspace'
 import { locale, setLanguage, t } from '../../shared/i18n'
 import { LanguageContext } from './i18n/useLanguage'
 
-// O xterm é um quarto do código da tela; só é lido quando alguém abre o terminal.
-const TerminalPanel = lazy(() => import('./components/terminal/TerminalPanel').then((module) => ({ default: module.TerminalPanel })))
-
 /** Por quanto tempo dá para desfazer uma conclusão. */
 const UNDO_MS = 8000
+
+/** Muda quando um turno ou uma ferramenta que pode ter mudado algo termina, para reler o Git. */
+function changeSignal({ summary, open }: { summary?: Summary; open: Conversation | null }): string {
+  const finished = open?.items.filter(
+    (item) =>
+      item.kind === 'worked' ||
+      (item.kind === 'tool' && item.status !== 'running' && !READ_ONLY_TOOLS.includes(item.name))
+  ).length
+  return `${finished} ${summary?.status}`
+}
 
 export function App() {
   const [state, apply] = useReducer(reduce, initialState)
@@ -63,11 +66,13 @@ export function App() {
   const [draftProvider, setDraftProvider] = useState<Provider>('claude')
   const [draftMode, setDraftMode] = useState<Mode>('ask')
   const [palette, setPalette] = useState(false)
+  /** Escolhendo a thread que vai abrir ao lado. */
+  const [choosingSide, setChoosingSide] = useState(false)
   /** As configurações cobrem a tela atual, que continua montada por baixo. */
   const [configuring, setConfiguring] = useState(false)
   const dispatch = useCallback((action: Action) => {
     // Ir para outra tela fecha as configurações.
-    if (action.type === 'draft' || action.type === 'inbox' || action.type === 'pulls' || action.type === 'open') setConfiguring(false)
+    if (action.type === 'draft' || action.type === 'inbox' || action.type === 'pulls' || action.type === 'open' || action.type === 'split') setConfiguring(false)
     apply(action)
   }, [])
   /** Threads com o terminal à mostra. */
@@ -121,18 +126,19 @@ export function App() {
     setDraftMode(defaults.mode)
     setDraftProvider(defaults.provider)
   }, [])
-  /** A última thread pedida: o que as outras escrevem não muda nada na tela. */
-  const wanted = useRef<string>(undefined)
-  const openConversation = useCallback(async (id: string) => {
-    wanted.current = id
-    dispatch({ type: 'open', id })
+  /** As threads à vista: o que as outras escrevem não muda nada na tela. */
+  const shown = useRef(new Set<string | null>())
+  shown.current = new Set([openId, state.sideId])
+  const openConversation = useCallback(async (id: string, type: 'open' | 'split' = 'open') => {
+    shown.current.add(id)
+    dispatch({ type, id })
     const conversation = await window.ade.load(id)
     if (conversation) dispatch({ type: 'loaded', conversation })
   }, [])
 
   useEffect(() => {
     const unsubscribe = window.ade.onEvent((event) => {
-      if (event.type === 'conversation' && event.id !== wanted.current) return
+      if (event.type === 'conversation' && !shown.current.has(event.id)) return
       if (event.type === 'focus') void openConversation(event.id)
       else {
         if (event.type === 'gateways') latest.current.refreshDraft(event.gateways)
@@ -163,17 +169,18 @@ export function App() {
   }
 
   const summary = conversations.find(({ id }) => id === openId)
-  // Uma revisão e a thread de um bot chamado dependem do agente com que começaram.
-  const canSwitch = summary !== undefined && !summary.reviewOf && !summary.askedBy && !summary.worktree?.removed
   const currentProject = summary?.cwd
 
-  // Muda quando um turno ou uma ferramenta que pode ter mudado algo termina, para reler o Git.
-  const finished = open?.items.filter(
-    (item) =>
-      item.kind === 'worked' ||
-      (item.kind === 'tool' && item.status !== 'running' && !READ_ONLY_TOOLS.includes(item.name))
-  ).length
-  const git = useChanges(summary?.id, `${finished} ${summary?.status}`)
+  const beside = summary && conversations.find(({ id }) => id === state.sideId)
+  // Pela posição, e não pelo foco: clicar no outro lado não pode reler o Git dos dois.
+  const active = { summary, open }
+  const [left, right] = !beside ? [active] : state.sideFirst ? [{ summary: beside, open: state.side }, active] : [active, { summary: beside, open: state.side }]
+  const leftGit = useChanges(left!.summary?.id, changeSignal(left!))
+  const rightGit = useChanges(right?.summary?.id, right ? changeSignal(right) : '')
+  const git = beside && state.sideFirst ? rightGit : leftGit
+  const panes = [{ ...left!, changes: leftGit.changes }, ...(right ? [{ ...right, changes: rightGit.changes }] : [])].flatMap(
+    ({ summary, ...rest }) => (summary ? [{ summary, ...rest }] : [])
+  )
   const showChanges = useCallback(() => setPanel(true), [])
   const workspace = useMemo(
     () => ({
@@ -224,11 +231,11 @@ export function App() {
     setWithProject(true)
     dispatch({ type: 'draft' })
   }
-  const toggleTerminal = useCallback(() => {
-    if (!openId) return
+  const toggleTerminal = useCallback((id = openId) => {
+    if (!id) return
     setTerminalOpen((shown) => {
       const next = new Set(shown)
-      if (!next.delete(openId)) next.add(openId)
+      if (!next.delete(id)) next.add(id)
       return next
     })
   }, [openId])
@@ -238,12 +245,17 @@ export function App() {
     dispatch({ type: 'draft' })
   }, [currentProject, resetDraft, settings])
 
-  const next = nextInLine(conversations, openId)
-  const goNext = () => (next ? void openConversation(next.id) : dispatch({ type: 'inbox' }))
+  const next = nextInLine(conversations.filter(({ id }) => id !== beside?.id), openId)
+  const goNext = () => {
+    if (next) void openConversation(next.id)
+    // A do lado continua à vista.
+    else if (!beside) dispatch({ type: 'inbox' })
+  }
   const conclude = async (id: string) => {
     await window.ade.setArchived(id, true)
     setConcluded(conversations.find((conversation) => conversation.id === id))
-    if (id === openId) goNext()
+    if (id === openId && (next || !beside)) goNext()
+    else if (beside && (id === openId || id === beside.id)) dispatch({ type: 'closePane', id })
   }
   const reopen = (id: string) => window.ade.setArchived(id, false)
   const undo = async () => {
@@ -262,8 +274,13 @@ export function App() {
   const concludeOpen = () => {
     if (summary && !summary.archived && summary.status === 'idle' && !summary.asking) void conclude(summary.id)
   }
-  const latest = useRef({ goNext, undo, configuring, pin, concludeOpen, refreshDraft })
-  latest.current = { goNext, undo, configuring, pin, concludeOpen, refreshDraft }
+  /** Volta a uma thread só ou pergunta qual abrir ao lado. */
+  const toggleSplit = () => {
+    if (beside) dispatch({ type: 'closePane', id: beside.id })
+    else if (summary) setChoosingSide(true)
+  }
+  const latest = useRef({ toggleSplit, goNext, undo, configuring, pin, concludeOpen, refreshDraft })
+  latest.current = { toggleSplit, goNext, undo, configuring, pin, concludeOpen, refreshDraft }
   const canUndo = concluded !== undefined
   const sidebarHandlers = useHandlers({
     onOpenProject: openProject,
@@ -281,6 +298,7 @@ export function App() {
   })
   const threadActions = useHandlers({
     onNewHere: newHere,
+    onBeside: (id: string) => void openConversation(id, 'split'),
     onConclude: (id: string) => void conclude(id),
     onReopen: (id: string) => void reopen(id),
     onUnread: (id: string) => dispatch({ type: 'unread', id })
@@ -308,6 +326,7 @@ export function App() {
       if (event.key === 'n') startDraft()
       else if (event.key === 'i') dispatch({ type: 'inbox' })
       else if (event.key === 'g') dispatch({ type: 'pulls' })
+      else if (event.key === '\\') latest.current.toggleSplit()
       else if (event.key === 'j') latest.current.goNext()
       // Com texto escrito, ⌘Z continua sendo o da caixa.
       else if (event.key === 'z' && canUndo && !(document.activeElement as HTMLInputElement | null)?.value) {
@@ -330,16 +349,10 @@ export function App() {
   const cwd = summary?.cwd ?? share?.cwd ?? bot?.cwd ?? (bot ? (draftProject ?? projects[0] ?? '') : draftProject || projects[0])
   const alone = cwd === ''
   const isolation = useIsolation(ready && !summary && !alone ? cwd : undefined)
-  const guest = summary?.askedBy !== undefined || summary?.reviewOf !== undefined
   const targets = useMemo(
-    () =>
-      allTargets(
-        // Na tela de um bot e nas threads auxiliares, quem responde já está escolhido.
-        guest || (!openId && draftBot) ? [] : bots.filter((bot) => !bot.cwd || bot.cwd === cwd),
-        conversations.filter(({ id }) => id !== openId),
-        projects
-      ),
-    [bots, conversations, projects, cwd, guest, openId, draftBot]
+    // Na tela de um bot, quem responde já está escolhido.
+    () => allTargets(draftBot ? [] : bots.filter((bot) => !bot.cwd || bot.cwd === cwd), conversations, projects),
+    [bots, conversations, projects, cwd, draftBot]
   )
   const language = settings.language === 'system' ? state.systemLanguage : settings.language
   // Antes de qualquer texto desta renderização; o contexto avisa os componentes com `memo`.
@@ -357,7 +370,8 @@ export function App() {
 
   const mod = IS_MAC ? '⌘' : 'Ctrl+'
   const commands: Command[] = [
-    ...(summary && !summary.archived ? [{ label: 'Terminal', shortcut: TERMINAL_KEY, run: toggleTerminal }] : []),
+    ...(summary && !summary.archived ? [{ label: 'Terminal', shortcut: TERMINAL_KEY, run: () => toggleTerminal() }] : []),
+    ...(summary ? [{ label: beside ? t('Close the other side') : t('Open side by side'), shortcut: `${mod}\\`, run: toggleSplit }] : []),
     { label: t('New thread'), shortcut: `${mod}N`, run: startDraft },
     { label: t('Inbox'), shortcut: `${mod}I`, run: () => dispatch({ type: 'inbox' }) },
     { label: 'Code review', shortcut: `${mod}G`, run: () => dispatch({ type: 'pulls' }) },
@@ -372,7 +386,7 @@ export function App() {
     ...(summary
       ? [
           { label: t('Changes in the folder'), shortcut: `${mod}D`, run: () => setPanel(!panel) },
-          { label: 'Terminal', shortcut: `${mod}J`, run: toggleTerminal }
+          { label: 'Terminal', shortcut: `${mod}J`, run: () => toggleTerminal() }
         ]
       : [])
   ]
@@ -419,6 +433,16 @@ export function App() {
           onClose={() => setPalette(false)}
         />
       )}
+      {choosingSide && summary && (
+        <Palette
+          commands={[]}
+          targets={[]}
+          placeholder={t('Choose a thread to open beside this one')}
+          conversations={conversations.filter(({ id }) => id !== openId)}
+          onOpen={(id) => void openConversation(id, 'split')}
+          onClose={() => setChoosingSide(false)}
+        />
+      )}
       <Sidebar
         {...sidebarHandlers}
         hidden={!sidebar}
@@ -433,11 +457,12 @@ export function App() {
         settings={configuring}
         update={update}
         openId={openId}
+        sideId={beside?.id}
         unread={state.unread}
         actions={threadActions}
       />
-      <main className={`${configuring ? 'configuring' : ''} ${summary && details !== 'closed' ? 'with-details' : ''}`}>
-        {settings.background && (!reviewing || summary || configuring) && <Landscape place={summary || configuring ? 'quiet' : inbox && needsYou(conversations).length > 0 ? 'low' : undefined} />}
+      <main className={`${configuring ? 'configuring' : ''} ${summary && !beside && details !== 'closed' ? 'with-details' : ''}`}>
+        {settings.background && (!beside || configuring) && (!reviewing || summary || configuring) && <Landscape place={summary || configuring ? 'quiet' : inbox && needsYou(conversations).length > 0 ? 'low' : undefined} />}
         <header className={`topbar ${sidebar ? '' : 'inset'}`}>
           {!sidebar && (
             <button className="icon show-sidebar" title={t('Show sidebar (⌘B)')} onClick={() => setSidebar(true)}>
@@ -467,7 +492,8 @@ export function App() {
               <RefreshPulls data={pulls} />
             </>
           )}
-          {!configuring && summary && (
+          {/* Dividida, cada lado tem o próprio título. */}
+          {!configuring && summary && !beside && (
             <h1>
               {!isBotFolder(summary.cwd) && (
                 <>
@@ -483,20 +509,31 @@ export function App() {
           )}
           {!configuring && summary && (
             <div className="topbar-actions">
+              {!beside && (
+                <button
+                  className="icon"
+                  title={t('Details')}
+                  aria-label={t('Details')}
+                  onClick={() => setDetails(detailsArea.current?.offsetParent ? 'closed' : 'open')}
+                >
+                  <TableOfContents />
+                </button>
+              )}
               <button
-                className="icon"
-                title={t('Details')}
-                aria-label={t('Details')}
-                onClick={() => setDetails(detailsArea.current?.offsetParent ? 'closed' : 'open')}
+                className="icon split-toggle"
+                title={`${beside ? t('Close the other side') : t('Open side by side')} (${mod}\\)`}
+                aria-label={t('Side by side')}
+                aria-pressed={beside !== undefined}
+                onClick={toggleSplit}
               >
-                <TableOfContents />
+                <Columns2 />
               </button>
               <button
                 className="icon terminal-toggle"
                 title={`Terminal (${TERMINAL_KEY})`}
                 aria-label="Terminal"
                 aria-pressed={terminalOpen.has(summary.id)}
-                onClick={toggleTerminal}
+                onClick={() => toggleTerminal()}
               >
                 <SquareTerminal />
               </button>
@@ -521,120 +558,31 @@ export function App() {
           />
         )}
         {summary ? (
-          <div className={`thread details-${details}`}>
-            {open ? (
-                <Timeline
-                  key={`timeline-${open.id}`}
-                  conversation={open}
-                  dock={`${summary.status} ${open.prompts[0]?.id}`}
-                />
-            ) : (
-              <div className="timeline" />
-            )}
-            {details !== 'closed' && (
-              <div ref={detailsArea} className="details-area">
-                <Details
-                  key={summary.id}
-                  summary={summary}
-                  changes={git.changes}
-                  usage={open?.usage}
-                  onShowChanges={showChanges}
-                />
-              </div>
-            )}
-            {open?.prompts[0] && (
-              <ProviderContext value={summary.provider}>
-                <PromptCard
-                  key={open.prompts[0].id}
-                  conversationId={summary.id}
-                  prompt={open.prompts[0]}
-                  total={open.prompts.length}
-                />
-              </ProviderContext>
-            )}
-            <ThreadBar
-              key={`bar-${summary.id}`}
-              summary={summary}
-              reviewable={
-                (git.changes?.state === 'ok' && git.changes.files.length > 0) ||
-                editedFiles(open?.items ?? []).length > 0
-              }
-              review={conversations.find(({ reviewOf, archived }) => reviewOf === summary.id && !archived)}
-              reviewed={conversations.find(({ id }) => id === summary.reviewOf)}
-              onOpen={(id) => void openConversation(id)}
-              hasNext={next !== undefined}
-              tool={open?.items.flatMap((item) => (item.kind === 'tool' && item.status === 'running' && !item.parentId ? [item.name] : [])).at(-1)}
-              onConclude={() => void conclude(summary.id)}
-              onReopen={() => void reopen(summary.id)}
-              onNext={goNext}
-            />
-            {summary.worktree && <WorktreeBar key={`worktree-${summary.id}`} summary={summary} />}
-            <Composer
-              key={`composer-${summary.id}`}
-              draftKey={summary.id}
-              disabledReason={
-                summary.worktree?.removed ? t('Worktree removed: this thread is only history') : undefined
-              }
-              status={summary.status}
-              provider={summary.provider}
-              place={{ id: summary.id }}
-              targets={targets}
-              footer={
-                <>
-                  {summary.branch && (
-                    <>
-                      <GitBranch /> <span className="truncate">{summary.branch}</span>
-                    </>
-                  )}
-                  {open && !summary.reviewOf && (
-                    <ModePicker
-                      provider={summary.provider}
-                      mode={open.mode}
-                      onChange={(mode) => void window.ade.setMode(summary.id, mode)}
-                    />
-                  )}
-                </>
-              }
-              picker={
-                // O modelo de um bot é parte de quem ele é.
-                !bots.some(({ id }) => id === summary.botId) && (
-                  <span className="composer-pickers">
-                    {canSwitch && (
-                      <AgentPicker
-                        value={summary.provider}
-                        locked={
-                          summary.status !== 'idle' || summary.asking
-                            ? t('Wait for the agent to finish before changing it.')
-                            : undefined
-                        }
-                        onChange={(provider) => void window.ade.setProvider(summary.id, provider)}
-                      />
-                    )}
-                    <ModelPicker
-                      key={summary.provider}
-                      provider={summary.provider}
-                      chosen={open?.chosenModel}
-                      reported={open?.model}
-                      bare={canSwitch}
-                      onChange={(model) => void window.ade.setModel(summary.id, model)}
-                    />
-                  </span>
-                )
-              }
-              prompt={open?.prompts[0]}
-              onStop={() => void window.ade.interrupt(summary.id)}
-              onEmptyEnter={
-                open && summary.status === 'idle' && !summary.archived && !summary.asking
-                  ? () => void conclude(summary.id)
-                  : undefined
-              }
-              onSend={(text, images, mentions) => {
-                const prompt = open?.prompts[0]
-                return prompt
-                  ? window.ade.answer(summary.id, prompt.id, { type: 'deny', feedback: text })
-                  : window.ade.send(summary.id, text, images, mentions)
-              }}
-            />
+          <div className="panes">
+            {panes.map((pane) => (
+              <ThreadPane
+                key={pane.summary.id}
+                {...pane}
+                active={pane.summary.id === summary.id}
+                split={panes.length > 1}
+                details={panes.length > 1 ? 'closed' : details}
+                detailsArea={detailsArea}
+                conversations={conversations}
+                projects={projects}
+                hasNext={next !== undefined}
+                terminal={
+                  !configuring && !pane.summary.archived && terminalOpen.has(pane.summary.id)
+                    ? { height: terminalHeight, onHeight: setTerminalHeight, onClose: () => toggleTerminal(pane.summary.id) }
+                    : undefined
+                }
+                onFocus={() => dispatch({ type: 'focusSide' })}
+                onClose={() => dispatch({ type: 'closePane', id: pane.summary.id })}
+                onOpen={(id) => void openConversation(id)}
+                onConclude={() => void conclude(pane.summary.id)}
+                onReopen={() => void reopen(pane.summary.id)}
+                onNext={goNext}
+              />
+            ))}
           </div>
         ) : inbox ? (
           <Inbox
@@ -807,19 +755,6 @@ export function App() {
               {t('Choose folder')}
             </button>
           </div>
-        )}
-        {!configuring && summary && !summary.archived && terminalOpen.has(summary.id) && (
-          <Suspense>
-            <TerminalPanel
-              key={summary.id}
-              id={summary.id}
-              cwd={summary.workdir}
-              branch={summary.branch}
-              height={terminalHeight}
-              onHeight={setTerminalHeight}
-              onClose={toggleTerminal}
-            />
-          </Suspense>
         )}
         {concluded && (
           <div className="toast" role="status">

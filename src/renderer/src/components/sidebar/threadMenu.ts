@@ -8,6 +8,8 @@ import { t } from '../../../../shared/i18n'
 export type ThreadActions = {
   /** Nova thread na mesma worktree ou, sem uma, na pasta do projeto. */
   onNewHere: (summary: Summary) => void
+  /** Ao lado da thread ativa. */
+  onBeside: (id: string) => void
   onConclude: (id: string) => void
   onReopen: (id: string) => void
   onUnread: (id: string) => void
@@ -33,6 +35,7 @@ export function threadMenu(summary: Summary): MenuItem[] {
   const busy = status !== 'idle' || asking !== undefined
   const inWorktree = workdir !== cwd
   return [
+    { id: 'beside', label: t('Open side by side') },
     {
       id: 'new',
       label: inWorktree ? t('New thread in this worktree') : t('New thread in this folder'),
@@ -76,6 +79,7 @@ export async function runThreadMenu(
   const time = snoozeTimes(new Date()).find((time) => time.id === chosen)
   try {
     if (time) await window.ade.snooze(id, time.until)
+    else if (chosen === 'beside') actions.onBeside(id)
     else if (chosen === 'new') actions.onNewHere(summary)
     else if (chosen === 'pin') await window.ade.setPinned(id, !pinned)
     else if (chosen === 'wake') await window.ade.snooze(id)

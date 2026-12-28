@@ -50,6 +50,8 @@ type Props = {
   projectOpen?: string
   onOpenProject: (cwd: string) => void
   openId: string | null
+  /** A thread ao lado da ativa, com a tela dividida. */
+  sideId?: string
   /** A caixa de entrada está na tela. */
   inbox: boolean
   onInbox: () => void
@@ -104,6 +106,7 @@ export const Sidebar = memo(function Sidebar(props: Props) {
       summary={summary}
       now={now}
       selected={summary.id === props.openId}
+      beside={summary.id === props.sideId}
       unread={props.unread.has(summary.id)}
       bot={props.bots.find(({ id }) => id === summary.botId)}
       onOpen={() => props.onOpen(summary.id)}
@@ -229,13 +232,14 @@ type RowProps = {
   summary: Summary
   now: number
   selected: boolean
+  beside: boolean
   unread: boolean
   bot?: Bot
   onOpen: () => void
   actions: ThreadActions
 }
 
-function Row({ summary, now, selected, unread, bot, onOpen, actions }: RowProps) {
+function Row({ summary, now, selected, beside, unread, bot, onOpen, actions }: RowProps) {
   const { id, cwd, title, status, archived, waitingFor, failed, branch, snoozedUntil } = summary
   const place = isBotFolder(cwd) ? (bot?.name ?? t('Deleted bot')) : folderName(cwd)
   const agent = bot?.name ?? AGENT[summary.provider].subject
@@ -245,7 +249,7 @@ function Row({ summary, now, selected, unread, bot, onOpen, actions }: RowProps)
   if (renaming) return <Rename summary={summary} onDone={() => setRenaming(false)} />
   return (
     <div
-      className={`row ${selected ? 'selected' : ''} ${unread ? 'unread' : ''}`}
+      className={`row ${selected ? 'selected' : beside ? 'beside' : ''} ${unread ? 'unread' : ''}`}
       onContextMenu={(event) => {
         event.preventDefault()
         setMenu({ x: event.clientX, y: event.clientY })
@@ -263,7 +267,7 @@ function Row({ summary, now, selected, unread, bot, onOpen, actions }: RowProps)
       <button
         className="row-main"
         aria-current={selected || undefined}
-        onClick={onOpen}
+        onClick={(event) => (event.metaKey || event.ctrlKey ? actions.onBeside(id) : onOpen())}
         onDoubleClick={() => setRenaming(true)}
         onKeyDown={(event) => event.key === 'F2' && setRenaming(true)}
       >

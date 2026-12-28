@@ -11,12 +11,13 @@ type Props = {
   /** Bots e projetos com quem falar. */
   targets: Command[]
   conversations: Summary[]
+  placeholder?: string
   onOpen: (id: string) => void
   onClose: () => void
 }
 
 /** ⌘K: ações do app e qualquer thread, sem tirar as mãos do teclado. */
-export function Palette({ commands, targets, conversations, onOpen, onClose }: Props) {
+export function Palette({ commands, targets, conversations, placeholder = t('Search threads, bots, projects and actions'), onOpen, onClose }: Props) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -89,7 +90,7 @@ export function Palette({ commands, targets, conversations, onOpen, onClose }: P
         aria-controls="palette-list"
         aria-activedescendant={entries.length > 0 ? `palette-${chosen}` : undefined}
         aria-label={t('Search')}
-        placeholder={t('Search threads, bots, projects and actions')}
+        placeholder={placeholder}
         onChange={(event) => {
           setQuery(event.target.value)
           setActive(0)
