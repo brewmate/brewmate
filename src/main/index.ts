@@ -29,6 +29,7 @@ import {
   type Settings
 } from '../shared/types'
 import { ask, dropQuestions, settle } from './ask'
+import { unpacked } from './process/env'
 import { BOT_FILES } from '../shared/bot-files'
 import { Conversations } from './orchestration/conversations'
 import { forgetModels, listCommands, listGatewayModels, listModels } from './provider/models'
@@ -504,7 +505,7 @@ if (!app.requestSingleInstanceLock()) {
       if (window && !window.isDestroyed()) window.webContents.send('terminal', event)
     })
     app.on('will-quit', () => terminals.closeAll())
-    voice = new Voice(join(import.meta.dirname, '../native/speech'), (event) => {
+    voice = new Voice(unpacked(join(import.meta.dirname, '../native/speech')), (event) => {
       if (window && !window.isDestroyed()) window.webContents.send('voice', event)
     })
     app.on('will-quit', () => voice.cancel())

@@ -1,0 +1,35 @@
+appId: io.github.brewmate
+productName: Brewmate
+directories:
+  output: dist
+# O Electron e o node-pty já estão prontos em node_modules.
+electronDist: node_modules/electron/dist
+npmRebuild: false
+files:
+  - out/**
+  - resources/logo.png
+  - package.json
+  - LICENSE
+  - THIRD_PARTY_NOTICES.md
+  - '!**/node_modules/node-pty/prebuilds/win32-*/**'
+asarUnpack:
+  # Um executável não roda de dentro do asar.
+  - out/native/**
+  - '**/node_modules/node-pty/**'
+  - '**/node_modules/@anthropic-ai/claude-agent-sdk-*/**'
+mac:
+  category: public.app-category.developer-tools
+  icon: resources/logo.png
+  target: dmg
+  # Assinatura local, sem Developer ID: o macOS pede para a pessoa liberar o app na primeira vez.
+  identity: '-'
+  hardenedRuntime: false
+  # O carimbo de data da Apple só vale com Developer ID, e pedi-lo a cada arquivo leva minutos.
+  timestamp: none
+  # O Claude Code já vem assinado pela Anthropic.
+  signIgnore: claude-agent-sdk-darwin-.*/claude$
+  extendInfo:
+    NSMicrophoneUsageDescription: Brewmate uses the microphone to write what you dictate.
+    NSSpeechRecognitionUsageDescription: Brewmate transcribes what you dictate on this Mac.
+dmg:
+  artifactName: ${productName}-${version}-${arch}.${ext}

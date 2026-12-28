@@ -1,4 +1,6 @@
 allowBuilds:
+  # Só serve ao instalador do Windows.
+  electron-winstaller: false
   electron: true
   esbuild: true
   # Os binários já vêm prontos no pacote; não precisa compilar.

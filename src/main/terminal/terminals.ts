@@ -1,9 +1,9 @@
-import { chmodSync } from 'node:fs'
+import { accessSync, chmodSync, constants } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import * as pty from 'node-pty'
 import type { TerminalEvent, TerminalSnapshot } from '../../shared/types'
-import { agentEnv } from '../process/env'
+import { agentEnv, unpacked } from '../process/env'
 
 const MAX_BUFFER = 200_000
 /** Intervalo mínimo entre envios à tela: um comando que imprime muito chega em milhares de pedaços. */
@@ -112,6 +112,12 @@ let helperReady = false
 function ensureHelper(): void {
   if (helperReady || process.platform !== 'darwin') return
   const root = dirname(createRequire(import.meta.url).resolve('node-pty/package.json'))
-  chmodSync(join(root, 'prebuilds', `darwin-${process.arch}`, 'spawn-helper'), 0o755)
+  const helper = unpacked(join(root, 'prebuilds', `darwin-${process.arch}`, 'spawn-helper'))
+  try {
+    // Aberto direto do DMG, o app não pode gravar; se já dá para executar, não há o que mudar.
+    accessSync(helper, constants.X_OK)
+  } catch {
+    chmodSync(helper, 0o755)
+  }
   helperReady = true
 }
