@@ -104,19 +104,24 @@ function shadesOf(shape: Avatar['shape']): string[] {
   return known
 }
 
+/** A distância entre os diodos da tela de terminal, acesos ou apagados. */
+const PITCH = 2.85
+/** Quanto o contorno engorda por baixo: metade disso aparece, como o aro da tela. */
+const EDGE = 3
+
 const lineWidthOf = (shape: Avatar['shape']): number => (shape === 'cacto' ? 12 : 8)
 
 /** O olho, com o centro na origem. */
 const EYE = { x: -5.6, y: -11, width: 11.2, height: 22, rx: 5.6 }
 
 /** Um bot desenhado: a silhueta com a luz em pontos na cor escolhida, com olhos que podem seguir o ponteiro. */
-export function BotAvatar({ avatar: { shape, color } }: { avatar: Avatar }) {
+export function BotAvatar({ avatar: { shape, color, terminal } }: { avatar: Avatar }) {
   const id = useId()
   const { body, round = 0, lines, face } = DRAWINGS[shape]
   const [x, y, scale = 1] = face
   const frame = { x: -MARGIN, y: -MARGIN, width: 100 + 2 * MARGIN, height: 100 + 2 * MARGIN }
   return (
-    <svg className={`bot-avatar ink-${color}`} viewBox="0 0 100 100" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg className={`bot-avatar ink-${color}${terminal ? ' terminal' : ''}`} viewBox="0 0 100 100" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <defs>
         <linearGradient id={`${id}-eye`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0.35" stopColor="var(--eye)" />
@@ -127,21 +132,70 @@ export function BotAvatar({ avatar: { shape, color } }: { avatar: Avatar }) {
           {lines && <path d={lines} stroke="#fff" strokeWidth={lineWidthOf(shape)} />}
           <path d={body} fill="#fff" stroke="#fff" strokeWidth={round} />
         </mask>
+        {terminal && (
+          <>
+            {/* Os diodos apagados da tela e os acesos dos olhos, na mesma grade. */}
+            <pattern id={`${id}-off`} patternUnits="userSpaceOnUse" x={EYE.x} y={EYE.y} width={PITCH} height={PITCH}>
+              <circle cx={PITCH / 2} cy={PITCH / 2} r="0.8" fill="var(--off)" />
+            </pattern>
+            <pattern id={`${id}-led`} patternUnits="userSpaceOnUse" x={EYE.x} y={EYE.y} width={PITCH} height={PITCH}>
+              <circle cx={PITCH / 2} cy={PITCH / 2} r="1.15" fill="var(--led)" />
+            </pattern>
+            {/* O aro de metal pega a luz por cima e, de leve, por baixo. */}
+            <linearGradient id={`${id}-rim`} gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="70" y2="100">
+              <stop offset="0" stopColor="#c9dbe4" />
+              <stop offset="0.28" stopColor="#566873" />
+              <stop offset="0.7" stopColor="#1f2a31" />
+              <stop offset="1" stopColor="#7d929e" />
+            </linearGradient>
+            <linearGradient id={`${id}-glass`} gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="55" y2="70">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.13" />
+              <stop offset="0.75" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <filter id={`${id}-glow`} x="-100%" y="-60%" width="300%" height="220%">
+              <feGaussianBlur stdDeviation="2.6" />
+            </filter>
+          </>
+        )}
       </defs>
       <g className="figure">
+        {/* No terminal, a própria forma é a tela: o aro é o contorno dela, engordado por baixo. */}
+        {terminal && (
+          <g className="edge" stroke={`url(#${id}-rim)`} fill={`url(#${id}-rim)`}>
+            {lines && <path d={lines} strokeWidth={lineWidthOf(shape) + EDGE} />}
+            <path d={body} strokeWidth={round + EDGE} />
+          </g>
+        )}
         <g mask={`url(#${id}-shape)`}>
-          <rect {...frame} fill="var(--ink)" />
-          {shadesOf(shape).map((dots, tone) => (
+          <rect {...frame} className="base" fill="var(--ink)" />
+          {!terminal && shadesOf(shape).map((dots, tone) => (
             <path key={tone} className={`tone-${tone + 1}`} d={dots} />
           ))}
+          {terminal && (
+            <>
+              <rect {...frame} fill={`url(#${id}-off)`} />
+              <rect {...frame} fill={`url(#${id}-glass)`} />
+            </>
+          )}
         </g>
         <g transform={`translate(${x} ${y}) scale(${scale})`}>
           <g className="eyes">
             <g className="gaze">
               {[-11.5, 11.5].map((side) => (
                 <g key={side} transform={`translate(${side} 0)`}>
-                  <rect className="eye-shade" {...EYE} y={EYE.y + 1.5} />
-                  <rect {...EYE} fill={`url(#${id}-eye)`} />
+                  {terminal ? (
+                    <>
+                      {/* O brilho que vaza, um fundo que segura a cor nas miniaturas e os diodos. */}
+                      <rect {...EYE} fill="var(--led-back)" opacity="0.7" filter={`url(#${id}-glow)`} />
+                      <rect {...EYE} fill="var(--led-back)" opacity="0.38" />
+                      <rect {...EYE} fill={`url(#${id}-led)`} />
+                    </>
+                  ) : (
+                    <>
+                      <rect className="eye-shade" {...EYE} y={EYE.y + 1.5} />
+                      <rect {...EYE} fill={`url(#${id}-eye)`} />
+                    </>
+                  )}
                 </g>
               ))}
             </g>

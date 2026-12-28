@@ -596,6 +596,11 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 .ink-rosa { --ink: #f0107c; --ink-low: #ff86c4; }
 .ink-cinza { --ink: #636a7b; --ink-low: #b9c1d0; }
 .eye-shade { fill: var(--ink); filter: brightness(0.55); opacity: 0.45; }
+/* No terminal, o bot é um painel de diodos, escuro nos dois temas. */
+.terminal .edge path:first-child:not(:last-child) { fill: none; }
+.terminal .base { fill: color-mix(in oklab, var(--ink) 7%, #101214); }
+/* Os diodos dos olhos acendem na cor do bot. */
+.bot-avatar.terminal { --led: color-mix(in oklab, var(--ink-low) 65%, #fff); --led-back: var(--ink-low); --off: color-mix(in oklab, var(--ink-low) 10%, #262a2e); }
 .tone-1 { fill: color-mix(in oklab, var(--ink), var(--ink-low)); }
 .tone-2 { fill: var(--ink-low); }
 .tone-3 { fill: var(--rim); }
