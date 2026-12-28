@@ -59,7 +59,7 @@ SOFTWARE.
 
 ## Captains / Moonlight theme (https://github.com/SoulSniper-V2/captains)
 
-Dark palette and the idea of the dotted background. The landscape drawing is our own.
+Dark palette and the idea of the dotted background. The drawing is our own.
 
 MIT License
 
