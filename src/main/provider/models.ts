@@ -1,7 +1,7 @@
 import { tmpdir } from 'node:os'
 import { query, type Query, type SDKUserMessage, type SettingSource } from '@anthropic-ai/claude-agent-sdk'
 import { engineOf, type Engine, type ModelOption, type Provider, type SlashCommand } from '../../shared/types'
-import { agentEnv, findClaude } from '../process/env'
+import { launch } from './find-cli'
 import { gatewayModels, type GatewayAccess } from './gateway'
 import { defaultModel, initialize as initializeCodex, readModels, startCodex } from './codex/connect'
 import { initialize, startGrok } from './grok/connect'
@@ -123,14 +123,15 @@ async function askClaude<T>(
   settingSources: SettingSource[],
   ask: (session: Query) => Promise<T>
 ): Promise<T> {
-  const env = agentEnv()
+  const { command, args, env } = launch('claude')
   const queue = new MessageQueue<SDKUserMessage>()
   const session = query({
     prompt: queue,
     options: {
       cwd,
       env,
-      pathToClaudeCodeExecutable: findClaude(env),
+      pathToClaudeCodeExecutable: command,
+      executableArgs: args,
       persistSession: false,
       settingSources,
       // Só para listar: não roda hooks nem servidores MCP.

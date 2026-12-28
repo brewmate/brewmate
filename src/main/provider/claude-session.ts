@@ -11,7 +11,7 @@ import {
 } from '@anthropic-ai/claude-agent-sdk'
 import { PROVIDER_NAME, type ConversationEvent, type Gateway, type ImageAttachment, type Limit, type Mode, type Usage } from '../../shared/types'
 import { AgentSession, type SavedSession } from './agent-session'
-import { agentEnv, findClaude } from '../process/env'
+import { launch } from './find-cli'
 import { defaultModel, gatewayEnv, type GatewayAccess } from './gateway'
 import { MessageQueue } from './message-queue'
 import { buildPrompt, toPermissionResult } from './permissions'
@@ -74,7 +74,14 @@ export class ClaudeSession extends AgentSession {
       this.notice('error', t('{name} is not connected. Connect it in Settings, Providers, and send again.', { name }))
       return this.finishTurn()
     }
-    const live = (this.live ??= this.start(access))
+    let live: Live
+    try {
+      live = this.live ??= this.start(access)
+    } catch (error) {
+      // Sem o Claude Code instalado, não há processo que conte o que houve.
+      this.notice('error', error instanceof Error ? error.message : String(error))
+      return this.finishTurn()
+    }
     if (live.model !== this.wantedModel(live.access)) this.switchModel(live)
     // A mensagem só segue depois da troca de modelo, na ordem em que foi enviada.
     void live.ready.then(() =>
@@ -147,7 +154,8 @@ export class ClaudeSession extends AgentSession {
 
   private start(access?: GatewayAccess): Live {
     const service = access && gatewayEnv(access)
-    const env = { ...agentEnv(), ...service }
+    const claude = launch('claude')
+    const env = { ...claude.env, ...service }
     const model = this.wantedModel(access)
     const queue = new MessageQueue<SDKUserMessage>()
     let stderr = ''
@@ -163,7 +171,8 @@ export class ClaudeSession extends AgentSession {
         options: {
           cwd: this.cwd,
           env,
-          pathToClaudeCodeExecutable: findClaude(env),
+          pathToClaudeCodeExecutable: claude.command,
+          executableArgs: claude.args,
           resume: this.sessionId,
           model,
           // Explícito para não herdar um modo padrão que pule as aprovações.

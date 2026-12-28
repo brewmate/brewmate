@@ -1,5 +1,3 @@
-import { accessSync, constants } from 'node:fs'
-import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { delimiter, join } from 'node:path'
 
@@ -48,30 +46,3 @@ export function agentEnv(source: NodeJS.ProcessEnv = process.env): Record<string
 
 /** No app instalado, o que se executa fica fora do `app.asar`, que é um arquivo só. */
 export const unpacked = (path: string): string => path.replace(/app\.asar(?=[/\\])/, 'app.asar.unpacked')
-
-/** O CLI instalado pelo usuário; sem ele, o SDK usa o executável que traz embutido. */
-export function findClaude(env: Record<string, string>): string | undefined {
-  if (process.platform === 'win32') return undefined
-  for (const dir of (env.PATH ?? '').split(delimiter)) {
-    const candidate = join(dir, 'claude')
-    try {
-      accessSync(candidate, constants.X_OK)
-      return candidate
-    } catch {
-      // Segue para o próximo diretório.
-    }
-  }
-  return bundledClaude()
-}
-
-/** No app instalado, o SDK procuraria o embutido dentro do `app.asar`, onde ele não roda. */
-function bundledClaude(): string | undefined {
-  if (!import.meta.dirname.includes('app.asar')) return undefined
-  try {
-    const sdk = createRequire(import.meta.url).resolve('@anthropic-ai/claude-agent-sdk')
-    const binary = `@anthropic-ai/claude-agent-sdk-${process.platform}-${process.arch}/claude`
-    return unpacked(createRequire(sdk).resolve(binary))
-  } catch {
-    return undefined
-  }
-}

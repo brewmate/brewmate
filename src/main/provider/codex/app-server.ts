@@ -28,7 +28,7 @@ export type Cli = {
   envelope?: object
 }
 
-const CODEX: Cli = { name: 'Codex', args: ['app-server'] }
+export const CODEX: Cli = { name: 'Codex', args: ['app-server'] }
 
 /** Um erro que o agente devolveu, com o código e os detalhes dele. */
 export class RpcError extends Error {
@@ -57,7 +57,7 @@ export class AppServer {
     cwd: string,
     env: Record<string, string>,
     private readonly handlers: Handlers,
-    private readonly cli: Cli = CODEX
+    private readonly cli: Cli
   ) {
     this.child = spawn(command, cli.args, { cwd, env, stdio: 'pipe' })
     this.child.stdout.setEncoding('utf8').on('data', (chunk: string) => this.read(chunk))

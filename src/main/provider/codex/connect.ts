@@ -1,22 +1,14 @@
-import { AppServer } from './app-server'
-import { findCodex } from './find-codex'
+import { AppServer, CODEX } from './app-server'
+import { launch } from '../find-cli'
 import type { ConfigResponse, ListedModel, ModelListResponse } from './protocol'
-import { agentEnv } from '../../process/env'
-import { t } from '../../../shared/i18n'
 
 export const HANDSHAKE_MS = 30_000
 /** Uma lista maior que isto só pode ser um servidor que não para de paginar. */
 const MAX_PAGES = 20
 
 export function startCodex(cwd: string, handlers: ConstructorParameters<typeof AppServer>[3]): AppServer {
-  const env = agentEnv()
-  const command = findCodex(env)
-  if (!command) {
-    throw new Error(
-      t('Could not find the Codex CLI. Install it with `npm install -g @openai/codex`, run `codex login` in the Terminal and send the message again.')
-    )
-  }
-  return new AppServer(command, cwd, env, handlers)
+  const { command, args, env } = launch('codex')
+  return new AppServer(command, cwd, env, handlers, { ...CODEX, args: [...args, ...CODEX.args] })
 }
 
 export async function initialize(server: AppServer): Promise<void> {

@@ -3,17 +3,16 @@ import { isAbsolute, relative } from 'node:path'
 import type { Changes } from '../../shared/changes'
 import { editedFiles } from '../../shared/edits'
 import { PROVIDER_NAME, type ChatItem, type Provider } from '../../shared/types'
-import { findCodex } from '../provider/codex/find-codex'
-import { agentEnv } from '../process/env'
+import { isAvailable } from '../provider/find-cli'
 import { t } from '../../shared/i18n'
 
 const MAX_REQUEST_CHARS = 6000
 const MAX_FILES = 60
 
-/** O outro agente; sem o Codex instalado, um novo do mesmo tipo, que não viu a thread. */
+/** O outro agente; sem ele instalado e ligado, um novo do mesmo tipo, que não viu a thread. */
 export function reviewerFor(author: Provider): Provider {
-  if (author === 'codex' || author === 'grok') return 'claude'
-  return findCodex(agentEnv()) ? 'codex' : author
+  const other = author === 'codex' || author === 'grok' ? 'claude' : 'codex'
+  return isAvailable(other) ? other : author
 }
 
 type Work = {
