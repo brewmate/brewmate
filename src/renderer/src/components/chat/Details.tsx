@@ -31,6 +31,8 @@ export function Details({ summary, changes, usage, onShowChanges }: Props) {
     window.ade.openFolder(id).catch((cause) => setError(errorMessage(cause)))
   }
   const { session, week, context } = usage ?? {}
+  // Na pasta do projeto, que é o comum, não há o que dizer.
+  const place = worktree ? t('Own worktree') : isBotFolder(cwd) ? t('Folder of the bot') : workdir !== cwd ? t('Worktree of the original thread') : undefined
 
   return (
     <aside className="details" aria-label={t('Thread details')}>
@@ -45,11 +47,8 @@ export function Details({ summary, changes, usage, onShowChanges }: Props) {
           {error}
         </p>
       )}
-      {!worktree?.removed && <hr />}
-      <Row
-        icon={<Folder />}
-        label={worktree ? t('Own worktree') : isBotFolder(cwd) ? t('Folder of the bot') : workdir === cwd ? t('Project folder') : t('Worktree of the original thread')}
-      />
+      {!worktree?.removed && (place || branch || changes?.state === 'ok') && <hr />}
+      {place && <Row icon={<Folder />} label={place} />}
       {branch && <Row icon={<GitBranch />} label={branch} />}
       {changes?.state === 'ok' && (
         <button className="details-row" onClick={onShowChanges}>
