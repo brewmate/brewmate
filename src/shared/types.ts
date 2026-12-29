@@ -485,6 +485,8 @@ export type AdeApi = {
   /** Mudanças do Git na pasta da thread. */
   getChanges(id: string): Promise<Changes>
   getFileDiff(id: string, path: string): Promise<FileDiff>
+  /** O texto de um Markdown da pasta da thread. */
+  readDocument(id: string, path: string): Promise<string>
   getGitState(id: string): Promise<GitState>
   commit(id: string, message: string): Promise<void>
   push(id: string): Promise<void>

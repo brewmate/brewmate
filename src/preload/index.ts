@@ -74,6 +74,7 @@ const api: AdeApi = {
   openPullRequest: (id) => ipcRenderer.invoke('openPullRequest', id),
   getChanges: (id) => ipcRenderer.invoke('getChanges', id),
   getFileDiff: (id, path) => ipcRenderer.invoke('getFileDiff', id, path),
+  readDocument: (id, path) => ipcRenderer.invoke('readDocument', id, path),
   openFolder: (id) => ipcRenderer.invoke('openFolder', id),
   onEvent: (listener) => {
     const handler = (_event: IpcRendererEvent, event: AppEvent): void => listener(event)

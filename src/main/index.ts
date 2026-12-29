@@ -49,6 +49,7 @@ import { watchUpdates } from './updates'
 import { Terminals } from './terminal/terminals'
 import { Voice } from './voice/voice'
 import { getChanges, getFileDiff } from './git/changes'
+import { readDocument } from './workspace/documents'
 import { listFiles } from './workspace/files'
 import { forget, notify, setNotifyPreferences } from './notify'
 import { Projects } from './workspace/projects'
@@ -440,6 +441,7 @@ function registerIpc(): void {
     const { cwd, base } = conversations.changesSource(id)
     return getFileDiff(cwd, String(path), base)
   })
+  ipcMain.handle('readDocument', (_event, id: string, path: string) => readDocument(folderOf({ id }), String(path)))
   ipcMain.handle('openFolder', async (_event, id: string) => {
     const error = await shell.openPath(conversations.changesSource(id).cwd)
     if (error) throw new Error(error)
