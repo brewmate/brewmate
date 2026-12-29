@@ -1,3 +1,4 @@
+import type { BoardColumn, ColumnInput } from './columns'
 import type { Avatar } from './avatar'
 import type { Changes, FileDiff, GitState } from './changes'
 import type { Pull, PullDetail, PullPrompt, PullRef } from './pulls'
@@ -234,6 +235,8 @@ export type Summary = {
   /** A tarefa do quadro que virou esta thread, e a etiqueta dela. */
   taskId?: string
   label?: TaskLabel
+  /** A coluna criada pela pessoa em que ela está; pode já ter sido apagada. */
+  columnId?: string
 }
 
 /** O que o agente informou de uso; o que ele não diz fica ausente. Percentuais de 0 a 100. */
@@ -323,6 +326,7 @@ export type AppEvent =
   | { type: 'bots'; bots: Bot[] }
   | { type: 'tasks'; tasks: Task[] }
   | { type: 'routines'; routines: Routine[] }
+  | { type: 'columns'; columns: BoardColumn[] }
   | { type: 'settings'; settings: Settings }
   | { type: 'gateways'; gateways: ConnectedGateways }
   | { type: 'update'; update: Update }
@@ -335,6 +339,8 @@ export type AppState = {
   conversations: Summary[]
   tasks: Task[]
   routines: Routine[]
+  /** As colunas criadas pela pessoa, na ordem dos quadros. */
+  columns: BoardColumn[]
   bots: Bot[]
   settings: Settings
   gateways: ConnectedGateways
@@ -470,6 +476,12 @@ export type AdeApi = {
   reorderTasks(ids: string[]): Promise<void>
   /** Abre a thread que faz a tarefa, tira a tarefa do quadro e devolve o id da thread. */
   startTask(id: string): Promise<string>
+  /** Cria uma coluna nos quadros ou grava a mudança de uma. */
+  saveColumn(input: ColumnInput): Promise<string>
+  /** Pede confirmação; devolve `false` se a pessoa desistir. */
+  removeColumn(id: string): Promise<boolean>
+  /** Põe a thread numa coluna criada, o que pode chamar o bot dela; sem coluna, ela volta a seguir o próprio estado. */
+  moveThread(id: string, columnId?: string): Promise<void>
   /** Cria uma tarefa agendada ou grava a mudança de uma. */
   saveRoutine(input: RoutineInput): Promise<string>
   /** Pede confirmação; devolve `false` se a pessoa desistir. */

@@ -56,6 +56,8 @@ import { getChanges, getFileDiff } from './git/changes'
 import { readDocument } from './workspace/documents'
 import { listFiles } from './workspace/files'
 import { forget, notify, setNotifyPreferences } from './notify'
+import { Columns } from './workspace/columns'
+import type { ColumnInput } from '../shared/columns'
 import { Projects } from './workspace/projects'
 import { Tasks } from './workspace/tasks'
 import { commit, gitState, pullRequestUrl, push } from './git/publish'
@@ -69,6 +71,7 @@ let projects: Projects
 let conversations: Conversations
 let bots: Bots
 let tasks: Tasks
+let columns: Columns
 let routines: Routines
 let settings: SettingsStore
 let gateways: Gateways
@@ -141,6 +144,17 @@ async function runSchedule(bot: Bot, { cwd, prompt }: Bot['schedules'][number]):
   if (!projects.has(cwd)) throw new Error(t('The project of this task is no longer in the app.'))
   const isolate = (await isolation(cwd)).available
   return conversations.create({ cwd, provider, model, mode, isolate, text: prompt, botId: bot.id })
+}
+
+async function removeColumn(id: string): Promise<boolean> {
+  const confirmed = await ask(window, {
+    message: t('Delete the column "{name}"?', { name: columns.get(id).name }),
+    detail: t('The threads in it stay, in the column of what they are doing.'),
+    confirm: t('Delete'),
+    danger: true
+  })
+  if (confirmed) columns.remove(id)
+  return confirmed
 }
 
 async function runRoutine({ cwd, prompt, provider, model, mode }: Routine): Promise<string> {
@@ -350,6 +364,7 @@ function registerIpc(): void {
     conversations: conversations.list(),
     tasks: tasks.list(),
     routines: routines.list(),
+    columns: columns.list(),
     bots: bots.list(),
     settings: settings.get(),
     gateways: gateways.list(),
@@ -398,6 +413,9 @@ function registerIpc(): void {
     if (Array.isArray(ids)) tasks.reorder(ids.map(String))
   })
   ipcMain.handle('startTask', (_event, id: string) => tasks.start(id, createFromTask))
+  ipcMain.handle('saveColumn', (_event, input: ColumnInput) => columns.save(input))
+  ipcMain.handle('removeColumn', (_event, id: string) => removeColumn(id))
+  ipcMain.handle('moveThread', (_event, id: string, columnId?: string) => conversations.move(id, columnId, columns.list()))
   ipcMain.handle('saveRoutine', (_event, input: RoutineInput) => {
     checkModel(input.model)
     return routines.save(input)
@@ -613,6 +631,10 @@ if (!app.requestSingleInstanceLock()) {
       knowsProject: (cwd) => projects.has(cwd),
       bot: (id) => bots.get(id),
       onChange: (list) => sendEvent({ type: 'tasks', tasks: list })
+    })
+    columns = new Columns(join(data, 'columns.json'), {
+      knowsBot: (id) => bots.get(id) !== undefined,
+      onChange: (list) => sendEvent({ type: 'columns', columns: list })
     })
     routines = new Routines(join(data, 'routines.json'), {
       knowsProject: (cwd) => projects.has(cwd),

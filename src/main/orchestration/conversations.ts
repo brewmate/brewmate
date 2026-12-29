@@ -43,6 +43,7 @@ import {
   inspectWorktree,
   removeWorktree
 } from '../git/worktrees'
+import { callsBot, type BoardColumn } from '../../shared/columns'
 import type { Task } from '../../shared/tasks'
 import { t } from '../../shared/i18n'
 
@@ -65,6 +66,8 @@ type Meta = {
   /** A tarefa do quadro que virou esta thread. */
   taskId?: string
   label?: Task['label']
+  /** A coluna criada pela pessoa em que ela está. */
+  columnId?: string
   /**
    * Preenchido numa revisão: a thread revisada, a pasta dela e o commit de partida. A worktree
    * continua sendo só da thread revisada, que é quem pode removê-la.
@@ -405,6 +408,21 @@ export class Conversations {
     )
     this.save(guest)
     this.changed(host)
+  }
+
+  /** Põe a thread numa coluna criada e, se for para a frente, chama o bot dela. Se ele não puder começar, nada muda. */
+  move(id: string, columnId: string | undefined, columns: BoardColumn[]): void {
+    const entry = this.get(id)
+    const { meta } = entry
+    if (meta.review || meta.asked) throw new Error(t('This thread is not on the board.'))
+    const column = columns.find((other) => other.id === columnId)
+    if (columnId !== undefined && !column) throw new Error(t('This column no longer exists.'))
+    if (column && callsBot(columns, meta.columnId, column.id, meta.archived)) {
+      this.send(id, column.mission, [], [{ kind: 'bot', id: column.botId }])
+    }
+    meta.columnId = columnId
+    meta.archived = false
+    this.changed(entry)
   }
 
   /** O bot parou: a resposta vai para quem chamou e a thread dele sai da frente. */
