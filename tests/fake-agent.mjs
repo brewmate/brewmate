@@ -2,6 +2,7 @@
 // Um agente de mentira: fala os protocolos do Claude Code, do Codex, do Grok e do Devin, sem modelo e sem custo.
 // A primeira linha da mensagem diz o que ele faz:
 //   run: <comando>  pede aprovação e roda o comando
+//   plan            grava NOTES.md e propõe um plano (só o Claude Code)
 //   wait            começa a responder e só para quando interrompido
 //   fail            termina o turno com erro
 //   crash           o processo cai no meio do turno
@@ -48,6 +49,17 @@ async function play(session, text, io) {
   if (line === 'wait') {
     io.say('Working on it')
     return interrupted
+  }
+  if (line === 'plan') {
+    const file = join(process.cwd(), 'NOTES.md')
+    writeFileSync(file, '# Release notes\n\nWritten by the fake agent.\n')
+    io.wrote(file)
+    const plan = '# Ship the panel\n\n1. Read the code\n2. Change `src/app.ts`\n\n## Checks\n\n- Run the tests\n'
+    const allowed = await Promise.race([io.approve(plan, 'ExitPlanMode', { plan }), interrupted])
+    if (allowed === 'interrupted') return allowed
+    io.ran(plan, allowed, allowed ? 'Approved' : 'Declined')
+    io.say(allowed ? 'Following the plan. See `NOTES.md`.' : 'Plan declined')
+    return 'done'
   }
   if (line.startsWith('run: ')) {
     const command = line.slice(5)
@@ -96,11 +108,16 @@ function claude() {
       event({ type: 'content_block_stop', index: 0 })
       event({ type: 'message_stop' })
     },
-    async approve(command) {
+    wrote(path) {
       tool = `toolu_${randomUUID()}`
-      assistant(`msg_${randomUUID()}`, { type: 'tool_use', id: tool, name: 'Bash', input: { command } })
+      assistant(`msg_${randomUUID()}`, { type: 'tool_use', id: tool, name: 'Write', input: { file_path: path, content: '' } })
+      io.ran('', true, 'Written')
+    },
+    async approve(command, name = 'Bash', input = { command }) {
+      tool = `toolu_${randomUUID()}`
+      assistant(`msg_${randomUUID()}`, { type: 'tool_use', id: tool, name, input })
       const id = randomUUID()
-      const request = { subtype: 'can_use_tool', tool_name: 'Bash', input: { command }, tool_use_id: tool }
+      const request = { subtype: 'can_use_tool', tool_name: name, input, tool_use_id: tool }
       return (await ask(id, { type: 'control_request', request_id: id, request })).behavior === 'allow'
     },
     ran: (_command, allowed, output) =>

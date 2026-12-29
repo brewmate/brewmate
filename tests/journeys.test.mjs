@@ -179,4 +179,25 @@ describe('journeys', { concurrency: 3 }, () => {
     // Um arquivo ilegível não impede o resto de abrir e não é apagado.
     assert.equal(readFileSync(broken, 'utf8'), before)
   })
+
+  test('a plan and the Markdown of the thread open at the side', async (t) => {
+    const box = sandbox(t)
+    const app = await openApp(t, box)
+    const panel = () => app.run(() => document.querySelector('.documents')?.innerText ?? '')
+    const shows = (text) => until(`the panel to show "${text}"`, async () => (await panel()).includes(text))
+    await app.say('plan')
+    // Abre sozinho, com o texto inteiro.
+    await shows('Run the tests')
+    await app.click('Follow the plan')
+    await app.sees('Following the plan.')
+    const { id } = await app.idle()
+    // O plano continua lá, e o arquivo citado na conversa abre no mesmo lugar.
+    await shows('Run the tests')
+    await app.click('NOTES.md')
+    await shows('Written by the fake agent.')
+    const read = (path) => app.run((id, path) => window.ade.readDocument(id, path).then(() => 'read', () => 'refused'), id, path)
+    assert.equal(await read('NOTES.md'), 'read')
+    assert.equal(await read('../../outside.md'), 'refused')
+    assert.equal(await read('/etc/hosts'), 'refused')
+  })
 })
