@@ -27,11 +27,11 @@ To run one journey, add `--test-name-pattern="Codex: stops"`.
 | Keeps the tasks of a board | A task leaves the board only when its thread exists, and starting it twice opens one thread |
 | Opens data saved by an old version | Old threads open, and an unreadable file is left alone |
 
-The first three run for Claude Code, Codex and Grok.
+The first three run for Claude Code, Codex, Grok and Devin.
 
 ## The fake agent
 
-`tests/fake-agent.mjs` speaks the protocol of the three agents without a model, an account or any cost. The first line of the
+`tests/fake-agent.mjs` speaks the protocol of every agent without a model, an account or any cost. The first line of the
 message tells it what to do: `run: <command>`, `wait`, `fail` or `crash`. Anything else is answered with the agent and the
 number of the message. The tests choose it through the command in Settings › Agents, as a person would.
 

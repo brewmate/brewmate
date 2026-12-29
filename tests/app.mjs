@@ -48,7 +48,7 @@ export function sandbox(t) {
   writeFileSync(join(project, 'README.md'), 'Test\n')
   git('add', '.')
   git('commit', '-qm', 'Start')
-  const agents = Object.fromEntries(['claude', 'codex', 'grok'].map((engine) => [engine, { command: fake }]))
+  const agents = Object.fromEntries(['claude', 'codex', 'grok', 'devin'].map((engine) => [engine, { command: fake }]))
   const settings = { language: 'en', agents }
   writeFileSync(join(data, 'settings.json'), JSON.stringify(settings))
   writeFileSync(join(data, 'projects.json'), JSON.stringify([project]))

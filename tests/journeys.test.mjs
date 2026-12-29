@@ -8,7 +8,8 @@ import { openApp, sandbox, until, useSavedData } from './app.mjs'
 const AGENTS = [
   { provider: 'claude', name: 'Claude Code' },
   { provider: 'codex', name: 'Codex' },
-  { provider: 'grok', name: 'Grok' }
+  { provider: 'grok', name: 'Grok' },
+  { provider: 'devin', name: 'Devin' }
 ]
 
 /** Escolhe o agente no menu que mostra `from`. */
@@ -79,6 +80,7 @@ describe('journeys', { concurrency: 3 }, () => {
       await second.sees('Before closing')
       await second.say('After opening')
       await second.sees(`${provider} #3: After opening`)
+      assert.doesNotMatch(await second.timeline(), /Repeated history/)
       const sessions = new Set(box.received().map(({ session }) => session))
       assert.equal(sessions.size, 1)
     })

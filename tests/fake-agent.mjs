@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Um agente de mentira: fala os protocolos do Claude Code, do Codex e do Grok, sem modelo e sem custo.
+// Um agente de mentira: fala os protocolos do Claude Code, do Codex, do Grok e do Devin, sem modelo e sem custo.
 // A primeira linha da mensagem diz o que ele faz:
 //   run: <comando>  pede aprovação e roda o comando
 //   wait            começa a responder e só para quando interrompido
@@ -14,7 +14,7 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 
 const args = process.argv.slice(2)
-const agent = args.includes('app-server') ? 'codex' : args.includes('stdio') && args.includes('agent') ? 'grok' : 'claude'
+const agent = args.includes('app-server') ? 'codex' : args.includes('stdio') && args.includes('agent') ? 'grok' : args.includes('acp') ? 'devin' : 'claude'
 if (args.includes('--version')) {
   console.log('0.0.0 (fake agent)')
   process.exit()
@@ -31,7 +31,7 @@ const start = (id) => writeFileSync(sessionFile(id), '0')
 
 let interrupt = () => {}
 
-/** O roteiro, igual para os três; `io` traduz para o protocolo de cada um. */
+/** O roteiro, igual para todos; `io` traduz para o protocolo de cada um. */
 async function play(session, text, io) {
   const count = Number(readFileSync(sessionFile(session), 'utf8')) + 1
   writeFileSync(sessionFile(session), String(count))
@@ -246,4 +246,60 @@ function grok() {
   })
 }
 
-;({ claude, codex, grok })[agent]()
+function devin() {
+  const MODES = ['accept-edits', 'smart', 'ask', 'plan', 'bypass']
+  const values = { mode: 'accept-edits', model: 'fake' }
+  const settings = () => ({
+    configOptions: [
+      { id: 'mode', type: 'select', currentValue: values.mode, options: MODES.map((value) => ({ value, name: value })) },
+      { id: 'model', type: 'select', currentValue: values.model, options: [{ value: 'fake', name: 'Fake' }] }
+    ]
+  })
+  const { notify, request } = rpc({ jsonrpc: '2.0' }, {
+    initialize: () => ({ protocolVersion: 1, authMethods: [{ id: 'devin-browser' }] }),
+    'session/new': () => {
+      const sessionId = randomUUID()
+      start(sessionId)
+      return { sessionId, ...settings() }
+    },
+    'session/load': ({ sessionId }) => {
+      if (!known(sessionId)) throw Object.assign(new Error('Session not found'), { code: -32016 })
+      // Como o de verdade, repete o histórico, que o app já tem.
+      notify('session/update', { sessionId, update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Repeated history' } } })
+      return settings()
+    },
+    'session/delete': () => ({}),
+    'session/set_config_option': ({ sessionId, configId, value }) => {
+      // Um modo desconhecido é ignorado sem erro.
+      if (configId !== 'mode' || MODES.includes(value)) values[configId] = value
+      if (configId === 'mode') notify('session/update', { sessionId, update: { sessionUpdate: 'current_mode_update', currentModeId: values.mode } })
+      return settings()
+    },
+    'session/cancel': () => interrupt(),
+    'session/prompt': async ({ sessionId, prompt }) => {
+      const update = (update) => notify('session/update', { sessionId, update })
+      const text = prompt.flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('\n')
+      let toolCall
+      const end = await play(sessionId, text, {
+        say: (text) => text.match(/.{1,8}/gs).forEach((part) => update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: part } })),
+        async approve(command) {
+          toolCall = { toolCallId: randomUUID(), title: command, kind: 'execute', rawInput: { command } }
+          update({ sessionUpdate: 'tool_call', ...toolCall, status: 'pending' })
+          const options = [
+            { optionId: 'allow_always', name: 'Always', kind: 'allow_always' },
+            { optionId: 'allow_once', name: 'Yes', kind: 'allow_once' },
+            { optionId: 'reject_once', name: 'No', kind: 'reject_once' }
+          ]
+          const { outcome } = await request('session/request_permission', { sessionId, toolCall, options })
+          return outcome.optionId === 'allow_once'
+        },
+        ran: (_command, allowed, output) =>
+          update({ sessionUpdate: 'tool_call_update', toolCallId: toolCall.toolCallId, status: allowed ? 'completed' : 'failed', content: [{ type: 'content', content: { type: 'text', text: output } }] })
+      })
+      if (end === 'failed') throw new Error('fake failure')
+      return { stopReason: end === 'done' ? 'end_turn' : 'cancelled' }
+    }
+  })
+}
+
+;({ claude, codex, grok, devin })[agent]()
