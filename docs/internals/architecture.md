@@ -83,7 +83,7 @@ The person can also create columns, shown in every board between "To review" and
 Dropping a thread in it saves the column in the thread and calls the bot like a mention with `@` does
 (`Conversations.move`), so the answer appears in the thread. The bot is called only when the thread moves forward
 (`callsBot` in `src/shared/columns.ts`); if it cannot start, the thread does not move. The thread stays there until the
-person moves it.
+person moves it. A task dropped there starts with that bot and the mission (`createFromTask`).
 
 ## Languages
 

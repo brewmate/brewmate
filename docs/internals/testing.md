@@ -26,6 +26,7 @@ To run one journey, add `--test-name-pattern="Codex: stops"`.
 | Removes a worktree | Canceling deletes nothing, and commits stay in their branch |
 | Keeps the tasks of a board | A task leaves the board only when its thread exists, and starting it twice opens one thread |
 | Calls the bot of a column | A dropped thread calls the bot once, only on the way forward, and does not move if the bot cannot start |
+| Starts a task in a column | The bot of the column does the task, once, and a failure leaves the task on the board |
 | Runs a scheduled task on time | The task survives a restart, and each time opens one thread |
 | Opens data saved by an old version | Old threads open, and an unreadable file is left alone |
 
