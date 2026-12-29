@@ -355,8 +355,6 @@ export type Settings = {
   language: 'system' | Language
   /** Escala da interface inteira. */
   zoom: number
-  /** A paisagem pontilhada do fundo. */
-  background: boolean
   notifications: boolean
   badge: boolean
   /** Como uma thread nova começa. Um bot usa as escolhas dele. */
@@ -370,7 +368,6 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   language: 'system',
   zoom: 1,
-  background: true,
   notifications: true,
   badge: true,
   provider: 'claude',

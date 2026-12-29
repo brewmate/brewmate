@@ -26,7 +26,6 @@ import { Logo } from './components/Logo'
 import { ModePicker } from './components/chat/ModePicker'
 import { Palette, type Command } from './components/Palette'
 import { ModelPicker } from './components/chat/ModelPicker'
-import { Landscape } from './components/Landscape'
 import { ProjectBadge } from './components/ProjectBadge'
 import { Questions } from './components/chat/Questions'
 import { Select } from './components/ui/Select'
@@ -501,8 +500,7 @@ export function App() {
         unread={state.unread}
         actions={threadActions}
       />
-      <main className={`${configuring ? 'configuring' : ''} ${summary && !beside && details !== 'closed' ? 'with-details' : ''}`}>
-        {settings.background && (!beside || configuring) && (!(reviewing || boards || showsProjectBoard) || summary || configuring) && <Landscape place={summary || configuring ? 'quiet' : inbox && needsYou(conversations).length > 0 ? 'low' : undefined} />}
+      <main className={configuring ? 'configuring' : ''}>
         {!configuring && <ThreadDrop shown={panes.map(({ summary }) => summary.id)} onDrop={(id, side) => void openConversation(id, side)} />}
         <header className={`topbar ${sidebar ? '' : 'inset'}`}>
           {!sidebar && (

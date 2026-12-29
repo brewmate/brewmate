@@ -31,7 +31,7 @@ export class SettingsStore {
 export function sanitize(input: unknown): Settings {
   const value = (input ?? {}) as Partial<Settings>
   const base = DEFAULT_SETTINGS
-  const flag = (key: 'background' | 'notifications' | 'badge'): boolean =>
+  const flag = (key: 'notifications' | 'badge'): boolean =>
     typeof value[key] === 'boolean' ? value[key] : base[key]
   const provider = isProvider(value.provider) ? value.provider : base.provider
   const model = typeof value.model === 'string' ? value.model : undefined
@@ -40,7 +40,6 @@ export function sanitize(input: unknown): Settings {
     theme: value.theme === 'light' || value.theme === 'dark' ? value.theme : base.theme,
     language: value.language === 'en' || value.language === 'pt' ? value.language : base.language,
     zoom: ZOOMS.includes(value.zoom!) ? value.zoom! : base.zoom,
-    background: flag('background'),
     notifications: flag('notifications'),
     badge: flag('badge'),
     provider,
