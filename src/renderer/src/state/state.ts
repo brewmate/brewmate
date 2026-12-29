@@ -8,6 +8,8 @@ export type State = AppState & {
   inbox: boolean
   /** O mesmo, com a tela de pull requests. */
   pulls: boolean
+  /** O mesmo, com o quadro de todos os projetos. */
+  boards: boolean
   open: Conversation | null
   /** A thread ao lado, com a tela dividida. A ativa é sempre `openId`: focar a outra troca as duas de papel. */
   sideId: string | null
@@ -24,6 +26,7 @@ export type Action =
   | { type: 'draft' }
   | { type: 'inbox' }
   | { type: 'pulls' }
+  | { type: 'boards' }
   | { type: 'unread'; id: string }
   | { type: 'open'; id: string }
   /** Abre ao lado da ativa. */
@@ -45,6 +48,7 @@ export const initialState: State = {
   openId: null,
   inbox: false,
   pulls: false,
+  boards: false,
   open: null,
   sideId: null,
   side: null,
@@ -61,13 +65,15 @@ export function reduce(state: State, action: Action): State {
         ? state
         : { ...state, projects: [...state.projects, action.cwd] }
     case 'draft':
-      return { ...state, openId: null, inbox: false, pulls: false, open: null }
+      return { ...state, openId: null, inbox: false, pulls: false, boards: false, open: null }
     case 'unread':
       return { ...state, unread: new Set([...state.unread, action.id]) }
     case 'inbox':
-      return { ...state, openId: null, inbox: true, pulls: false, open: null }
+      return { ...state, openId: null, inbox: true, pulls: false, boards: false, open: null }
     case 'pulls':
-      return { ...state, openId: null, inbox: false, pulls: true, open: null }
+      return { ...state, openId: null, inbox: false, pulls: true, boards: false, open: null }
+    case 'boards':
+      return { ...state, openId: null, inbox: false, pulls: false, boards: true, open: null }
     case 'open': {
       if (action.id === state.openId) return state
       if (action.id === state.sideId) return state.openId ? swap(state) : read(promote(state), action.id)

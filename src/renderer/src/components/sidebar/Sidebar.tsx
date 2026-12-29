@@ -7,6 +7,7 @@ import {
   GitBranch,
   GitPullRequest,
   Inbox,
+  Kanban,
   Plus,
   PanelLeft,
   Pencil,
@@ -59,6 +60,9 @@ type Props = {
   pulls: boolean
   pullsWaiting: number
   onPulls: () => void
+  /** O quadro de todos os projetos está aberto. */
+  boards: boolean
+  onBoards: () => void
   unread: ReadonlySet<string>
   onOpen: (id: string) => void
   actions: ThreadActions
@@ -213,6 +217,9 @@ export const Sidebar = memo(function Sidebar(props: Props) {
         <button className="icon" aria-current={props.inbox || undefined} title={t('Inbox ({keys})', { keys: IS_MAC ? '⌘I' : 'Ctrl+I' })} aria-label={t('Inbox')} onClick={props.onInbox}>
           <Inbox />
           {pending > 0 && <span>{pending}</span>}
+        </button>
+        <button className="icon" aria-current={props.boards || undefined} title={t('Board of all projects ({keys})', { keys: IS_MAC ? '⌘E' : 'Ctrl+E' })} aria-label={t('Board')} onClick={props.onBoards}>
+          <Kanban />
         </button>
         <button className="icon" aria-current={props.pulls || undefined} title={t('Your pull requests ({keys})', { keys: IS_MAC ? '⌘G' : 'Ctrl+G' })} aria-label="Code review" onClick={props.onPulls}>
           <GitPullRequest />

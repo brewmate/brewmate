@@ -20,6 +20,8 @@ import { Composer } from './components/chat/Composer'
 import { errorMessage, IS_MAC, TERMINAL_KEY, folderName } from './lib/format'
 import { warn } from './lib/questions'
 import { Inbox } from './components/Inbox'
+import { Board } from './components/board/Board'
+import { boardProjects } from './lib/board'
 import { Logo } from './components/Logo'
 import { ModePicker } from './components/chat/ModePicker'
 import { Palette, type Command } from './components/Palette'
@@ -72,7 +74,7 @@ export function App() {
   const [configuring, setConfiguring] = useState(false)
   const dispatch = useCallback((action: Action) => {
     // Ir para outra tela fecha as configurações.
-    if (action.type === 'draft' || action.type === 'inbox' || action.type === 'pulls' || action.type === 'open' || action.type === 'split') setConfiguring(false)
+    if (action.type === 'draft' || action.type === 'inbox' || action.type === 'pulls' || action.type === 'boards' || action.type === 'open' || action.type === 'split') setConfiguring(false)
     apply(action)
   }, [])
   /** Threads com o terminal à mostra. */
@@ -82,6 +84,10 @@ export function App() {
   const [draftBot, setDraftBot] = useState<string>()
   /** A próxima thread é com o projeto: o agente recebe o que está em aberto nele. */
   const [withProject, setWithProject] = useState(false)
+  /** A tela de um projeto mostra o quadro dele em vez da conversa. */
+  const [projectBoard, setProjectBoard] = useState(false)
+  /** O único projeto à mostra no quadro geral; vazio, todos. */
+  const [boardFilter, setBoardFilter] = useState('')
   /** Thread em cuja worktree a próxima vai trabalhar. */
   const [shareId, setShareId] = useState<string>()
   /** `'new'` cria um bot; um id edita. */
@@ -89,7 +95,7 @@ export function App() {
   /** A última concluída, enquanto dá para desfazer. */
   const [concluded, setConcluded] = useState<Summary>()
   const [comments, setComments] = useState<LineComment[]>([])
-  const { projects, conversations, openId, inbox, pulls: reviewing, open, bots, settings, gateways, version, update } = state
+  const { projects, conversations, openId, inbox, pulls: reviewing, boards, tasks, open, bots, settings, gateways, version, update } = state
   const bot = bots.find(({ id }) => id === draftBot)
   const share = conversations.find(({ id }) => id === shareId)
   const chooseProvider = (provider: Provider) => {
@@ -226,7 +232,8 @@ export function App() {
     dispatch({ type: 'draft' })
   }
   /** Abre a tela do projeto, para falar com ele. */
-  const openProject = (cwd: string) => {
+  const openProject = (cwd: string, board = projectBoard) => {
+    setProjectBoard(board)
     resetDraft(settings)
     setDraftProject(cwd)
     setWithProject(true)
@@ -263,7 +270,8 @@ export function App() {
     if (!concluded) return
     setConcluded(undefined)
     await reopen(concluded.id)
-    if (!inbox || openId) await openConversation(concluded.id)
+    // Concluída numa lista ou num quadro, ela volta para lá.
+    if (openId || !(inbox || boards || (withProject && projectBoard))) await openConversation(concluded.id)
   }
   useEffect(() => {
     if (!concluded) return
@@ -284,9 +292,10 @@ export function App() {
   latest.current = { toggleSplit, goNext, undo, configuring, pin, concludeOpen, refreshDraft }
   const canUndo = concluded !== undefined
   const sidebarHandlers = useHandlers({
-    onOpenProject: openProject,
+    onOpenProject: (cwd: string) => openProject(cwd),
     onInbox: () => dispatch({ type: 'inbox' }),
     onPulls: () => dispatch({ type: 'pulls' }),
+    onBoards: () => dispatch({ type: 'boards' }),
     onOpenBot: (id: string) => openBot(id),
     onNewBot: () => setEditing('new'),
     onEditBot: (id: string) => setEditing(id),
@@ -336,6 +345,8 @@ export function App() {
       else if (event.key === ',') setConfiguring((shown) => !shown)
       else if (event.key === 'b') setSidebar((shown) => !shown)
       // No macOS, Ctrl+K apaga até o fim da linha; lá o atalho é só ⌘K.
+      // No macOS, Ctrl+E vai ao fim da linha; lá o atalho é só ⌘E.
+      else if (event.key === 'e' && (event.metaKey || !IS_MAC)) dispatch({ type: 'boards' })
       else if (event.key === 'k' && (event.metaKey || !IS_MAC)) setPalette((shown) => !shown)
       // No macOS, Ctrl+D apaga texto; lá o atalho é só ⌘D.
       else if (event.key === 'd' && (event.metaKey || !IS_MAC)) setPanel((shown) => !shown)
@@ -355,6 +366,13 @@ export function App() {
     () => allTargets(draftBot ? [] : bots.filter((bot) => !bot.cwd || bot.cwd === cwd), conversations, projects),
     [bots, conversations, projects, cwd, draftBot]
   )
+  const everyProject = useMemo(() => boardProjects(projects, conversations), [projects, conversations])
+  /** O projeto do filtro pode ter saído da lista. */
+  const filtered = everyProject.includes(boardFilter) ? boardFilter : ''
+  const shownProjects = useMemo(
+    () => (!boards ? (cwd ? [cwd] : []) : filtered ? [filtered] : everyProject),
+    [boards, cwd, filtered, everyProject]
+  )
   const language = settings.language === 'system' ? state.systemLanguage : settings.language
   // Antes de qualquer texto desta renderização; o contexto avisa os componentes com `memo`.
   setLanguage(language)
@@ -363,8 +381,21 @@ export function App() {
   }, [language])
   useLayoutEffect(() => document.documentElement.style.setProperty('--zoom', String(settings.zoom)), [settings.zoom])
   if (!ready) return null
+  /** A tela de um projeto está aberta, na conversa ou no quadro. */
+  const onProject = !summary && !inbox && !reviewing && !boards && withProject && !bot && cwd !== undefined
+  const showsProjectBoard = onProject && projectBoard
+  const boardProps = {
+    projects,
+    tasks,
+    conversations,
+    bots,
+    unread: state.unread,
+    provider: settings.provider,
+    onOpen: sidebarHandlers.onOpen,
+    actions: threadActions
+  }
   /** A tela aberta é a do bot que está sendo editado. */
-  const onBotScreen = !openId && !inbox && !reviewing && draftBot === editing
+  const onBotScreen = !openId && !inbox && !reviewing && !boards && draftBot === editing
   /** Com a barra lateral fechada, o botão dela diz quantas threads terminaram ou esperam a pessoa. */
   const calling = conversations.filter((thread) => !thread.archived && !thread.snoozedUntil && ['waiting', 'failed', 'done'].includes(rowState(thread, state.unread.has(thread.id))[0])).length
   const recent = newest(conversations.filter(({ archived }) => !archived)).slice(0, 8)
@@ -375,6 +406,7 @@ export function App() {
     ...(summary ? [{ label: beside ? t('Close the other side') : t('Open side by side'), shortcut: `${mod}\\`, run: toggleSplit }] : []),
     { label: t('New thread'), shortcut: `${mod}N`, run: startDraft },
     { label: t('Inbox'), shortcut: `${mod}I`, run: () => dispatch({ type: 'inbox' }) },
+    { label: t('Board of all projects'), shortcut: `${mod}E`, run: () => dispatch({ type: 'boards' }) },
     { label: 'Code review', shortcut: `${mod}G`, run: () => dispatch({ type: 'pulls' }) },
     ...(next ? [{ label: t('Next thread'), shortcut: `${mod}J`, run: goNext }] : []),
     { label: t('Add project'), run: () => void addProject() },
@@ -426,7 +458,12 @@ export function App() {
             ...projects.map((path) => ({
               label: t('Talk to {folder}', { folder: folderName(path) }),
               shortcut: t('Project'),
-              run: () => openProject(path)
+              run: () => openProject(path, false)
+            })),
+            ...projects.map((path) => ({
+              label: t('Board of {folder}', { folder: folderName(path) }),
+              shortcut: t('Project'),
+              run: () => openProject(path, true)
             }))
           ]}
           conversations={conversations}
@@ -449,12 +486,13 @@ export function App() {
         hidden={!sidebar}
         conversations={conversations}
         bots={bots}
-        botId={summary || inbox || reviewing ? undefined : draftBot}
+        botId={summary || inbox || reviewing || boards ? undefined : draftBot}
         projects={projects}
-        projectOpen={summary || inbox || reviewing || !withProject ? undefined : cwd}
+        projectOpen={summary || inbox || reviewing || boards || !withProject ? undefined : cwd}
         inbox={inbox && !summary}
         pulls={reviewing && !summary}
         pullsWaiting={pulls.pulls?.filter((pull) => ['act', 'asked'].includes(groupOf(pull))).length ?? 0}
+        boards={boards && !summary}
         settings={configuring}
         update={update}
         openId={openId}
@@ -463,7 +501,7 @@ export function App() {
         actions={threadActions}
       />
       <main className={`${configuring ? 'configuring' : ''} ${summary && !beside && details !== 'closed' ? 'with-details' : ''}`}>
-        {settings.background && (!beside || configuring) && (!reviewing || summary || configuring) && <Landscape place={summary || configuring ? 'quiet' : inbox && needsYou(conversations).length > 0 ? 'low' : undefined} />}
+        {settings.background && (!beside || configuring) && (!(reviewing || boards || showsProjectBoard) || summary || configuring) && <Landscape place={summary || configuring ? 'quiet' : inbox && needsYou(conversations).length > 0 ? 'low' : undefined} />}
         <header className={`topbar ${sidebar ? '' : 'inset'}`}>
           {!sidebar && (
             <button className="icon show-sidebar" title={t('Show sidebar (⌘B)')} onClick={() => setSidebar(true)}>
@@ -491,6 +529,42 @@ export function App() {
             <>
               <h1>Code review</h1>
               <RefreshPulls data={pulls} />
+            </>
+          )}
+          {!configuring && boards && !summary && (
+            <>
+              <h1>{t('Board')}</h1>
+              {everyProject.length > 1 && (
+                <span className="board-filter">
+                  <Select
+                    aria-label={t('Project')}
+                    align="right"
+                    value={filtered}
+                    options={[
+                      { value: '', label: t('All projects') },
+                      ...everyProject.map((path) => ({ value: path, label: folderName(path), icon: <ProjectBadge cwd={path} /> }))
+                    ]}
+                    onChange={setBoardFilter}
+                  />
+                </span>
+              )}
+            </>
+          )}
+          {!configuring && onProject && (
+            <>
+              {projectBoard && (
+                <h1>
+                  <ProjectBadge cwd={cwd} />
+                  <span className="truncate">{folderName(cwd)}</span>
+                </h1>
+              )}
+              <span className="choice board-tabs" role="group" aria-label={t('Project view')}>
+                {([[false, t('Chat')], [true, t('Board')]] as const).map(([board, label]) => (
+                  <button key={label} aria-pressed={projectBoard === board} onClick={() => setProjectBoard(board)}>
+                    {label}
+                  </button>
+                ))}
+              </span>
             </>
           )}
           {/* Dividida, cada lado tem o próprio título. */}
@@ -607,6 +681,10 @@ export function App() {
             onOpen={(id) => void openConversation(id)}
             onAddProject={() => void addProject(false)}
           />
+        ) : boards && everyProject.length > 0 ? (
+          <Board {...boardProps} grouped shown={shownProjects} />
+        ) : showsProjectBoard ? (
+          <Board key={cwd} {...boardProps} grouped={false} shown={shownProjects} />
         ) : cwd !== undefined ? (
           <div
             className="draft"
