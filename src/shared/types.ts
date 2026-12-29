@@ -46,6 +46,9 @@ export const MODES: Record<Provider, Mode[]> = {
   opencode: ['ask', 'edits', 'plan']
 }
 
+/** O modo pedido ou, num agente que não o tem, o mais cuidadoso dele. */
+export const fitMode = (provider: Provider, mode: Mode): Mode => (MODES[provider].includes(mode) ? mode : MODES[provider][0]!)
+
 export const PROVIDERS = Object.keys(MODES) as Provider[]
 export const isProvider = (value: unknown): value is Provider => PROVIDERS.includes(value as Provider)
 

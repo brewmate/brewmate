@@ -13,6 +13,7 @@ import {
 } from 'electron'
 import logo from '../../resources/logo.png?asset'
 import {
+  fitMode,
   isProvider,
   MODES,
   type AppEvent,
@@ -157,7 +158,7 @@ async function createFromTask(task: Task): Promise<string> {
   const choices = bot ?? {
     // O modelo escolhido vale só para o agente dele.
     model: provider === defaults.provider ? defaults.model : undefined,
-    mode: MODES[provider].includes(defaults.mode) ? defaults.mode : 'ask'
+    mode: fitMode(provider, defaults.mode)
   }
   const options: CreateOptions = { cwd, provider, text, botId, model: choices.model, mode: choices.mode, isolate: false }
   checkCreate(options)

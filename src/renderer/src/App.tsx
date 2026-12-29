@@ -4,7 +4,7 @@ import { avatarOf } from '../../shared/avatar'
 import { isBotFolder } from '../../shared/bot-files'
 import { READ_ONLY_TOOLS } from '../../shared/edits'
 import { isGateway } from '../../shared/gateways'
-import { MODES, type ConnectedGateways, type Conversation, type Mode, type Provider, type Settings, type Summary } from '../../shared/types'
+import { fitMode, MODES, type ConnectedGateways, type Conversation, type Mode, type Provider, type Settings, type Summary } from '../../shared/types'
 import { AgentPicker } from './components/chat/AgentPicker'
 import { BotAvatar } from './components/bots/BotAvatar'
 import { BranchPicker } from './components/chat/BranchPicker'
@@ -102,7 +102,7 @@ export function App() {
   const chooseProvider = (provider: Provider) => {
     // Os modelos de um agente não valem para o outro.
     setDraftModel(undefined)
-    if (!MODES[provider].includes(draftMode)) setDraftMode('ask')
+    setDraftMode(fitMode(provider, draftMode))
     setDraftProvider(provider)
   }
 

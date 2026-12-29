@@ -1,5 +1,6 @@
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import {
+  fitMode,
   MODES,
   PROVIDERS,
   ZOOMS,
@@ -128,7 +129,7 @@ export function SettingsPage({ settings, version, update, onChange }: Props) {
             value={provider}
             onChange={(next) =>
               // Modelo e permissão de um agente podem não existir no outro.
-              set({ provider: next, model: undefined, mode: MODES[next].includes(mode) ? mode : 'ask' })
+              set({ provider: next, model: undefined, mode: fitMode(next, mode) })
             }
           />
           <SelectRow

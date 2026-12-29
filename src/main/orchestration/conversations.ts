@@ -26,7 +26,7 @@ import type {
   Worktree
 } from '../../shared/types'
 import { isGateway } from '../../shared/gateways'
-import { engineOf, MODES, PROVIDER_NAME, type Bot, type Gateway } from '../../shared/types'
+import { engineOf, fitMode, MODES, PROVIDER_NAME, type Bot, type Gateway } from '../../shared/types'
 import type { AgentSession, SavedSession } from '../provider/agent-session'
 import { getChanges, getPatch } from '../git/changes'
 import { ClaudeSession } from '../provider/claude-session'
@@ -237,7 +237,7 @@ export class Conversations {
         review: { of: id, dir, base }
       },
       // Pede aprovação para tudo que não for leitura.
-      { items: [], mode: 'ask', chosenModel: isGateway(reviewer) ? session.chosenModel : undefined }
+      { items: [], mode: fitMode(reviewer, 'ask'), chosenModel: isGateway(reviewer) ? session.chosenModel : undefined }
     )
     entry.session.send(text, [], patch && `\n\n<mudancas>\n${patch}\n</mudancas>`)
     this.save(entry)
@@ -327,7 +327,7 @@ export class Conversations {
     entry.handingAt = undefined
     session.stop()
     meta.provider = provider
-    const mode = MODES[provider].includes(session.mode) ? session.mode : 'ask'
+    const mode = fitMode(provider, session.mode)
     entry.session = this.open(entry, { items, sessionId: back?.sessionId, chosenModel: back?.chosenModel, mode })
     for (const event of [
       { type: 'chosenModel', model: back?.chosenModel },

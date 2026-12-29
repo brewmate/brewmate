@@ -2,6 +2,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { avatarOf, randomAvatar } from '../../../../shared/avatar'
 import {
+  fitMode,
   MODES,
   PROVIDERS,
   type Bot,
@@ -54,7 +55,7 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
     set({
       provider,
       model,
-      mode: MODES[provider].includes(draft.mode) ? draft.mode : 'ask'
+      mode: fitMode(provider, draft.mode)
     })
 
   const addSchedule = () =>

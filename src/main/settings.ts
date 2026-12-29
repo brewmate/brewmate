@@ -1,6 +1,6 @@
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { cleanConfig, isEngine } from '../shared/agent-config'
-import { DEFAULT_SETTINGS, isProvider, MODES, ZOOMS, type Settings } from '../shared/types'
+import { DEFAULT_SETTINGS, fitMode, isProvider, ZOOMS, type Settings } from '../shared/types'
 
 /** Preferências da pessoa; um valor ausente ou estranho volta ao padrão. */
 export class SettingsStore {
@@ -45,7 +45,7 @@ export function sanitize(input: unknown): Settings {
     badge: flag('badge'),
     provider,
     ...(model && /^[~a-zA-Z0-9][\w.:/@[\]-]{0,199}$/.test(model) && { model }),
-    mode: MODES[provider].includes(value.mode!) ? value.mode! : base.mode,
+    mode: fitMode(provider, value.mode ?? base.mode),
     agents: Object.fromEntries(agents)
   }
 }
