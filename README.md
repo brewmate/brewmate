@@ -46,6 +46,7 @@ on Claude Code, so they need it installed too. There is no Brewmate account and 
 | Claude Code | `claude auth login`. Without the CLI, Brewmate uses the version bundled with the Agent SDK | Ask, accept edits, plan, automatic |
 | Codex | The Codex CLI and `codex login` | Ask, accept edits |
 | Grok | The Grok CLI and `grok login` | Ask, accept edits |
+| Devin | The Devin CLI, or the Devin app for Mac, and `devin auth login` | Accept edits, automatic |
 | OpenRouter | An API key. Runs on Claude Code | Ask, accept edits, plan |
 | OpenCode | An API key. Runs on Claude Code | Ask, accept edits, plan |
 

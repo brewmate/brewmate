@@ -27,6 +27,10 @@ status. Each agent has its own subclass:
 | `ClaudeSession` | Claude Agent SDK |
 | `CodexSession` | The Codex app server, over standard input and output |
 | `GrokSession` | The Grok CLI in agent mode, over standard input and output |
+| `DevinSession` | `devin acp`, over standard input and output |
+
+Grok and Devin speak the Agent Client Protocol. `AcpSession` holds what they share, and each subclass only says where it
+differs.
 
 OpenRouter and OpenCode are gateways: they run on `ClaudeSession` with another endpoint and key (`provider/gateway.ts`).
 
