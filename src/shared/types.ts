@@ -1,7 +1,7 @@
 import type { Avatar } from './avatar'
 import type { Changes, FileDiff, GitState } from './changes'
 import type { Pull, PullDetail, PullPrompt, PullRef } from './pulls'
-import type { TaskLabel } from './tasks'
+import type { Task, TaskInput, TaskLabel } from './tasks'
 
 /** Serviço com chave própria, usado pelo Claude Code no lugar da conta da Anthropic. */
 export type Gateway = 'openrouter' | 'opencode'
@@ -303,6 +303,7 @@ export type AppEvent =
   | { type: 'focus'; id: string }
   | { type: 'removed'; id: string }
   | { type: 'bots'; bots: Bot[] }
+  | { type: 'tasks'; tasks: Task[] }
   | { type: 'settings'; settings: Settings }
   | { type: 'gateways'; gateways: ConnectedGateways }
   | { type: 'update'; update: Update }
@@ -313,6 +314,7 @@ export type Update = { version: string; url: string }
 export type AppState = {
   projects: string[]
   conversations: Summary[]
+  tasks: Task[]
   bots: Bot[]
   settings: Settings
   gateways: ConnectedGateways
@@ -443,6 +445,14 @@ export type AdeApi = {
   removeBot(id: string): Promise<boolean>
   /** Guarda a ordem em que os bots aparecem. */
   reorderBots(ids: string[]): Promise<void>
+  /** Cria uma tarefa no quadro ou grava a mudança de uma. */
+  saveTask(input: TaskInput): Promise<string>
+  /** Pede confirmação; devolve `false` se a pessoa desistir. */
+  removeTask(id: string): Promise<boolean>
+  /** Guarda a ordem destas tarefas entre si. */
+  reorderTasks(ids: string[]): Promise<void>
+  /** Abre a thread que faz a tarefa, tira a tarefa do quadro e devolve o id da thread. */
+  startTask(id: string): Promise<string>
   /** Abre o arquivo de memória no editor padrão. */
   openMemory(id: string): Promise<void>
   /** Os idiomas do ditado e o mais provável; nenhum quando este computador não transcreve. */

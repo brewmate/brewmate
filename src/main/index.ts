@@ -1,4 +1,4 @@
-import { realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import {
   app,
@@ -38,6 +38,7 @@ import { configureAgents, detectAgents } from './provider/find-cli'
 import { currentBranch, isolation } from './git/worktrees'
 import type { PullPrompt, PullRef } from '../shared/pulls'
 import { isGateway } from '../shared/gateways'
+import { taskTitle, type Task, type TaskInput } from '../shared/tasks'
 import { Bots } from './bots/bots'
 import { Gateways } from './provider/gateways'
 import { fetchPullBranch, listPulls, projectOf, pullContext, readPull } from './pullRequest/pulls'
@@ -50,6 +51,7 @@ import { getChanges, getFileDiff } from './git/changes'
 import { listFiles } from './workspace/files'
 import { forget, notify, setNotifyPreferences } from './notify'
 import { Projects } from './workspace/projects'
+import { Tasks } from './workspace/tasks'
 import { commit, gitState, pullRequestUrl, push } from './git/publish'
 import { getLanguage, languageOf, setLanguage, t } from '../shared/i18n'
 
@@ -60,6 +62,7 @@ let window: BrowserWindow | null = null
 let projects: Projects
 let conversations: Conversations
 let bots: Bots
+let tasks: Tasks
 let settings: SettingsStore
 let gateways: Gateways
 let terminals: Terminals
@@ -131,6 +134,37 @@ async function runSchedule(bot: Bot, { cwd, prompt }: Bot['schedules'][number]):
   if (!projects.has(cwd)) throw new Error(t('The project of this task is no longer in the app.'))
   const isolate = (await isolation(cwd)).available
   return conversations.create({ cwd, provider, model, mode, isolate, text: prompt, botId: bot.id })
+}
+
+async function removeTask(id: string): Promise<boolean> {
+  const confirmed = await ask(window, {
+    message: t('Delete the task "{title}"?', { title: taskTitle(tasks.get(id)) }),
+    detail: t('What you wrote in it is deleted and cannot be recovered.'),
+    confirm: t('Delete'),
+    danger: true
+  })
+  if (confirmed) tasks.remove(id)
+  return confirmed
+}
+
+/** A thread de uma tarefa, com as escolhas do bot dela ou as das Configurações. */
+async function createFromTask(task: Task): Promise<string> {
+  const { cwd, text, botId } = task
+  const bot = botId ? bots.get(botId) : undefined
+  if (botId && !bot) throw new Error(t('This bot no longer exists.'))
+  const defaults = settings.get()
+  const provider = bot?.provider ?? task.provider ?? defaults.provider
+  const choices = bot ?? {
+    // O modelo escolhido vale só para o agente dele.
+    model: provider === defaults.provider ? defaults.model : undefined,
+    mode: MODES[provider].includes(defaults.mode) ? defaults.mode : 'ask'
+  }
+  const options: CreateOptions = { cwd, provider, text, botId, model: choices.model, mode: choices.mode, isolate: false }
+  checkCreate(options)
+  // Sem a pasta, a thread já nasceria com erro e a tarefa sairia do quadro à toa.
+  if (!existsSync(cwd)) throw new Error(t('The project folder was not found: {folder}', { folder: cwd }))
+  const { available } = await isolation(cwd)
+  return conversations.create({ ...options, isolate: available }, '', task)
 }
 
 /** O que o processo principal precisa aplicar; o resto é da tela. */
@@ -272,6 +306,7 @@ function registerIpc(): void {
   ipcMain.handle('getState', () => ({
     projects: projects.list(),
     conversations: conversations.list(),
+    tasks: tasks.list(),
     bots: bots.list(),
     settings: settings.get(),
     gateways: gateways.list(),
@@ -314,6 +349,12 @@ function registerIpc(): void {
   ipcMain.handle('reorderBots', (_event, ids: unknown) => {
     if (Array.isArray(ids)) bots.reorder(ids.map(String))
   })
+  ipcMain.handle('saveTask', (_event, input: TaskInput) => tasks.save(input))
+  ipcMain.handle('removeTask', (_event, id: string) => removeTask(id))
+  ipcMain.handle('reorderTasks', (_event, ids: unknown) => {
+    if (Array.isArray(ids)) tasks.reorder(ids.map(String))
+  })
+  ipcMain.handle('startTask', (_event, id: string) => tasks.start(id, createFromTask))
   ipcMain.handle('openMemory', async (_event, id: string) => {
     const failed = await shell.openPath(bots.memoryFile(id))
     if (failed) throw new Error(failed)
@@ -518,6 +559,11 @@ if (!app.requestSingleInstanceLock()) {
       bots,
       (id) => gateways.get(id)
     )
+    tasks = new Tasks(join(data, 'tasks.json'), new Set(conversations.list().flatMap(({ taskId }) => taskId ?? [])), {
+      knowsProject: (cwd) => projects.has(cwd),
+      bot: (id) => bots.get(id),
+      onChange: (list) => sendEvent({ type: 'tasks', tasks: list })
+    })
     terminals = new Terminals((event) => {
       if (window && !window.isDestroyed()) window.webContents.send('terminal', event)
     })
