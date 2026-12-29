@@ -42,6 +42,7 @@ import {
   inspectWorktree,
   removeWorktree
 } from '../git/worktrees'
+import type { Task } from '../../shared/tasks'
 import { t } from '../../shared/i18n'
 
 const SAVE_DELAY_MS = 500
@@ -60,6 +61,9 @@ type Meta = {
   archived: boolean
   worktree?: Worktree
   botId?: string
+  /** A tarefa do quadro que virou esta thread. */
+  taskId?: string
+  label?: Task['label']
   /**
    * Preenchido numa revisão: a thread revisada, a pasta dela e o commit de partida. A worktree
    * continua sendo só da thread revisada, que é quem pode removê-la.
@@ -132,8 +136,12 @@ export class Conversations {
     return [...this.entries.values()].map((entry) => this.summary(entry))
   }
 
-  /** `extra` vai junto da primeira mensagem, sem aparecer nela. */
-  async create({ cwd, provider, text, isolate, branch, model, mode, images, botId, mentions, worktreeOf }: CreateOptions, extra = ''): Promise<string> {
+  /** `extra` vai junto da primeira mensagem, sem aparecer nela; `task` é a tarefa que ela faz. */
+  async create(
+    { cwd, provider, text, isolate, branch, model, mode, images, botId, mentions, worktreeOf }: CreateOptions,
+    extra = '',
+    task?: Task
+  ): Promise<string> {
     // Uma thread aberta com "@Zeca, …" já mostra o Zeca: o título fica com o pedido.
     const bot = botId ? this.bots.get(botId) : undefined
     if (bot) assertModel(bot)
@@ -147,7 +155,8 @@ export class Conversations {
       title,
       updatedAt: Date.now(),
       archived: false,
-      ...(botId && { botId })
+      ...(botId && { botId }),
+      ...(task && { taskId: task.id, label: task.label })
     }
     if (worktreeOf) meta.shared = this.share(worktreeOf, cwd)
     const created = isolate && !worktreeOf ? await createWorktree(cwd, this.worktreesDir, title, branch) : undefined
@@ -162,6 +171,8 @@ export class Conversations {
     } catch (error) {
       clearTimeout(this.entries.get(meta.id)?.saveTimer)
       this.entries.delete(meta.id)
+      // A tela pode já ter recebido a thread.
+      this.emit({ type: 'removed', id: meta.id })
       if (created) await discardWorktree(cwd, created)
       throw error
     }

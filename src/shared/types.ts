@@ -1,6 +1,7 @@
 import type { Avatar } from './avatar'
 import type { Changes, FileDiff, GitState } from './changes'
 import type { Pull, PullDetail, PullPrompt, PullRef } from './pulls'
+import type { TaskLabel } from './tasks'
 
 /** Serviço com chave própria, usado pelo Claude Code no lugar da conta da Anthropic. */
 export type Gateway = 'openrouter' | 'opencode'
@@ -216,6 +217,9 @@ export type Summary = {
   /** Um bot está trabalhando a pedido desta thread ou esperando a pessoa. */
   asking?: 'running' | 'waiting'
   botId?: string
+  /** A tarefa do quadro que virou esta thread, e a etiqueta dela. */
+  taskId?: string
+  label?: TaskLabel
 }
 
 /** O que o agente informou de uso; o que ele não diz fica ausente. Percentuais de 0 a 100. */
