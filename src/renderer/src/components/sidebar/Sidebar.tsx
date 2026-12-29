@@ -163,7 +163,31 @@ export const Sidebar = memo(function Sidebar(props: Props) {
             {threads.map(row)}
           </section>
         ))}
-        {/* Sem projetos o título fica, com o botão que adiciona o primeiro. */}
+        {snoozed.length > 0 && (
+          <>
+            <button className="archived-toggle" aria-expanded={showSnoozed} onClick={() => setShowSnoozed(!showSnoozed)}>
+              {t('Snoozed')}
+              <span>{snoozed.length}</span>
+              <ChevronRight />
+            </button>
+            {showSnoozed && snoozed.map(row)}
+          </>
+        )}
+        {archived.length > 0 && (
+          <>
+            <button
+              className="archived-toggle"
+              aria-expanded={showArchived}
+              onClick={() => setShowArchived(!showArchived)}
+            >
+              {t('Finished')}
+              <span>{archived.length}</span>
+              <ChevronRight />
+            </button>
+            {showArchived && archived.map(row)}
+          </>
+        )}
+        {/* Sempre por último. Sem projetos o título fica, com o botão que adiciona o primeiro. */}
         {(projects.length > 0 || !term) && (
           <section className="projects" aria-label={t('Projects')}>
             <h2 className="group">
@@ -189,30 +213,6 @@ export const Sidebar = memo(function Sidebar(props: Props) {
         )}
         {groups.length === 0 && projects.length === 0 && (
           <p className="sidebar-empty">{term ? t('Nothing found.') : t('Your projects appear here.')}</p>
-        )}
-        {snoozed.length > 0 && (
-          <>
-            <button className="archived-toggle" aria-expanded={showSnoozed} onClick={() => setShowSnoozed(!showSnoozed)}>
-              {t('Snoozed')}
-              <span>{snoozed.length}</span>
-              <ChevronRight />
-            </button>
-            {showSnoozed && snoozed.map(row)}
-          </>
-        )}
-        {archived.length > 0 && (
-          <>
-            <button
-              className="archived-toggle"
-              aria-expanded={showArchived}
-              onClick={() => setShowArchived(!showArchived)}
-            >
-              {t('Finished')}
-              <span>{archived.length}</span>
-              <ChevronRight />
-            </button>
-            {showArchived && archived.map(row)}
-          </>
         )}
       </nav>
       <footer className="sidebar-footer">
