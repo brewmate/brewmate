@@ -14,8 +14,8 @@
 
 ![A thread in Brewmate asking for approval before running git push](docs/screenshot.png)
 
-Brewmate runs the agents already installed on your computer, with the login you already use. OpenRouter and OpenCode run
-on Claude Code, so they need it installed too. There is no Brewmate account and no Brewmate server.
+Brewmate runs the agents already installed on your computer, with the login you already use. Vercel, OpenRouter and
+OpenCode run on Claude Code, so they need it installed too. There is no Brewmate account and no Brewmate server.
 
 > [!NOTE]
 > Brewmate is at version 0.0.1. There is no installer yet, so you run it from source. It is developed on macOS; Windows
@@ -50,6 +50,7 @@ on Claude Code, so they need it installed too. There is no Brewmate account and 
 | Codex | The Codex CLI and `codex login` | Ask, accept edits |
 | Grok | The Grok CLI and `grok login` | Ask, accept edits |
 | Devin | The Devin CLI, or the Devin app for Mac, and `devin auth login` | Accept edits, automatic |
+| Vercel | An AI Gateway key, with Token Pass or credits. Runs on Claude Code | Ask, accept edits, plan |
 | OpenRouter | An API key. Runs on Claude Code | Ask, accept edits, plan |
 | OpenCode | An API key. Runs on Claude Code | Ask, accept edits, plan |
 
@@ -85,8 +86,8 @@ Threads, bots, settings and worktrees stay on your computer. On macOS they are i
 Dictation is transcribed on the Mac and the audio is not saved. macOS downloads each language from Apple the first time you
 use it.
 
-Agents still talk to their own providers, as they do in a terminal. Brewmate also contacts OpenRouter or OpenCode when you
-connect them, and GitHub through your own `gh` and `git`. The installed app asks GitHub for new versions when it opens and
+Agents still talk to their own providers, as they do in a terminal. Brewmate also contacts Vercel, OpenRouter or
+OpenCode when you connect them, and GitHub through your own `gh` and `git`. The installed app asks GitHub for new versions when it opens and
 every six hours; it only tells you about them, and you download them yourself.
 
 ## Contributing

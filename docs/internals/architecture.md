@@ -32,7 +32,7 @@ status. Each agent has its own subclass:
 Grok and Devin speak the Agent Client Protocol. `AcpSession` holds what they share, and each subclass only says where it
 differs.
 
-OpenRouter and OpenCode are gateways: they run on `ClaudeSession` with another endpoint and key (`provider/gateway.ts`).
+Vercel, OpenRouter and OpenCode are gateways: they run on `ClaudeSession` with another endpoint and key (`provider/gateway.ts`).
 
 `Conversations` (`orchestration/conversations.ts`) owns all threads. It creates and resumes sessions, saves them, and
 forwards their events to the window.
