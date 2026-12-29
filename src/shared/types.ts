@@ -4,14 +4,14 @@ import type { Pull, PullDetail, PullPrompt, PullRef } from './pulls'
 import type { Task, TaskInput, TaskLabel } from './tasks'
 
 /** Serviço com chave própria, usado pelo Claude Code no lugar da conta da Anthropic. */
-export type Gateway = 'openrouter' | 'opencode'
+export type Gateway = 'vercel' | 'openrouter' | 'opencode'
 /** Os programas que trabalham na pasta. */
 export type Engine = 'claude' | 'codex' | 'grok' | 'devin'
 export type Provider = Engine | Gateway
 
 /** Um serviço roda no Claude Code. */
 export const engineOf = (provider: Provider): Engine =>
-  provider === 'openrouter' || provider === 'opencode' ? 'claude' : provider
+  provider === 'vercel' || provider === 'openrouter' || provider === 'opencode' ? 'claude' : provider
 
 /** Nome curto, usado nas frases. */
 export const PROVIDER_NAME: Record<Provider, string> = {
@@ -19,11 +19,12 @@ export const PROVIDER_NAME: Record<Provider, string> = {
   codex: 'Codex',
   grok: 'Grok',
   devin: 'Devin',
+  vercel: 'Vercel',
   openrouter: 'OpenRouter',
   opencode: 'OpenCode'
 }
 
-export type GatewayPlan = 'credits' | 'go'
+export type GatewayPlan = 'credits' | 'go' | 'pass'
 /** O que a tela sabe de um serviço conectado; a chave nunca sai do processo principal. */
 export type GatewayInfo = {
   /** O fim da chave, para reconhecê-la. */
@@ -45,6 +46,7 @@ export const MODES: Record<Provider, Mode[]> = {
   // Sem o `ask`: o Devin não tem um modo que pergunte antes de cada edição.
   devin: ['edits', 'auto'],
   // Sem o automático: o classificador dele depende da conta da Anthropic.
+  vercel: ['ask', 'edits', 'plan'],
   openrouter: ['ask', 'edits', 'plan'],
   opencode: ['ask', 'edits', 'plan']
 }

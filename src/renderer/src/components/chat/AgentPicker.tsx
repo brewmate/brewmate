@@ -51,7 +51,7 @@ export function AgentPicker({ value, locked, onChange }: Props) {
               <Plus />
               <span className="option-text">
                 {t('Connect provider')}
-                <small>{t('OpenRouter or OpenCode, with your key')}</small>
+                <small>{t('Vercel, OpenRouter or OpenCode, with your key')}</small>
               </span>
             </button>
           )}

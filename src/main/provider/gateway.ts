@@ -17,7 +17,40 @@ type Endpoint = {
   models: { default: string; fable: string; opus: string; sonnet: string; haiku: string }
 }
 
+/** Os modelos que o Token Pass cobre; qualquer outro gasta créditos. https://vercel.com/docs/ai-gateway/token-pass */
+const TOKEN_PASS = [
+  'zai/glm-5.4',
+  'zai/glm-5.3',
+  'zai/glm-5.3-flash',
+  'moonshotai/kimi-k3.1-pro',
+  'moonshotai/kimi-k3',
+  'deepseek/deepseek-v4.1-flash',
+  'deepseek/deepseek-v4.1-flash-1214',
+  'deepseek/deepseek-v4.1-flash-1017',
+  'amazon/ergo-1.0'
+]
+
 function endpointOf({ id, plan }: Pick<GatewayAccess, 'id' | 'plan'>): Endpoint {
+  if (id === 'vercel') {
+    const modelsUrl = 'https://ai-gateway.vercel.sh/v1/models'
+    return {
+      baseUrl: 'https://ai-gateway.vercel.sh/claude-code',
+      modelsUrl,
+      // Sem chave a lista é pública, mas uma chave inválida é recusada.
+      checkUrl: modelsUrl,
+      models:
+        plan === 'pass'
+          ? // O Claude Code também usa os apelidos por conta própria: todos precisam estar na assinatura.
+            { default: 'zai/glm-5.3[1m]', fable: 'zai/glm-5.3[1m]', opus: 'zai/glm-5.3[1m]', sonnet: 'zai/glm-5.3[1m]', haiku: 'zai/glm-5.3-flash[1m]' }
+          : {
+              default: 'anthropic/claude-sonnet-5.6[1m]',
+              fable: 'anthropic/claude-fable-5.2[1m]',
+              opus: 'anthropic/claude-opus-5.6[1m]',
+              sonnet: 'anthropic/claude-sonnet-5.6[1m]',
+              haiku: 'anthropic/claude-haiku-5.5[1m]'
+            }
+    }
+  }
   if (id === 'openrouter') {
     return {
       baseUrl: 'https://openrouter.ai/api',
@@ -114,7 +147,8 @@ export async function gatewayModels(access: GatewayAccess): Promise<ModelOption[
   const { modelsUrl, models } = endpointOf(access)
   const { data } = (await ask(access, modelsUrl)) as { data?: unknown }
   if (!Array.isArray(data)) throw new Error(t('{name} gave an answer I did not understand.', { name: PROVIDER_NAME[access.id] }))
-  const listed = access.id === 'openrouter' ? data.flatMap(fromOpenRouter) : data.flatMap(fromOpenCode(access.plan))
+  const read = { vercel: fromVercel(access.plan), openrouter: fromOpenRouter, opencode: fromOpenCode(access.plan) }[access.id]
+  const listed: Listed[] = data.flatMap(read)
   listed.sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))
   const fallback = listed.find(({ value }) => value === models.default)
   return [
@@ -129,6 +163,34 @@ export async function gatewayModels(access: GatewayAccess): Promise<ModelOption[
 }
 
 const ONE_MILLION = 1_000_000
+
+type VercelModel = {
+  id: string
+  name?: string
+  type?: string
+  context_window?: number
+  supported_parameters?: string[]
+  pricing?: { input?: string; output?: string }
+}
+
+const fromVercel =
+  (plan: GatewayPlan | undefined) =>
+  ({ id, name, type, context_window: context = 0, supported_parameters: supported, pricing }: VercelModel): Listed[] => {
+    // Os de lote respondem horas depois.
+    if (type !== 'language' || !supported?.includes('tools') || id.endsWith('-batch')) return []
+    if (plan === 'pass' && !TOKEN_PASS.includes(id)) return []
+    const price = [pricing?.input, pricing?.output].map((value) => Number(value) * ONE_MILLION)
+    return [
+      {
+        // O serviço descarta o sufixo; sem ele, o Claude Code supõe 200 mil tokens.
+        value: context >= ONE_MILLION ? `${id}[1m]` : id,
+        label: name ?? id,
+        context,
+        // Na assinatura, o preço por token não é o que a pessoa paga.
+        price: plan !== 'pass' && price.every((value) => value >= 0) ? [price[0]!, price[1]!] : undefined
+      }
+    ]
+  }
 
 type OpenRouterModel = {
   id: string

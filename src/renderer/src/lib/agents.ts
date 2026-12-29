@@ -8,6 +8,7 @@ export const AGENT: Record<Provider, { name: string; subject: string }> = {
   codex: { name: 'Codex', subject: PROVIDER_NAME.codex },
   grok: { name: 'Grok', subject: PROVIDER_NAME.grok },
   devin: { name: 'Devin', subject: PROVIDER_NAME.devin },
+  vercel: { name: 'Vercel', subject: PROVIDER_NAME.vercel },
   openrouter: { name: 'OpenRouter', subject: PROVIDER_NAME.openrouter },
   opencode: { name: 'OpenCode', subject: PROVIDER_NAME.opencode }
 }

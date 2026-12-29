@@ -13,6 +13,15 @@ export const GATEWAYS: Record<
     plans?: [GatewayPlan, Label][]
   }
 > = {
+  vercel: {
+    description: 'Models from the AI Gateway, with Token Pass or credits.',
+    keysUrl: 'https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys',
+    keyExample: 'vck_…',
+    plans: [
+      ['pass', 'Token Pass'],
+      ['credits', 'Credits']
+    ]
+  },
   openrouter: {
     description: 'Models from several vendors, paid with the credits in your account.',
     keysUrl: 'https://openrouter.ai/settings/keys',
