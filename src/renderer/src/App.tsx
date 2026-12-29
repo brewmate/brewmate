@@ -32,6 +32,8 @@ import { ProjectBadge } from './components/ProjectBadge'
 import { Questions } from './components/chat/Questions'
 import { Select } from './components/ui/Select'
 import { SettingsPage } from './components/settings/SettingsPage'
+import { RoutineDialog } from './components/routines/RoutineDialog'
+import { Scheduled } from './components/routines/Scheduled'
 import { rowState, Sidebar } from './components/sidebar/Sidebar'
 import { initialState, reduce, type Action } from './state/state'
 import { useChanges } from './hooks/useChanges'
@@ -81,7 +83,7 @@ export function App() {
   const [configuring, setConfiguring] = useState(false)
   const dispatch = useCallback((action: Action) => {
     // Ir para outra tela fecha as configurações.
-    if (action.type === 'draft' || action.type === 'inbox' || action.type === 'pulls' || action.type === 'boards' || action.type === 'open' || action.type === 'split') setConfiguring(false)
+    if (action.type === 'draft' || action.type === 'inbox' || action.type === 'pulls' || action.type === 'boards' || action.type === 'scheduled' || action.type === 'open' || action.type === 'split') setConfiguring(false)
     apply(action)
   }, [])
   /** Threads com o terminal à mostra. */
@@ -99,10 +101,12 @@ export function App() {
   const [shareId, setShareId] = useState<string>()
   /** `'new'` cria um bot; um id edita. */
   const [editing, setEditing] = useState<string>()
+  /** O mesmo, com uma tarefa agendada. */
+  const [editingRoutine, setEditingRoutine] = useState<string>()
   /** A última concluída, enquanto dá para desfazer. */
   const [concluded, setConcluded] = useState<Summary>()
   const [comments, setComments] = useState<LineComment[]>([])
-  const { projects, conversations, openId, inbox, pulls: reviewing, boards, tasks, open, bots, settings, gateways, version, update } = state
+  const { projects, conversations, openId, inbox, pulls: reviewing, boards, scheduled, tasks, routines, open, bots, settings, gateways, version, update } = state
   const bot = bots.find(({ id }) => id === draftBot)
   const share = conversations.find(({ id }) => id === shareId)
   const chooseProvider = (provider: Provider) => {
@@ -305,7 +309,7 @@ export function App() {
     setConcluded(undefined)
     await reopen(concluded.id)
     // Concluída numa lista ou num quadro, ela volta para lá.
-    if (openId || !(inbox || boards || (withProject && projectBoard))) await openConversation(concluded.id)
+    if (openId || !(inbox || boards || scheduled || (withProject && projectBoard))) await openConversation(concluded.id)
   }
   useEffect(() => {
     if (!concluded) return
@@ -330,6 +334,7 @@ export function App() {
     onInbox: () => dispatch({ type: 'inbox' }),
     onPulls: () => dispatch({ type: 'pulls' }),
     onBoards: () => dispatch({ type: 'boards' }),
+    onScheduled: () => dispatch({ type: 'scheduled' }),
     onOpenBot: (id: string) => openBot(id),
     onNewBot: () => setEditing('new'),
     onEditBot: (id: string) => setEditing(id),
@@ -416,7 +421,7 @@ export function App() {
   useLayoutEffect(() => document.documentElement.style.setProperty('--zoom', String(settings.zoom)), [settings.zoom])
   if (!ready) return null
   /** A tela de um projeto está aberta, na conversa ou no quadro. */
-  const onProject = !summary && !inbox && !reviewing && !boards && withProject && !bot && cwd !== undefined
+  const onProject = !summary && !inbox && !reviewing && !boards && !scheduled && withProject && !bot && cwd !== undefined
   const showsProjectBoard = onProject && projectBoard
   const boardProps = {
     projects,
@@ -429,7 +434,7 @@ export function App() {
     actions: threadActions
   }
   /** A tela aberta é a do bot que está sendo editado. */
-  const onBotScreen = !openId && !inbox && !reviewing && !boards && draftBot === editing
+  const onBotScreen = !openId && !inbox && !reviewing && !boards && !scheduled && draftBot === editing
   /** Com a barra lateral fechada, o botão dela diz quantas threads terminaram ou esperam a pessoa. */
   const calling = conversations.filter((thread) => !thread.archived && !thread.snoozedUntil && ['waiting', 'failed', 'done'].includes(rowState(thread, state.unread.has(thread.id))[0])).length
 
@@ -440,6 +445,7 @@ export function App() {
     { label: t('New thread'), shortcut: `${mod}N`, run: startDraft },
     { label: t('Inbox'), shortcut: `${mod}I`, run: () => dispatch({ type: 'inbox' }) },
     { label: t('Board of all projects'), shortcut: `${mod}E`, run: () => dispatch({ type: 'boards' }) },
+    { label: t('Scheduled tasks'), run: () => dispatch({ type: 'scheduled' }) },
     { label: 'Code review', shortcut: `${mod}G`, run: () => dispatch({ type: 'pulls' }) },
     ...(next ? [{ label: t('Next thread'), shortcut: `${mod}J`, run: goNext }] : []),
     { label: t('Add project'), run: () => void addProject() },
@@ -463,6 +469,15 @@ export function App() {
     <Workspace.Provider value={workspace}>
     <div className="app">
       <Questions />
+      {editingRoutine && (
+        <RoutineDialog
+          key={editingRoutine}
+          routine={routines.find(({ id }) => id === editingRoutine)}
+          projects={projects}
+          settings={settings}
+          onClose={() => setEditingRoutine(undefined)}
+        />
+      )}
       {editing && (
         <BotDialog
           key={editing}
@@ -520,13 +535,14 @@ export function App() {
         hidden={!sidebar}
         conversations={conversations}
         bots={bots}
-        botId={summary || inbox || reviewing || boards ? undefined : draftBot}
+        botId={summary || inbox || reviewing || boards || scheduled ? undefined : draftBot}
         projects={projects}
-        projectOpen={summary || inbox || reviewing || boards || !withProject ? undefined : cwd}
+        projectOpen={summary || inbox || reviewing || boards || scheduled || !withProject ? undefined : cwd}
         inbox={inbox && !summary}
         pulls={reviewing && !summary}
         pullsWaiting={pulls.pulls?.filter((pull) => ['act', 'asked'].includes(groupOf(pull))).length ?? 0}
         boards={boards && !summary}
+        scheduled={scheduled && !summary}
         settings={configuring}
         update={update}
         openId={openId}
@@ -563,6 +579,16 @@ export function App() {
             <>
               <h1>Code review</h1>
               <RefreshPulls data={pulls} />
+            </>
+          )}
+          {!configuring && scheduled && !summary && (
+            <>
+              <h1>{t('Scheduled tasks')}</h1>
+              {projects.length > 0 && (
+                <button className="push" onClick={() => setEditingRoutine('new')}>
+                  <Plus /> {t('New scheduled task')}
+                </button>
+              )}
             </>
           )}
           {!configuring && boards && !summary && (
@@ -725,6 +751,17 @@ export function App() {
             settings={settings}
             onOpen={(id) => void openConversation(id)}
             onAddProject={() => void addProject(false)}
+          />
+        ) : scheduled ? (
+          <Scheduled
+            routines={routines}
+            bots={bots}
+            conversations={conversations}
+            canCreate={projects.length > 0}
+            onNew={() => setEditingRoutine('new')}
+            onEdit={setEditingRoutine}
+            onEditBot={setEditing}
+            onOpen={(id) => void openConversation(id)}
           />
         ) : boards && everyProject.length > 0 ? (
           <Board {...boardProps} grouped shown={shownProjects} />

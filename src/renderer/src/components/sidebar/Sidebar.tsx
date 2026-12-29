@@ -1,4 +1,5 @@
 import {
+  CalendarClock,
   Check,
   ChevronRight,
   CircleAlert,
@@ -64,6 +65,9 @@ type Props = {
   /** O quadro de todos os projetos está aberto. */
   boards: boolean
   onBoards: () => void
+  /** A tela das tarefas agendadas está aberta. */
+  scheduled: boolean
+  onScheduled: () => void
   unread: ReadonlySet<string>
   onOpen: (id: string) => void
   actions: ThreadActions
@@ -145,6 +149,10 @@ export const Sidebar = memo(function Sidebar(props: Props) {
           {IS_MAC ? '⌘K' : 'Ctrl K'}
         </button>
       </label>
+      <button className="project-row sidebar-link" aria-current={props.scheduled || undefined} onClick={props.onScheduled}>
+        <CalendarClock />
+        <span className="truncate">{t('Scheduled')}</span>
+      </button>
       <div className="bots">
         <h2 className="group">
           Bots

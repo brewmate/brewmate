@@ -844,6 +844,18 @@ kbd { font: inherit; font-size: 11px; color: var(--muted); }
 .inbox li > .icon { position: absolute; right: 6px; opacity: 0; }
 .inbox li:hover > .icon, .inbox li > .icon:focus-visible { opacity: 1; }
 .inbox li:has(> .icon):hover .inbox-time, .inbox li:has(> .icon:focus-visible) .inbox-time { visibility: hidden; }
+.routines { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 20px 20px; font-size: 13px; }
+.routines ul { margin: 8px -10px 0; padding: 0; list-style: none; }
+.routines li { display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 9px; }
+.routines li:is(:hover, :focus-within) { background: var(--hover); }
+.routines li.off .routine-open { opacity: 0.6; }
+.routines li > :is(.agent-logo, .bot-avatar) { flex: none; width: 18px; height: 18px; }
+.routines .group { padding-inline: 0; }
+.routine-open { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 9px 0; border: 0; text-align: left; }
+.routine-open:hover:not(:disabled) { background: none; }
+.routine-open:active:not(:disabled) { scale: none; }
+.routine-open small { color: var(--muted); font-size: 12px; }
+.routine-open small.error { color: var(--error); }
 .inbox-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding-bottom: 90px; }
 .inbox-empty h2 { font-size: 22px; }
 
@@ -1004,6 +1016,8 @@ kbd { font: inherit; font-size: 11px; color: var(--muted); }
 .card-corner button.icon svg { width: 14px; height: 14px; }
 
 .task-dialog { width: min(520px, calc(100vw - 40px)); }
+.task-dialog .setting .schedule-row { justify-content: flex-end; }
+.task-dialog .setting .schedule-row .select { width: auto; }
 
 /* Onde a thread arrastada vai cair. */
 .thread-drop { position: absolute; inset: 46px 6px 6px; z-index: 5; display: none; place-items: center; border: 1.5px dashed var(--chat); border-radius: 10px; background: color-mix(in srgb, var(--chat) 10%, transparent); pointer-events: none; }
