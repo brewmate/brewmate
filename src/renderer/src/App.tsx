@@ -1,4 +1,4 @@
-import { Columns2, FileText, Folder, GitBranch, MessageSquare, PanelLeft, PanelRight, SquarePen, SquareTerminal, TableOfContents, X } from 'lucide-react'
+import { Columns2, FileText, Folder, GitBranch, PanelLeft, PanelRight, Plus, SquarePen, SquareTerminal, TableOfContents, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { avatarOf } from '../../shared/avatar'
 import { isBotFolder } from '../../shared/bot-files'
@@ -46,6 +46,8 @@ import { LanguageContext } from './i18n/useLanguage'
 
 /** Por quanto tempo dá para desfazer uma conclusão. */
 const UNDO_MS = 8000
+/** A opção que abre uma pasta, entre os projetos; um projeto é sempre um caminho completo. */
+const ADD_PROJECT = '+'
 
 /** Muda quando um turno ou uma ferramenta que pode ter mudado algo termina, para reler o Git. */
 function changeSignal({ summary, open }: { summary?: Summary; open: Conversation | null }): string {
@@ -430,7 +432,6 @@ export function App() {
   const onBotScreen = !openId && !inbox && !reviewing && !boards && draftBot === editing
   /** Com a barra lateral fechada, o botão dela diz quantas threads terminaram ou esperam a pessoa. */
   const calling = conversations.filter((thread) => !thread.archived && !thread.snoozedUntil && ['waiting', 'failed', 'done'].includes(rowState(thread, state.unread.has(thread.id))[0])).length
-  const recent = newest(conversations.filter(({ archived }) => !archived)).slice(0, 8)
 
   const mod = IS_MAC ? '⌘' : 'Ctrl+'
   const commands: Command[] = [
@@ -770,23 +771,18 @@ export function App() {
                         icon: <ProjectBadge cwd={path} />,
                         group: t('Projects')
                       })),
+                      { value: ADD_PROJECT, label: t('Add project'), icon: <Plus />, group: t('Projects') },
                       ...(bot ? [] : bots).map((other) => ({
                         value: other.id,
                         label: other.name,
                         icon: <BotAvatar avatar={avatarOf(other)} />,
                         group: 'Bots'
-                      })),
-                      ...(bot ? [] : recent).map(({ id, title }) => ({
-                        value: id,
-                        label: title,
-                        icon: <MessageSquare />,
-                        group: 'Threads'
                       }))
                     ]}
                     onChange={(value) => {
-                      if (value === '' || projects.includes(value)) setDraftProject(value)
-                      else if (bots.some(({ id }) => id === value)) openBot(value)
-                      else void openConversation(value)
+                      if (value === ADD_PROJECT) void addProject()
+                      else if (value === '' || projects.includes(value)) setDraftProject(value)
+                      else openBot(value)
                     }}
                   />
                 )}
