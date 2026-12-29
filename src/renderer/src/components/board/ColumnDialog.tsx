@@ -68,7 +68,7 @@ export function ColumnDialog({ column, columns, bots, onNewBot, onClose }: Props
       >
         <div className="bot-fields">
           <h2>{column ? t('Edit column') : t('New column')}</h2>
-          <p className="muted">{t('Drop a thread here and the bot starts. Its answer appears in the thread.')}</p>
+          <p className="muted">{t('Drop a card here and the bot starts. Its answer appears in the thread.')}</p>
           <label className="field">
             {t('Name')}
             <input ref={first} required maxLength={40} value={name} placeholder={t('E.g.: Security')} onChange={(event) => setName(event.target.value)} />

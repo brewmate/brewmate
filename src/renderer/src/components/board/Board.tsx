@@ -54,7 +54,7 @@ const isFixed = (id: string): boolean => COLUMNS.some(([column]) => column === i
 /** Onde dá para soltar: o resto das mudanças de coluna é o agente quem faz. */
 function accepts({ from, cwd }: Dragged, to: string, lane: string): boolean {
   if (cwd !== lane || (from === to && from !== 'todo')) return false
-  if (from === 'todo') return to === 'todo' || to === 'working'
+  if (from === 'todo') return to === 'todo' || to === 'working' || !isFixed(to)
   if (!isFixed(to) || to === 'done') return true
   return to === 'review' && (from === 'done' || !isFixed(from))
 }
@@ -105,7 +105,7 @@ export const Board = memo(function Board(props: Props) {
       warn(t('That did not work'), errorMessage(error))
     }
   }
-  const start = (id: string) => void attempt(window.ade.startTask(id))
+  const start = (id: string, column?: string) => void attempt(window.ade.startTask(id, column))
   const save = async (ids: string[]) => {
     setOrder(ids)
     await attempt(window.ade.reorderTasks(ids))
@@ -126,10 +126,11 @@ export const Board = memo(function Board(props: Props) {
       if (order) void save(order)
     } else {
       setOrder(undefined)
-      if (task) start(task)
+      // Fora das criadas, a thread segue o próprio estado.
+      const created = isFixed(column) ? undefined : column
+      if (task) start(task, created)
       else if (column === 'done') actions.onConclude(thread!)
-      // Fora das criadas, a thread volta a seguir o próprio estado.
-      else void attempt(window.ade.moveThread(thread!, isFixed(column) ? undefined : column))
+      else void attempt(window.ade.moveThread(thread!, created))
     }
     setDragged(undefined)
   }

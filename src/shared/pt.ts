@@ -267,7 +267,7 @@ export const pt = {
   'Downloading language… {percent}%': 'Baixando idioma… {percent}%',
   Drafts: 'Rascunhos',
   Drop: 'Gota',
-  'Drop a thread here and the bot starts. Its answer appears in the thread.': 'Solte uma thread aqui e o bot começa. A resposta dele aparece na thread.',
+  'Drop a card here and the bot starts. Its answer appears in the thread.': 'Solte um cartão aqui e o bot começa. A resposta dele aparece na thread.',
   'E.g.: Look for security flaws in the changes of this thread and fix the serious ones.': 'Ex.: Procure falhas de segurança nas mudanças desta thread e corrija as graves.',
   'E.g.: Security': 'Ex.: Segurança',
   'E.g.: Takes care of the backend. Before changing an API, checks who uses it.': 'Ex.: Cuida do backend. Antes de mudar uma API, confere quem usa.',
