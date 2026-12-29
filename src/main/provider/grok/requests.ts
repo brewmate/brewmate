@@ -1,18 +1,7 @@
-import type { Prompt, PromptAnswer } from '../../../shared/types'
-import type { PermissionParams, PlanParams, QuestionParams, ToolCall } from './protocol'
+import type { PermissionParams, PlanParams, QuestionParams, ToolCall } from '../acp/protocol'
+import { fullCall, type Ask } from '../acp/ask'
 import { describeTool } from './tools'
 import { t } from '../../../shared/i18n'
-
-/** Um pedido do Grok: o que mostrar à pessoa e o que responder a ele. */
-export type Ask =
-  | {
-      prompt: Prompt
-      respond: (answer: PromptAnswer) => unknown
-      /** Resposta quando a pessoa interrompe o turno. */
-      cancel: unknown
-    }
-  /** Respondido sem perguntar, sempre negando. */
-  | { result: unknown; notice: string }
 
 /** Só na memória do Grok. As outras opções "sempre" ele grava em disco, então o app não as oferece. */
 const EDITS_IN_SESSION = 'allow-edits-session'
@@ -30,13 +19,6 @@ export function buildAsk(cwd: string, method: string, params: unknown, id: strin
       return null
   }
 }
-
-/** O pedido junto com o que já se sabia da ferramenta. */
-export const fullCall = ({ toolCall }: PermissionParams, known?: ToolCall): ToolCall => ({
-  ...known,
-  ...toolCall,
-  rawInput: toolCall.rawInput ?? known?.rawInput
-})
 
 function permissionAsk(cwd: string, params: PermissionParams, id: string, known?: ToolCall): Ask {
   const cancel = { outcome: { outcome: 'cancelled' } }

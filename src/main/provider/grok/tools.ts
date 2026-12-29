@@ -1,6 +1,6 @@
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import type { ToolCall } from './protocol'
+import type { ToolCall } from '../acp/protocol'
 import { t } from '../../../shared/i18n'
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
