@@ -7,6 +7,8 @@
 | <kbd>⌘</kbd> <kbd>J</kbd> | Next thread |
 | <kbd>⌘</kbd> <kbd>\</kbd> | Open another thread beside this one, or close it |
 | <kbd>⌘</kbd> click on a thread | Open it beside this one |
+| Drag a thread to the left or right half | Open it on that side |
+| Drag a thread to the message box | Mention it, so the agent gets its history |
 | <kbd>⌘</kbd> <kbd>I</kbd> | Inbox |
 | <kbd>⌘</kbd> <kbd>G</kbd> | Pull requests |
 | <kbd>⌘</kbd> <kbd>E</kbd> | Board of all projects |
