@@ -1,6 +1,6 @@
 // Os caminhos que não podem quebrar, no app de verdade. Ver `docs/internals/testing.md`.
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, test } from 'node:test'
 import { openApp, sandbox, until, useSavedData } from './app.mjs'
@@ -131,6 +131,38 @@ describe('journeys', { concurrency: 3 }, () => {
     // O commit continua na branch dele, e o projeto não muda.
     assert.equal(box.git('show', `${worktree.branch}:kept.txt`), 'kept')
     assert.equal(box.git('status', '--porcelain'), '')
+  })
+
+  test('keeps the tasks of a board until their thread exists', async (t) => {
+    const box = sandbox(t)
+    const saved = () => JSON.parse(readFileSync(join(box.data, 'tasks.json'), 'utf8')).map(({ text }) => text)
+    const first = await openApp(t, box)
+    await first.run(async (cwd) => {
+      await window.ade.saveTask({ cwd, text: 'First task\nWith details' })
+      await window.ade.saveTask({ cwd, text: 'Second task', label: 'bug' })
+    }, box.project)
+    await first.close()
+
+    const app = await openApp(t, box)
+    await app.click('Board')
+    // Sem conseguir criar a thread, a tarefa continua no quadro.
+    renameSync(box.project, `${box.project}-away`)
+    await app.click('Start: First task')
+    await until('the error', () => app.run(() => Boolean(document.querySelector('dialog.question'))))
+    assert.deepEqual(saved(), ['First task\nWith details', 'Second task'])
+    renameSync(`${box.project}-away`, box.project)
+    await app.run(() => document.querySelector('dialog.question button').click())
+
+    // Dois cliques seguidos abrem uma thread só.
+    await app.run(async () => {
+      const [{ id }] = (await window.ade.getState()).tasks
+      await Promise.allSettled([window.ade.startTask(id), window.ade.startTask(id)])
+    })
+    const thread = await app.idle()
+    assert.equal((await app.threads()).length, 1)
+    assert.ok(thread.worktree)
+    assert.match(box.received()[0].text, /With details/)
+    assert.deepEqual(saved(), ['Second task'])
   })
 
   test('opens data saved by an old version', async (t) => {

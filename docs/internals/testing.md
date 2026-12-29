@@ -24,6 +24,7 @@ To run one journey, add `--test-name-pattern="Codex: stops"`.
 | Stops, and resumes after the app is closed | The agent continues the same session |
 | Switches the agent | The new agent gets what it has not seen |
 | Removes a worktree | Canceling deletes nothing, and commits stay in their branch |
+| Keeps the tasks of a board | A task leaves the board only when its thread exists, and starting it twice opens one thread |
 | Opens data saved by an old version | Old threads open, and an unreadable file is left alone |
 
 The first three run for Claude Code, Codex and Grok.
