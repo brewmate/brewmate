@@ -1,5 +1,6 @@
 import { tmpdir } from 'node:os'
-import { query, type Query, type SDKUserMessage, type SettingSource } from '@anthropic-ai/claude-agent-sdk'
+import { query, type ModelInfo, type Query, type SDKUserMessage, type SettingSource } from '@anthropic-ai/claude-agent-sdk'
+import { modelName } from '../../shared/models'
 import { engineOf, type Engine, type ModelOption, type Provider, type SlashCommand } from '../../shared/types'
 import { launch, loginCommand } from './find-cli'
 import { gatewayModels, type GatewayAccess } from './gateway'
@@ -61,7 +62,7 @@ async function codexModels(): Promise<ModelOption[]> {
     const resolved = await defaultModel(server, cwd, models).catch(() => undefined)
     return [
       { value: 'default', label: t('Default'), description: t('The model set in your Codex'), resolved },
-      ...models.map(({ model, displayName, description }) => ({ value: model, label: displayName || model, description, resolved: model }))
+      ...models.map(({ model, displayName }) => ({ value: model, label: displayName || model, description: '', resolved: model }))
     ]
   } finally {
     server.close()
@@ -80,10 +81,10 @@ async function grokModels(): Promise<ModelOption[]> {
     if (availableModels.length === 0) return []
     return [
       { value: 'default', label: t('Default'), description: t('The model set in your Grok'), resolved: currentModelId },
-      ...availableModels.map(({ modelId, name, description }) => ({
+      ...availableModels.map(({ modelId, name }) => ({
         value: modelId,
         label: name ?? modelId,
-        description: description ?? '',
+        description: '',
         resolved: modelId
       }))
     ]
@@ -108,11 +109,26 @@ async function devinModels(): Promise<ModelOption[]> {
     }
     return [
       { value: 'default', label: t('Default'), description: t('The model set in your Devin'), resolved: model?.currentValue || undefined },
-      ...models.map(({ value, name, description }) => ({ value, label: name, description: description ?? '', resolved: value }))
+      ...models.map(({ value, name }) => ({ value, label: name, description: '', resolved: value }))
     ]
   } finally {
     server.close()
   }
+}
+
+/** Do mais poderoso ao mais rápido. */
+const FAMILIES = ['fable', 'opus', 'sonnet', 'haiku']
+
+/** As versões atuais antes das antigas e, em cada parte, na ordem das famílias. */
+function rank({ value, resolved, older }: ModelOption): number {
+  const family = FAMILIES.findIndex((name) => (resolved ?? value).includes(name))
+  return (older ? FAMILIES.length + 1 : 0) + (family < 0 ? FAMILIES.length : family)
+}
+
+/** O nome com a versão, que o Claude Code nem sempre informa. */
+function versioned(id = ''): string | undefined {
+  const name = modelName(id)
+  return name === id ? undefined : name + (id.endsWith('[1m]') ? ' 1M' : '')
 }
 
 function claudeModels(): Promise<ModelOption[]> {
@@ -125,12 +141,18 @@ function claudeModels(): Promise<ModelOption[]> {
         () => undefined
       )
     ])
-    return models.map(({ value, displayName, description, resolvedModel }) => ({
-      value,
-      label: displayName,
-      description: value === 'default' ? t('The model set in your Claude Code') : description,
-      resolved: value === 'default' ? (current ?? resolvedModel) : resolvedModel
-    }))
+    // O SDK ainda não declara `overflow`, que marca as versões antigas.
+    return (models as (ModelInfo & { overflow?: boolean })[])
+      .map(({ value, displayName, description, resolvedModel, overflow }) => ({
+        value,
+        label: versioned(resolvedModel) ?? displayName,
+        description: value === 'default' ? t('The model set in your Claude Code') : '',
+        resolved: value === 'default' ? (current ?? resolvedModel) : resolvedModel,
+        // O Claude Code só avisa isto no texto da descrição.
+        credits: /usage credits/i.test(description),
+        older: overflow === true
+      }))
+      .sort((a, b) => rank(a) - rank(b))
   })
 }
 

@@ -301,6 +301,10 @@ export type ModelOption = {
   description: string
   /** Id completo a que o valor corresponde. */
   resolved?: string
+  /** Usá-lo gasta créditos, fora do plano. */
+  credits?: boolean
+  /** Versão antiga: fica atrás de "Mais modelos". */
+  older?: boolean
 }
 
 export type AppEvent =
