@@ -1,6 +1,6 @@
 // Os caminhos que não podem quebrar, no app de verdade. Ver `docs/internals/testing.md`.
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, renameSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, test } from 'node:test'
 import { openApp, sandbox, until, useSavedData } from './app.mjs'
@@ -165,6 +165,33 @@ describe('journeys', { concurrency: 3 }, () => {
     assert.ok(thread.worktree)
     assert.match(box.received()[0].text, /With details/)
     assert.deepEqual(saved(), ['Second task'])
+  })
+
+  test('keeps a scheduled task, runs it on time and only once', async (t) => {
+    const box = sandbox(t)
+    const saved = () => JSON.parse(readFileSync(join(box.data, 'routines.json'), 'utf8'))
+    const first = await openApp(t, box)
+    await first.run(
+      (cwd) => window.ade.saveRoutine({ prompt: 'Look at the news', every: 'hour', time: '00:00', day: 1, cwd, enabled: true, provider: 'claude', mode: 'ask' }),
+      box.project
+    )
+    // Salva agora, ela só conta do próximo horário em diante.
+    assert.equal((await first.threads()).length, 0)
+    await first.close()
+
+    // Como se o último horário tivesse acabado de passar.
+    const time = `00:${String(new Date().getMinutes()).padStart(2, '0')}`
+    writeFileSync(join(box.data, 'routines.json'), JSON.stringify(saved().map((routine) => ({ ...routine, time, since: Date.now() - 2 * 60 * 60 * 1000 }))))
+    const app = await openApp(t, box)
+    const { id } = await app.idle()
+    await until('the last run to be saved', () => saved()[0].lastId === id)
+    await app.close()
+
+    const again = await openApp(t, box)
+    await again.click('Scheduled')
+    await again.click('Open the last run')
+    await again.sees('claude #1: Look at the news')
+    assert.equal((await again.threads()).length, 1)
   })
 
   test('opens data saved by an old version', async (t) => {
