@@ -487,6 +487,7 @@ button.file[aria-expanded='true'] > .chevron { transform: rotate(90deg); }
 button.picker-button { display: flex; align-items: center; gap: 6px; max-width: 100%; border: 0; }
 .picker.left .picker-menu { right: auto; left: 0; transform-origin: bottom left; }
 .option-text { flex: 1; white-space: normal; }
+.tag { flex: none; padding: 1px 7px; border-radius: 999px; background: var(--message); color: var(--muted); font-size: 11px; white-space: nowrap; }
 .composer-footer > .picker.left:first-child { margin-left: -10px; }
 .mode-edits, .mode-auto { color: var(--attention); }
 .mode-plan { color: var(--info); }

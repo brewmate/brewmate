@@ -92,9 +92,9 @@ export function Picker({ name, value, title, button, align = 'right', onOpen, ve
   )
 }
 
-type OptionProps = { checked: boolean; disabled?: boolean; title: string; description?: string; icon?: ReactNode; onPick: () => void }
+type OptionProps = { checked: boolean; disabled?: boolean; title: string; description?: string; tag?: string; icon?: ReactNode; onPick: () => void }
 
-export function Option({ checked, disabled, title, description, icon, onPick }: OptionProps) {
+export function Option({ checked, disabled, title, description, tag, icon, onPick }: OptionProps) {
   return (
     <button role="menuitemradio" aria-checked={checked} disabled={disabled} tabIndex={-1} onClick={onPick}>
       {icon}
@@ -102,6 +102,7 @@ export function Option({ checked, disabled, title, description, icon, onPick }: 
         {title}
         {description && <small>{description}</small>}
       </span>
+      {tag && <span className="tag">{tag}</span>}
       {checked && <Check />}
     </button>
   )

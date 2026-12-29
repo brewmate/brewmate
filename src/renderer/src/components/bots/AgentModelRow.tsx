@@ -40,11 +40,13 @@ export function AgentModelRow({ provider, model, fixed, onChange }: Props) {
     const listed = models[id]?.filter(({ value }) => value !== 'default') ?? []
     // O dele aparece mesmo que tenha saído da lista.
     const own = id === provider && model && !listed.some(({ value }) => value === model)
-    return [...(own ? [{ value: model, label: model, description: '' }] : []), ...listed].map(({ value, label, description }) => ({
+    const all: ModelOption[] = [...(own ? [{ value: model, label: model, description: '' }] : []), ...listed]
+    return all.map(({ value, label, description, credits }) => ({
       // Um id de modelo pode ter barras; o de agente, não.
       value: `${id}/${value}`,
       label,
       description,
+      tag: credits ? t('Usage credits') : undefined,
       picked: `${AGENT[id].name} · ${label}`,
       group: AGENT[id].name,
       icon: <AgentLogo provider={id} />

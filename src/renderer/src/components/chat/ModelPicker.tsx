@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { useCallback, useContext, useEffect, useState } from 'react'
 import { isGateway } from '../../../../shared/gateways'
 import { modelName } from '../../../../shared/models'
@@ -27,6 +28,7 @@ export function ModelPicker({ provider, chosen, reported, bare, onChange }: Prop
   const [models, setModels] = useState<ModelOption[]>()
   const [failed, setFailed] = useState(false)
   const [search, setSearch] = useState('')
+  const [older, setOlder] = useState(false)
   const { gateways } = useContext(Workspace)
   const connection = isGateway(provider) ? gateways[provider] : undefined
 
@@ -46,7 +48,13 @@ export function ModelPicker({ provider, chosen, reported, bare, onChange }: Prop
   const name =
     listed ||
     (resolved ? modelName(resolved) + (resolved.endsWith('[1m]') ? ' 1M' : '') : chosen && modelName(chosen))
-  const label = chosen ? name : name ? t('Default · {name}', { name }) : t('Default')
+  const label = name || t('Default')
+  // Quem não escolheu usa o padrão: a lista marca o modelo que ele é, sem uma opção "Padrão" à parte.
+  const rest = models?.filter(({ value }) => value !== DEFAULT) ?? []
+  const listedAs = (id?: string) => rest.find((model) => id !== undefined && (model.resolved ?? model.value) === id)
+  const current = chosen ? selected : listedAs(resolved)
+  // Um padrão fora da lista ainda precisa de uma opção para se poder voltar a ele.
+  const loose = chosen ? !listedAs(fallback?.resolved) : !current
 
   // Sem lista para este agente, não há o que escolher.
   if (models?.length === 0) {
@@ -61,11 +69,12 @@ export function ModelPicker({ provider, chosen, reported, bare, onChange }: Prop
   return (
     <Picker
       name={t('Model')}
-      value={label ?? ''}
+      value={label}
       title={reported ? t('Used in the last turn: {model}', { model: modelName(reported) }) : t('Choose model')}
-      version={models}
+      version={older ? 'older' : models}
       onOpen={() => {
         setSearch('')
+        setOlder(false)
         if (failed) load()
       }}
       button={
@@ -76,27 +85,28 @@ export function ModelPicker({ provider, chosen, reported, bare, onChange }: Prop
       }
     >
       {(close) => {
-        const option = (value: string | undefined, title: string, description?: string) => (
+        const option = (value: string | undefined, title: string, description?: string, credits?: boolean) => (
           <Option
             key={value ?? DEFAULT}
-            checked={chosen === value}
+            checked={value === (chosen ?? current?.value)}
             title={title}
             description={description}
+            tag={credits ? t('Usage credits') : undefined}
             onPick={() => {
               onChange(value)
               close()
             }}
           />
         )
-        const rest = models?.filter(({ value }) => value !== DEFAULT) ?? []
         const words = search.toLowerCase().split(/\s+/).filter(Boolean)
         const found = rest.filter(({ value, label }) => {
           const text = `${label} ${value}`.toLowerCase()
           return words.every((word) => text.includes(word))
         })
         // A escolhida aparece mesmo que a lista seja cortada antes dela.
-        const shown = found.slice(0, MAX_SHOWN)
-        if (words.length === 0 && selected && chosen && !shown.includes(selected)) shown.unshift(selected)
+        const open = found.filter((model) => older || words.length > 0 || !model.older || model === current)
+        const shown = open.slice(0, MAX_SHOWN)
+        if (words.length === 0 && current && !shown.includes(current)) shown.unshift(current)
         return (
           <>
             {rest.length > SEARCH_FROM && (
@@ -117,8 +127,14 @@ export function ModelPicker({ provider, chosen, reported, bare, onChange }: Prop
                 }}
               />
             )}
-            {words.length === 0 && option(undefined, t('Default'), fallback?.description)}
-            {shown.map((model) => option(model.value, model.label, model.description))}
+            {words.length === 0 && (models || failed) && loose && option(undefined, fallback?.resolved ? modelName(fallback.resolved) : t('Default'), fallback?.description)}
+            {shown.map((model) => option(model.value, model.label, model.description, model.credits))}
+            {open.length < found.length && (
+              <button className="muted" role="menuitem" tabIndex={-1} onClick={() => setOlder(true)}>
+                {t('More models')}
+                <ChevronDown />
+              </button>
+            )}
             {found.length > MAX_SHOWN && <p>{t('{count} more. Search by name.', { count: found.length - MAX_SHOWN })}</p>}
             {words.length > 0 && found.length === 0 && <p>{t('No model with that name.')}</p>}
             {!models && !failed && <p>{t('Loading models…')}</p>}

@@ -251,7 +251,7 @@ export function modelOptions(provider: Provider, models: ModelOption[] | undefin
   return [
     { value: '', label: t('The {subject} default', { subject: AGENT[provider].subject }) },
     ...(chosen && !listed.some(({ value }) => value === chosen) ? [{ value: chosen, label: chosen }] : []),
-    ...listed.map(({ value, label, description }) => ({ value, label, description }))
+    ...listed.map(({ value, label, description, credits }) => ({ value, label, description, tag: credits ? t('Usage credits') : undefined }))
   ]
 }
 

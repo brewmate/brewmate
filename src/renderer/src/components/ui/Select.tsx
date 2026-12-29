@@ -8,6 +8,7 @@ export type SelectOption = {
   /** O texto do botão quando esta é a escolhida; sem ele, o `label`. */
   picked?: string
   description?: string
+  tag?: string
   icon?: ReactNode
   /** Opções seguidas com o mesmo grupo ficam sob um título. */
   group?: string
@@ -162,7 +163,7 @@ export function Select({ options, value, onChange, disabled, align = 'left', ...
           // O foco não sai do botão.
           onMouseDown={(event) => event.preventDefault()}
         >
-          {options.map(({ value: option, label, description, icon, group }, index) => (
+          {options.map(({ value: option, label, description, tag, icon, group }, index) => (
             <div key={option} role="presentation">
               {group && group !== options[index - 1]?.group && (
                 <div className="select-group" role="presentation">
@@ -183,6 +184,7 @@ export function Select({ options, value, onChange, disabled, align = 'left', ...
                   <span className="truncate">{label}</span>
                   {description && <small>{description}</small>}
                 </span>
+                {tag && <span className="tag">{tag}</span>}
                 {index === chosen && <Check />}
               </div>
             </div>
