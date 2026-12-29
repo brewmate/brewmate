@@ -20,6 +20,25 @@ async function pick(app, from, to) {
   await until(`${to} to be chosen`, () => app.run((label) => [...document.querySelectorAll('button')].some((button) => button.ariaLabel === label), `Agent: ${to}`))
 }
 
+/** Arrasta o cartão da tela, como a pessoa faria, e devolve se a coluna o aceitou. */
+const drag = (app, column) =>
+  app.run(async (column) => {
+    const dataTransfer = new DataTransfer()
+    const fire = (target, type) => target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }))
+    const frame = () => new Promise((resolve) => setTimeout(resolve, 100))
+    const card = document.querySelector('.board .card')
+    fire(card, 'dragstart')
+    await frame()
+    const cell = document.querySelector(`.board ul[aria-label$="${column}"]`).parentElement
+    const accepted = !fire(cell, 'dragover')
+    if (accepted) fire(cell, 'drop')
+    fire(card, 'dragend')
+    await frame()
+    return accepted
+  }, column)
+const cardIn = (app, column) =>
+  until(`the card in ${column}`, () => app.run((column) => Boolean(document.querySelector(`.board ul[aria-label$="${column}"] .card`)), column))
+
 // Cada caminho abre o próprio app, com os próprios dados; três por vez cabem numa máquina comum.
 describe('journeys', { concurrency: 3 }, () => {
   for (const { provider, name } of AGENTS) {
@@ -180,24 +199,6 @@ describe('journeys', { concurrency: 3 }, () => {
       // Sem uma coluna antes dela, fica na frente da outra.
       await window.ade.saveColumn({ name: 'Security', botId: zeca, mission: 'Look for flaws', after: '' })
     })
-    /** Arrasta o cartão da tela, como a pessoa faria, e devolve se a coluna o aceitou. */
-    const drag = (app, column) =>
-      app.run(async (column) => {
-        const dataTransfer = new DataTransfer()
-        const fire = (target, type) => target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }))
-        const frame = () => new Promise((resolve) => setTimeout(resolve, 100))
-        const card = document.querySelector('.board .card')
-        fire(card, 'dragstart')
-        await frame()
-        const cell = document.querySelector(`.board ul[aria-label$="${column}"]`).parentElement
-        const accepted = !fire(cell, 'dragover')
-        if (accepted) fire(cell, 'drop')
-        fire(card, 'dragend')
-        await frame()
-        return accepted
-      }, column)
-    const cardIn = (app, column) =>
-      until(`the card in ${column}`, () => app.run((column) => Boolean(document.querySelector(`.board ul[aria-label$="${column}"] .card`)), column))
     const free = (app) => until('the bot to answer', async () => (await app.threads()).every(({ status, asking }) => status === 'idle' && !asking))
     const asked = () => box.received().map(({ text }) => text.split('\n')[0])
 
@@ -238,6 +239,38 @@ describe('journeys', { concurrency: 3 }, () => {
     await app.sees('Look for flaws')
     await app.sees('Run the tests')
     assert.equal((await app.threads()).find((thread) => thread.id === id).columnId, undefined)
+  })
+
+  test('a task dropped in a column starts with its bot', async (t) => {
+    const box = sandbox(t)
+    const app = await openApp(t, box)
+    const bot = await app.run(async (cwd) => {
+      const id = await window.ade.saveBot({ name: 'Zeca', role: 'Checks the work', provider: 'claude', model: 'opus', mode: 'ask', schedules: [] })
+      await window.ade.saveColumn({ name: 'Security', botId: id, mission: 'Look for flaws' })
+      await window.ade.saveTask({ cwd, text: 'Review the login', provider: 'codex' })
+      return id
+    }, box.project)
+    await app.click('Board')
+    await cardIn(app, 'To do')
+
+    // Sem conseguir criar a thread, a tarefa continua no quadro.
+    renameSync(box.project, `${box.project}-away`)
+    await drag(app, 'Security')
+    await until('the error', () => app.run(() => Boolean(document.querySelector('dialog.question'))))
+    await app.run(() => document.querySelector('dialog.question button').click())
+    await cardIn(app, 'To do')
+    renameSync(`${box.project}-away`, box.project)
+
+    assert.equal(await drag(app, 'Security'), true)
+    await cardIn(app, 'Security')
+    const thread = await app.idle()
+    assert.equal(thread.botId, bot)
+    assert.equal(thread.title, 'Review the login')
+    // Uma chamada só, com a tarefa e a missão da coluna.
+    assert.equal(box.received().length, 1)
+    assert.match(box.received()[0].text, /Review the login\n\nLook for flaws/)
+    assert.deepEqual(JSON.parse(readFileSync(join(box.data, 'tasks.json'), 'utf8')), [])
+    await cardIn(app, 'Security')
   })
 
   test('keeps a scheduled task, runs it on time and only once', async (t) => {
