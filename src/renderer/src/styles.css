@@ -975,6 +975,7 @@ kbd { font: inherit; font-size: 11px; color: var(--muted); }
 /* Criar uma coluna fica à mão mesmo com o quadro rolado. */
 .board-heads > .icon { position: sticky; right: 0; background: var(--background); box-shadow: 16px 0 0 var(--background); }
 .board-heads .icon svg { width: 14px; height: 14px; }
+.column-project { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
 .board-count { color: var(--muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .column-dot, .label-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
 .column-dot[data-column='working'], .label-dot.feature { background: var(--chat); }

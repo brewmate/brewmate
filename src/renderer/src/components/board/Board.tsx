@@ -1,5 +1,5 @@
 import { ChevronRight, Pencil, Plus } from 'lucide-react'
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
+import { Fragment, memo, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { avatarOf } from '../../../../shared/avatar'
 import type { BoardColumn } from '../../../../shared/columns'
 import type { Task } from '../../../../shared/tasks'
@@ -27,7 +27,7 @@ type Props = {
   /** Os que aceitam tarefas novas. */
   projects: string[]
   tasks: Task[]
-  /** As criadas pela pessoa. */
+  /** As criadas pela pessoa, de todos os projetos. */
   columns: BoardColumn[]
   conversations: Summary[]
   bots: Bot[]
@@ -69,8 +69,8 @@ export const Board = memo(function Board(props: Props) {
   /** Projetos com todas as concluídas à mostra. */
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const [editing, setEditing] = useState<{ cwd: string; task?: Task }>()
-  /** `'new'` cria uma coluna; um id edita. */
-  const [editingColumn, setEditingColumn] = useState<string>()
+  /** Sem `id`, cria uma coluna no projeto. */
+  const [editingColumn, setEditingColumn] = useState<{ cwd: string; id?: string }>()
   const [dragged, setDragged] = useState<Dragged>()
   /** A ordem na tela, enquanto a guardada não é ela. */
   const [order, setOrder] = useState<string[]>()
@@ -196,13 +196,15 @@ export const Board = memo(function Board(props: Props) {
       />
     ))
 
-  const heads: { id: string; name: string; custom?: BoardColumn }[] = COLUMNS.map(([id, name]) => ({ id, name: t(name) }))
-  heads.splice(-1, 0, ...columns.map((custom) => ({ id: custom.id, name: custom.name, custom })))
+  const headsOf = (lane: Lane): { id: string; name: string; custom?: BoardColumn }[] => {
+    const heads = COLUMNS.map(([id, name]) => ({ id: id as string, name: t(name) }))
+    return heads.toSpliced(-1, 0, ...lane.columns.map((custom) => ({ id: custom.id, name: custom.name, custom })))
+  }
   const threadsIn = (lane: Lane, id: string): Summary[] =>
     id === 'working' || id === 'review' || id === 'done' ? lane[id] : (lane.custom[id] ?? [])
 
   const cells = (lane: Lane) =>
-    heads.map(({ id: column, name }) => {
+    headsOf(lane).map(({ id: column, name }) => {
       const { cwd } = lane
       const limit = expanded.has(cwd) ? Infinity : grouped ? DONE.grouped : DONE.alone
       const hidden = column === 'done' ? Math.max(0, lane.done.length - limit) : 0
@@ -236,14 +238,47 @@ export const Board = memo(function Board(props: Props) {
       )
     })
 
+  const columnCount = (lane: Lane) => ({ '--columns': COLUMNS.length + lane.columns.length }) as CSSProperties
+  const heads = (lane: Lane) => (
+    <div className="board-columns board-heads" style={columnCount(lane)}>
+      {headsOf(lane).map(({ id, name, custom }) => {
+        const bot = bots.find((other) => other.id === custom?.botId)
+        return (
+          <h2 key={id} title={custom && `${bot?.name ?? t('Deleted bot')}: ${custom.mission}`}>
+            {bot ? <BotAvatar avatar={avatarOf(bot)} /> : <span className="column-dot" data-column={custom ? 'broken' : id} />}
+            <span className="truncate">{name}</span>
+            <span className="board-count">{(id === 'todo' ? lane.todo : threadsIn(lane, id)).length}</span>
+            {custom && (
+              <button
+                className="icon push"
+                title={t('Edit column')}
+                aria-label={t('Edit column: {name}', { name })}
+                onClick={() => setEditingColumn({ cwd: lane.cwd, id })}
+              >
+                <Pencil />
+              </button>
+            )}
+          </h2>
+        )
+      })}
+      {projects.includes(lane.cwd) && (
+        <button className="icon" title={t('New column')} aria-label={t('New column')} onClick={() => setEditingColumn({ cwd: lane.cwd })}>
+          <Plus />
+        </button>
+      )}
+    </div>
+  )
+
   return (
-    <div ref={board} className={`board ${grouped ? 'grouped' : ''}`} style={{ '--columns': heads.length } as CSSProperties}>
+    <div ref={board} className={`board ${grouped ? 'grouped' : ''}`}>
       {editingColumn && (
         <ColumnDialog
-          key={editingColumn}
-          column={columns.find(({ id }) => id === editingColumn)}
-          columns={columns}
-          bots={bots}
+          key={editingColumn.id ?? editingColumn.cwd}
+          column={columns.find(({ id }) => id === editingColumn.id)}
+          cwd={editingColumn.cwd}
+          showProject={grouped}
+          columns={columns.filter(({ cwd }) => cwd === editingColumn.cwd)}
+          bots={bots.filter(({ cwd }) => !cwd || cwd === editingColumn.cwd)}
           onNewBot={onNewBot}
           onClose={() => setEditingColumn(undefined)}
         />
@@ -257,33 +292,12 @@ export const Board = memo(function Board(props: Props) {
           onClose={() => setEditing(undefined)}
         />
       )}
-      <div className="board-columns board-heads">
-        {heads.map(({ id, name, custom }) => {
-          const bot = bots.find((other) => other.id === custom?.botId)
-          return (
-            <h2 key={id} title={custom && `${bot?.name ?? t('Deleted bot')}: ${custom.mission}`}>
-              {bot ? <BotAvatar avatar={avatarOf(bot)} /> : <span className="column-dot" data-column={custom ? 'broken' : id} />}
-              <span className="truncate">{name}</span>
-              <span className="board-count">
-                {lanes.reduce((sum, lane) => sum + (id === 'todo' ? lane.todo : threadsIn(lane, id)).length, 0)}
-              </span>
-              {custom && (
-                <button className="icon push" title={t('Edit column')} aria-label={t('Edit column: {name}', { name })} onClick={() => setEditingColumn(id)}>
-                  <Pencil />
-                </button>
-              )}
-            </h2>
-          )
-        })}
-        <button className="icon" title={t('New column')} aria-label={t('New column')} onClick={() => setEditingColumn('new')}>
-          <Plus />
-        </button>
-      </div>
+      {!grouped && lanes.map((lane) => <Fragment key={lane.cwd}>{heads(lane)}</Fragment>)}
       {lanes.map((lane) => {
         const closed = grouped && collapsed.has(lane.cwd)
         const pending = lane.todo.length + lane.working.length + lane.review.length + Object.values(lane.custom).flat().length
         return (
-          <section key={lane.cwd} className="lane" aria-label={folderName(lane.cwd)}>
+          <section key={lane.cwd} className="lane" style={columnCount(lane)} aria-label={folderName(lane.cwd)}>
             {grouped && (
               <button className="lane-head" aria-expanded={!closed} title={lane.cwd} onClick={() => toggle(lane.cwd)}>
                 <ProjectBadge cwd={lane.cwd} />
@@ -292,6 +306,8 @@ export const Board = memo(function Board(props: Props) {
                 <ChevronRight />
               </button>
             )}
+            {/* Cada projeto tem as próprias colunas, então cada faixa tem os próprios títulos. */}
+            {!closed && grouped && heads(lane)}
             {!closed && <div className="board-columns">{cells(lane)}</div>}
           </section>
         )

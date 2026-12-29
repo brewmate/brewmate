@@ -2,21 +2,26 @@ import { useEffect, useRef, useState } from 'react'
 import { avatarOf } from '../../../../shared/avatar'
 import type { BoardColumn } from '../../../../shared/columns'
 import type { Bot } from '../../../../shared/types'
-import { errorMessage } from '../../lib/format'
+import { errorMessage, folderName } from '../../lib/format'
 import { BotAvatar } from '../bots/BotAvatar'
+import { ProjectBadge } from '../ProjectBadge'
 import { SelectRow } from '../settings/SettingsPage'
 import { t } from '../../../../shared/i18n'
 
 type Props = {
   /** Ausente ao criar uma coluna. */
   column?: BoardColumn
+  cwd: string
+  /** No quadro de todos, diz de qual projeto é a coluna. */
+  showProject: boolean
+  /** As deste projeto, como os bots. */
   columns: BoardColumn[]
   bots: Bot[]
   onNewBot: () => void
   onClose: () => void
 }
 
-export function ColumnDialog({ column, columns, bots, onNewBot, onClose }: Props) {
+export function ColumnDialog({ column, cwd, showProject, columns, bots, onNewBot, onClose }: Props) {
   const others = columns.filter(({ id }) => id !== column?.id)
   const [name, setName] = useState(column?.name ?? '')
   const [mission, setMission] = useState(column?.mission ?? '')
@@ -38,7 +43,7 @@ export function ColumnDialog({ column, columns, bots, onNewBot, onClose }: Props
     setSaving(true)
     setError(undefined)
     try {
-      await window.ade.saveColumn({ id: column?.id, name, mission, botId, after })
+      await window.ade.saveColumn({ id: column?.id, cwd, name, mission, botId, after })
       onClose()
     } catch (cause) {
       setError(errorMessage(cause))
@@ -69,6 +74,11 @@ export function ColumnDialog({ column, columns, bots, onNewBot, onClose }: Props
         <div className="bot-fields">
           <h2>{column ? t('Edit column') : t('New column')}</h2>
           <p className="muted">{t('Drop a card here and the bot starts. Its answer appears in the thread.')}</p>
+          {showProject && (
+            <p className="column-project">
+              <ProjectBadge cwd={cwd} /> {folderName(cwd)}
+            </p>
+          )}
           <label className="field">
             {t('Name')}
             <input ref={first} required maxLength={40} value={name} placeholder={t('E.g.: Security')} onChange={(event) => setName(event.target.value)} />
@@ -77,7 +87,7 @@ export function ColumnDialog({ column, columns, bots, onNewBot, onClose }: Props
             <div className="setting">
               <span className="setting-text">
                 Bot
-                <small>{t('You do not have any bots yet.')}</small>
+                <small>{t('No bot works in this project yet.')}</small>
               </span>
               <button
                 type="button"

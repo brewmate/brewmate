@@ -417,6 +417,7 @@ export class Conversations {
     if (meta.review || meta.asked) throw new Error(t('This thread is not on the board.'))
     const column = columns.find((other) => other.id === columnId)
     if (columnId !== undefined && !column) throw new Error(t('This column no longer exists.'))
+    if (column && column.cwd !== meta.cwd) throw new Error(t('This column belongs to another project.'))
     if (column && callsBot(columns, meta.columnId, column.id, meta.archived)) {
       this.send(id, column.mission, [], [{ kind: 'bot', id: column.botId }])
     }

@@ -208,6 +208,7 @@ async function removeTask(id: string): Promise<boolean> {
 async function createFromTask(task: Task, columnId?: string): Promise<string> {
   const column = columnId === undefined ? undefined : columns.get(columnId)
   const { cwd } = task
+  if (column && column.cwd !== cwd) throw new Error(t('This column belongs to another project.'))
   const botId = column?.botId ?? task.botId
   const text = column ? `${task.text}\n\n${column.mission}` : task.text
   const bot = botId ? bots.get(botId) : undefined
@@ -637,7 +638,8 @@ if (!app.requestSingleInstanceLock()) {
       onChange: (list) => sendEvent({ type: 'tasks', tasks: list })
     })
     columns = new Columns(join(data, 'columns.json'), {
-      knowsBot: (id) => bots.get(id) !== undefined,
+      knowsProject: (cwd) => projects.has(cwd),
+      bot: (id) => bots.get(id),
       onChange: (list) => sendEvent({ type: 'columns', columns: list })
     })
     routines = new Routines(join(data, 'routines.json'), {

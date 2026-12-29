@@ -37,15 +37,18 @@ export function columnOf(thread: Summary, columns: BoardColumn[]): string {
 /** Revisões e bots chamados com `@` já aparecem na thread de origem; sem projeto, não há quadro. */
 export const onBoard = ({ reviewOf, askedBy, cwd }: Summary): boolean => !reviewOf && !askedBy && !isBotFolder(cwd)
 
-export type Lane = { cwd: string; todo: Task[]; working: Summary[]; review: Summary[]; done: Summary[]; custom: Record<string, Summary[]> }
+/** `columns` são as criadas neste projeto. */
+export type Lane = { cwd: string; columns: BoardColumn[]; todo: Task[]; working: Summary[]; review: Summary[]; done: Summary[]; custom: Record<string, Summary[]> }
 
-export function laneOf(cwd: string, tasks: Task[], conversations: Summary[], columns: BoardColumn[]): Lane {
+export function laneOf(cwd: string, tasks: Task[], conversations: Summary[], allColumns: BoardColumn[]): Lane {
+  const columns = allColumns.filter((column) => column.cwd === cwd)
   const threads = newest(conversations.filter((thread) => thread.cwd === cwd && onBoard(thread)))
   const started = new Set(threads.map(({ taskId }) => taskId))
   const inColumn = (column: string) => threads.filter((thread) => columnOf(thread, columns) === column)
   const last = (list: Summary[], late: (thread: Summary) => boolean) => list.sort((a, b) => Number(late(a)) - Number(late(b)))
   return {
     cwd,
+    columns,
     // Entre a thread nascer e a tarefa sair da lista, as duas existem.
     todo: tasks.filter((task) => task.cwd === cwd && !started.has(task.id)),
     working: last(inColumn('working'), (thread) => !isStuck(thread)),
