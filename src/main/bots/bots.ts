@@ -4,12 +4,12 @@ import { join } from 'node:path'
 import { isAvatar } from '../../shared/avatar'
 import { isProvider, MODES, type Bot, type BotInput, type Schedule } from '../../shared/types'
 import { t } from '../../shared/i18n'
+import { readSchedule } from '../scheduledTasks/schedule'
 
 const MAX_NAME = 40
 const MAX_ROLE = 8000
 const MAX_MEMORY = 8000
 const MAX_SCHEDULES = 20
-const EVERY = ['hour', 'day', 'weekday', 'week']
 
 /** Cada bot é uma pasta com `bot.json` e a memória dele em `MEMORY.md`, ambos legíveis. */
 export class Bots {
@@ -70,34 +70,9 @@ export class Bots {
       throw new Error(t('There can be at most {max} scheduled tasks.', { max: MAX_SCHEDULES }))
     }
     const schedules = input.schedules.map((schedule): Schedule => {
-      const prompt = String(schedule.prompt ?? '').trim()
-      if (!prompt || prompt.length > MAX_ROLE) throw new Error(t('Write what each task should do.'))
-      const { every, time, day } = schedule
-      if (!EVERY.includes(every) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
-        throw new Error(t('Invalid time.'))
-      }
-      if (!Number.isInteger(day) || day < 0 || day > 6) throw new Error(t('Invalid day.'))
       const cwd = input.cwd ?? schedule.cwd
       if (cwd !== '') this.checkProject(cwd)
-      const old = previous?.schedules.find((other) => other.id === schedule.id)
-      const same =
-        old?.enabled &&
-        old.every === every &&
-        old.time === time &&
-        old.day === day &&
-        old.cwd === cwd
-      const next: Schedule = {
-        id: old?.id ?? randomUUID(),
-        prompt,
-        every,
-        time,
-        day,
-        cwd,
-        enabled: schedule.enabled === true,
-        since: same ? old.since : now
-      }
-      if (old?.lastId) next.lastId = old.lastId
-      return next
+      return readSchedule(schedule, cwd, previous?.schedules.find((other) => other.id === schedule.id), now)
     })
     const id = previous?.id ?? randomUUID()
     this.write({
