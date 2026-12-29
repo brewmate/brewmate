@@ -990,3 +990,5 @@ kbd { font: inherit; font-size: 11px; color: var(--muted); }
 .card-corner button.icon svg { width: 14px; height: 14px; }
 
 .task-dialog { width: min(520px, calc(100vw - 40px)); }
+
+.composer-drop { position: absolute; inset: -1px; z-index: 1; display: grid; place-items: center; border: 1.5px dashed var(--chat); border-radius: inherit; background: color-mix(in srgb, var(--chat) 12%, var(--card)); font-size: 13px; pointer-events: none; }

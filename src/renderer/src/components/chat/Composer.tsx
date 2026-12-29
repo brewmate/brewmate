@@ -8,7 +8,8 @@ import { ProjectBadge } from '../ProjectBadge'
 import { StopButton } from './StopButton'
 import { VoiceBar } from './VoiceBar'
 import { mention, tokenAt } from '../../lib/suggest'
-import { mentionsIn, targetKey, type Target } from '../../lib/targets'
+import { citation, mentionsIn, targetKey, type Target } from '../../lib/targets'
+import { useDraggedThread } from '../../lib/threadDrag'
 import { useSuggestions } from '../../hooks/useSuggestions'
 import { useVoice } from '../../hooks/useVoice'
 import { t } from '../../../../shared/i18n'
@@ -149,14 +150,27 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
     insert(suggestion.value, token.start, caret)
   }
 
+  /** Escreve onde está o cursor, separado do que vem antes. */
+  const insertHere = (value: string) => {
+    const at = input.current?.selectionStart ?? latest.current.text.length
+    insert((at > 0 && !/\s/.test(latest.current.text[at - 1]!) ? ' ' : '') + value, at, at)
+  }
+
+  const draggedId = useDraggedThread()
+  // Respondendo a um pedido, as citações não seguem com o texto.
+  const citable =
+    blocked || prompt || sending || dictating ? undefined : targets.find(({ ref }) => ref.kind === 'thread' && ref.id === draggedId)
+  const [citing, setCiting] = useState(false)
+  const cite = (target: Target) => {
+    setCiting(false)
+    setDraft({ picked: [...(latest.current.picked ?? []), target] })
+    insertHere(citation(target.name))
+  }
+
   const attach = async (list: File[]) => {
     const paths = list.filter((file) => !isImage(file)).map((file) => window.ade.pathOf(file))
     const mentions = paths.filter(Boolean).map(mention).join('')
-    if (mentions) {
-      const at = input.current?.selectionStart ?? latest.current.text.length
-      const space = at > 0 && !/\s/.test(latest.current.text[at - 1]!) ? ' ' : ''
-      insert(space + mentions, at, at)
-    }
+    if (mentions) insertHere(mentions)
     const pictures = list.filter(isImage)
     if (pictures.length === 0) return
     try {
@@ -215,13 +229,23 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
     <div
       className={dictating ? 'composer dictating' : 'composer'}
       onDragOver={(event) => {
+        if (citable) {
+          event.preventDefault()
+          event.dataTransfer.dropEffect = 'copy'
+          return setCiting(true)
+        }
         if (!blocked && event.dataTransfer.types.includes('Files')) event.preventDefault()
+      }}
+      onDragLeave={(event) => {
+        if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) setCiting(false)
       }}
       onDrop={(event) => {
         event.preventDefault()
+        if (citable) return cite(citable)
         if (!blocked) void attach([...event.dataTransfer.files])
       }}
     >
+      {citable && citing && <span className="composer-drop">{t('Mention in the message')}</span>}
       {token && (suggestions.length > 0 || note) && (
         <div className="suggestions">
           {note && <p>{note}</p>}
