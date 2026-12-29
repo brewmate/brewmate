@@ -79,7 +79,8 @@ Only the tasks in "To do" are stored. Starting one creates its thread and remove
 comes from the state of the thread (`lib/board.ts`): working, stopped or finished. The thread keeps the id of the task, so a
 crash between the two steps does not leave a duplicate, and its label.
 
-The person can also create columns, shown in every board between "To review" and "Done". Each one has a bot and a mission.
+The person can also create columns, between "To review" and "Done". Each one belongs to a project and has a bot and a
+mission, so in the board of all projects each project shows its own titles.
 Dropping a thread in it saves the column in the thread and calls the bot like a mention with `@` does
 (`Conversations.move`), so the answer appears in the thread. The bot is called only when the thread moves forward
 (`callsBot` in `src/shared/columns.ts`); if it cannot start, the thread does not move. The thread stays there until the
@@ -104,7 +105,7 @@ threads.
 | --- | --- |
 | `projects.json` | Trusted folders |
 | `tasks.json` | Tasks that have not started, in the order of the boards |
-| `columns.json` | Columns created by the person, in the order of the boards |
+| `columns.json` | Columns created by the person in each project, in the order of its board |
 | `routines.json` | Scheduled tasks without a bot |
 | `settings.json` | Preferences |
 | `gateways.json` | Encrypted API keys |
