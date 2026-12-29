@@ -50,6 +50,7 @@ session if it comes back and only receives what it missed.
 | `git/changes.ts`, `git/publish.ts` | Diffs, commits and pushes |
 | `pullRequest/pulls.ts` | Pull requests, read through the GitHub CLI |
 | `bots/bots.ts`, `scheduledTasks/scheduler.ts` | Bots, their memory and their schedules |
+| `scheduledTasks/routines.ts` | Scheduled tasks that do not belong to a bot |
 | `provider/gateways.ts` | Encrypted API keys |
 | `terminal/terminals.ts` | One shell per thread |
 | `voice/voice.ts` | Dictation: sends the microphone audio to `native/speech.swift`, which transcribes it with Apple's Speech framework |
@@ -66,6 +67,7 @@ from the main process. Components are grouped by the part of the app they belong
 | `diffs` | Changes, line comments, commit and push |
 | `board` | The board of a project, or of all of them |
 | `pullRequest` | Pull request list and page |
+| `routines` | Scheduled tasks |
 | `sidebar`, `settings`, `bots`, `terminal` | The parts with those names |
 | `ui` | Basic controls, such as `Select` and `Menu` |
 
@@ -96,6 +98,7 @@ threads.
 | --- | --- |
 | `projects.json` | Trusted folders |
 | `tasks.json` | Tasks that have not started, in the order of the boards |
+| `routines.json` | Scheduled tasks without a bot |
 | `settings.json` | Preferences |
 | `gateways.json` | Encrypted API keys |
 | `conversations/` | One JSON file per thread |

@@ -34,6 +34,7 @@ on Claude Code, so they need it installed too. There is no Brewmate account and 
 - **Pull requests.** Commit, push and open a pull request, and follow the ones that involve you.
 - **Bots.** Give an agent a role and a memory, call it with `@` in any thread, or put it on a schedule. Schedules run
   while the app is open.
+- **Scheduled tasks.** Ask an agent for something every hour, day or week, in the project you choose, while the app is open.
 - **Dictation.** Speak and watch the message take shape, with the microphone in use on screen. The transcription runs on
   your Mac (macOS 26 or later).
 - **English and Portuguese.** The interface follows your system language, or the one you choose in Settings.
