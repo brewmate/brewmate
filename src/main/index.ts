@@ -81,7 +81,7 @@ async function addProject(): Promise<string | null> {
   const trusted = await ask(window, {
     message: t('Do you trust "{folder}"?', { folder: basename(folder) }),
     detail:
-      t('Claude Code, Codex and Grok load settings from this folder, which can run commands (hooks) without asking for approval.'),
+      t('Claude Code, Codex, Grok and Devin load settings from this folder, which can run commands (hooks) without asking for approval.'),
     confirm: t('Trust and add')
   })
   if (!trusted) return null
