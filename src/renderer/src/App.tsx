@@ -106,7 +106,7 @@ export function App() {
   /** A última concluída, enquanto dá para desfazer. */
   const [concluded, setConcluded] = useState<Summary>()
   const [comments, setComments] = useState<LineComment[]>([])
-  const { projects, conversations, openId, inbox, pulls: reviewing, boards, scheduled, tasks, routines, open, bots, settings, gateways, version, update } = state
+  const { projects, conversations, openId, inbox, pulls: reviewing, boards, scheduled, tasks, routines, columns, open, bots, settings, gateways, version, update } = state
   const bot = bots.find(({ id }) => id === draftBot)
   const share = conversations.find(({ id }) => id === shareId)
   const chooseProvider = (provider: Provider) => {
@@ -426,8 +426,10 @@ export function App() {
   const boardProps = {
     projects,
     tasks,
+    columns,
     conversations,
     bots,
+    onNewBot: sidebarHandlers.onNewBot,
     unread: state.unread,
     provider: settings.provider,
     onOpen: sidebarHandlers.onOpen,

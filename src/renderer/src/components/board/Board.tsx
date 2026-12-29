@@ -1,17 +1,21 @@
-import { ChevronRight, Plus } from 'lucide-react'
-import { memo, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import { ChevronRight, Pencil, Plus } from 'lucide-react'
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
+import { avatarOf } from '../../../../shared/avatar'
+import type { BoardColumn } from '../../../../shared/columns'
 import type { Task } from '../../../../shared/tasks'
 import type { Bot, Provider, Summary } from '../../../../shared/types'
 import { useCardMotion } from '../../hooks/useCardMotion'
 import { useTotals } from '../../hooks/useTotals'
 import { useLanguage } from '../../i18n/useLanguage'
-import { COLUMNS, columnOf, laneOf, type Column, type Lane } from '../../lib/board'
+import { COLUMNS, columnOf, laneOf, type Lane } from '../../lib/board'
 import { errorMessage, folderName } from '../../lib/format'
 import { warn } from '../../lib/questions'
+import { BotAvatar } from '../bots/BotAvatar'
 import { ProjectBadge } from '../ProjectBadge'
 import { useNow } from '../sidebar/Sidebar'
 import type { ThreadActions } from '../sidebar/threadMenu'
 import { TaskCard, ThreadCard, type DragProps } from './Card'
+import { ColumnDialog } from './ColumnDialog'
 import { TaskDialog } from './TaskDialog'
 import { t } from '../../../../shared/i18n'
 
@@ -23,16 +27,19 @@ type Props = {
   /** Os que aceitam tarefas novas. */
   projects: string[]
   tasks: Task[]
+  /** As criadas pela pessoa. */
+  columns: BoardColumn[]
   conversations: Summary[]
   bots: Bot[]
   unread: ReadonlySet<string>
   /** O agente das Configurações. */
   provider: Provider
   onOpen: (id: string) => void
+  onNewBot: () => void
   actions: ThreadActions
 }
 
-type Dragged = { cwd: string; from: Column; task?: string; thread?: string }
+type Dragged = { cwd: string; from: string; task?: string; thread?: string }
 
 /** Só o arrasto de um cartão tem este tipo. */
 const DRAG_TYPE = 'application/x-brewmate-card'
@@ -42,30 +49,35 @@ const DONE = { alone: 20, grouped: 5 }
 /** As faixas recolhidas, lembradas enquanto o app está aberto. */
 let lastCollapsed: ReadonlySet<string> = new Set()
 
+const isFixed = (id: string): boolean => COLUMNS.some(([column]) => column === id)
+
 /** Onde dá para soltar: o resto das mudanças de coluna é o agente quem faz. */
-function accepts({ from, cwd }: Dragged, to: Column, lane: string): boolean {
-  if (cwd !== lane) return false
+function accepts({ from, cwd }: Dragged, to: string, lane: string): boolean {
+  if (cwd !== lane || (from === to && from !== 'todo')) return false
   if (from === 'todo') return to === 'todo' || to === 'working'
-  return from === 'done' ? to === 'review' : to === 'done'
+  if (!isFixed(to) || to === 'done') return true
+  return to === 'review' && (from === 'done' || !isFixed(from))
 }
 
 /** O quadro de um projeto ou, em faixas, o de todos. Com `memo`: enquanto um agente escreve, nada muda aqui. */
 export const Board = memo(function Board(props: Props) {
   useLanguage()
-  const { shown, grouped, projects, tasks, conversations, bots, unread, provider, onOpen, actions } = props
+  const { shown, grouped, projects, tasks, columns, conversations, bots, unread, provider, onOpen, onNewBot, actions } = props
   const now = useNow()
   const board = useRef<HTMLDivElement>(null)
   const [collapsed, setCollapsed] = useState(lastCollapsed)
   /** Projetos com todas as concluídas à mostra. */
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const [editing, setEditing] = useState<{ cwd: string; task?: Task }>()
+  /** `'new'` cria uma coluna; um id edita. */
+  const [editingColumn, setEditingColumn] = useState<string>()
   const [dragged, setDragged] = useState<Dragged>()
   /** A ordem na tela, enquanto a guardada não é ela. */
   const [order, setOrder] = useState<string[]>()
 
-  const lanes = useMemo(() => shown.map((cwd) => laneOf(cwd, tasks, conversations)), [shown, tasks, conversations])
+  const lanes = useMemo(() => shown.map((cwd) => laneOf(cwd, tasks, conversations, columns)), [shown, tasks, conversations, columns])
   const open = lanes.filter(({ cwd }) => !grouped || !collapsed.has(cwd))
-  const totalOf = useTotals(open.flatMap(({ review }) => review))
+  const totalOf = useTotals(open.flatMap(({ review, custom }) => [...review, ...Object.values(custom).flat()]))
   useCardMotion(board, dragged !== undefined)
 
   // Um cartão que muda de coluna durante o arrasto sai da página sem avisar que o arrasto acabou.
@@ -107,7 +119,7 @@ export const Board = memo(function Board(props: Props) {
     return next
   }
 
-  const drop = (event: DragEvent, column: Column) => {
+  const drop = (event: DragEvent, column: string) => {
     event.preventDefault()
     const { task, thread } = dragged!
     if (task && column === 'todo') {
@@ -116,7 +128,8 @@ export const Board = memo(function Board(props: Props) {
       setOrder(undefined)
       if (task) start(task)
       else if (column === 'done') actions.onConclude(thread!)
-      else actions.onReopen(thread!)
+      // Fora das criadas, a thread volta a seguir o próprio estado.
+      else void attempt(window.ade.moveThread(thread!, isFixed(column) ? undefined : column))
     }
     setDragged(undefined)
   }
@@ -176,14 +189,19 @@ export const Board = memo(function Board(props: Props) {
         now={now}
         unread={unread.has(thread.id)}
         total={thread.archived ? undefined : totalOf(thread)}
-        drag={dragOf(thread.id, { cwd: thread.cwd, from: columnOf(thread), thread: thread.id })}
+        drag={dragOf(thread.id, { cwd: thread.cwd, from: columnOf(thread, columns), thread: thread.id })}
         actions={actions}
         onOpen={() => onOpen(thread.id)}
       />
     ))
 
+  const heads: { id: string; name: string; custom?: BoardColumn }[] = COLUMNS.map(([id, name]) => ({ id, name: t(name) }))
+  heads.splice(-1, 0, ...columns.map((custom) => ({ id: custom.id, name: custom.name, custom })))
+  const threadsIn = (lane: Lane, id: string): Summary[] =>
+    id === 'working' || id === 'review' || id === 'done' ? lane[id] : (lane.custom[id] ?? [])
+
   const cells = (lane: Lane) =>
-    COLUMNS.map(([column, name]) => {
+    heads.map(({ id: column, name }) => {
       const { cwd } = lane
       const limit = expanded.has(cwd) ? Infinity : grouped ? DONE.grouped : DONE.alone
       const hidden = column === 'done' ? Math.max(0, lane.done.length - limit) : 0
@@ -200,8 +218,8 @@ export const Board = memo(function Board(props: Props) {
           }}
           onDrop={(event) => target && drop(event, column)}
         >
-          <ul aria-label={grouped ? `${folderName(cwd)}: ${t(name)}` : t(name)}>
-            {column === 'todo' ? taskCards(lane) : threadCards(column === 'done' ? lane.done.slice(0, limit) : lane[column])}
+          <ul aria-label={grouped ? `${folderName(cwd)}: ${name}` : name}>
+            {column === 'todo' ? taskCards(lane) : threadCards(column === 'done' ? lane.done.slice(0, limit) : threadsIn(lane, column))}
           </ul>
           {column === 'todo' && projects.includes(cwd) && (
             <button className="board-add" onClick={() => setEditing({ cwd })}>
@@ -218,7 +236,17 @@ export const Board = memo(function Board(props: Props) {
     })
 
   return (
-    <div ref={board} className={`board ${grouped ? 'grouped' : ''}`}>
+    <div ref={board} className={`board ${grouped ? 'grouped' : ''}`} style={{ '--columns': heads.length } as CSSProperties}>
+      {editingColumn && (
+        <ColumnDialog
+          key={editingColumn}
+          column={columns.find(({ id }) => id === editingColumn)}
+          columns={columns}
+          bots={bots}
+          onNewBot={onNewBot}
+          onClose={() => setEditingColumn(undefined)}
+        />
+      )}
       {editing && (
         <TaskDialog
           {...editing}
@@ -229,17 +257,30 @@ export const Board = memo(function Board(props: Props) {
         />
       )}
       <div className="board-columns board-heads">
-        {COLUMNS.map(([column, name]) => (
-          <h2 key={column}>
-            <span className="column-dot" data-column={column} />
-            {t(name)}
-            <span className="board-count">{lanes.reduce((sum, lane) => sum + lane[column].length, 0)}</span>
-          </h2>
-        ))}
+        {heads.map(({ id, name, custom }) => {
+          const bot = bots.find((other) => other.id === custom?.botId)
+          return (
+            <h2 key={id} title={custom && `${bot?.name ?? t('Deleted bot')}: ${custom.mission}`}>
+              {bot ? <BotAvatar avatar={avatarOf(bot)} /> : <span className="column-dot" data-column={custom ? 'broken' : id} />}
+              <span className="truncate">{name}</span>
+              <span className="board-count">
+                {lanes.reduce((sum, lane) => sum + (id === 'todo' ? lane.todo : threadsIn(lane, id)).length, 0)}
+              </span>
+              {custom && (
+                <button className="icon push" title={t('Edit column')} aria-label={t('Edit column: {name}', { name })} onClick={() => setEditingColumn(id)}>
+                  <Pencil />
+                </button>
+              )}
+            </h2>
+          )
+        })}
+        <button className="icon" title={t('New column')} aria-label={t('New column')} onClick={() => setEditingColumn('new')}>
+          <Plus />
+        </button>
       </div>
       {lanes.map((lane) => {
         const closed = grouped && collapsed.has(lane.cwd)
-        const pending = lane.todo.length + lane.working.length + lane.review.length
+        const pending = lane.todo.length + lane.working.length + lane.review.length + Object.values(lane.custom).flat().length
         return (
           <section key={lane.cwd} className="lane" aria-label={folderName(lane.cwd)}>
             {grouped && (

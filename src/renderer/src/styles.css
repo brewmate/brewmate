@@ -967,13 +967,19 @@ kbd { font: inherit; font-size: 11px; color: var(--muted); }
 
 /* As colunas rolam juntas: os títulos ficam no topo, e uma janela estreita rola para o lado. */
 .board { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; }
-.board-columns { display: grid; grid-template-columns: repeat(4, minmax(210px, 1fr)); gap: 10px; min-width: min-content; }
+.board-columns { display: grid; grid-template-columns: repeat(var(--columns), minmax(196px, 1fr)) 24px; gap: 10px; min-width: min-content; }
 .board-heads { position: sticky; top: 0; z-index: 2; margin-bottom: 4px; background: var(--background); }
 .board-heads h2 { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 13px; }
+.board-heads h2 .bot-avatar { flex: none; width: 16px; height: 16px; }
+.board-heads .icon { align-self: center; padding: 3px; }
+/* Criar uma coluna fica à mão mesmo com o quadro rolado. */
+.board-heads > .icon { position: sticky; right: 0; background: var(--background); box-shadow: 16px 0 0 var(--background); }
+.board-heads .icon svg { width: 14px; height: 14px; }
 .board-count { color: var(--muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .column-dot, .label-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
 .column-dot[data-column='working'], .label-dot.feature { background: var(--chat); }
 .column-dot[data-column='review'], .label-dot.performance { background: var(--attention); }
+.column-dot[data-column='broken'] { background: var(--error); }
 .column-dot[data-column='done'], .label-dot.security { background: var(--success); }
 .label-dot.bug { background: var(--error); }
 .label-dot.design { background: var(--info); }

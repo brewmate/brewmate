@@ -1,9 +1,11 @@
 import { isBotFolder } from '../../../shared/bot-files'
+import type { BoardColumn } from '../../../shared/columns'
 import type { Task, TaskLabel } from '../../../shared/tasks'
 import type { Summary } from '../../../shared/types'
 import type { Label } from '../../../shared/i18n'
 import { newest } from '../state/queue'
 
+/** As que seguem o estado da thread; as criadas pela pessoa ficam entre "Para revisar" e "Pronto". */
 export type Column = 'todo' | 'working' | 'review' | 'done'
 
 export const COLUMNS: [Column, Label][] = [
@@ -25,21 +27,22 @@ export const LABEL_NAME: Record<TaskLabel, Label> = {
 export const isStuck = ({ status, asking, failed }: Summary): boolean =>
   status === 'waiting' || asking === 'waiting' || (failed && status === 'idle' && !asking)
 
-/** A coluna sai do estado da thread, então o quadro nunca discorda dela. */
-export function columnOf(thread: Summary): Exclude<Column, 'todo'> {
+/** O id da coluna criada em que a pessoa pôs a thread. Sem uma, a coluna sai do estado, então o quadro nunca discorda dela. */
+export function columnOf(thread: Summary, columns: BoardColumn[]): string {
   if (thread.archived) return 'done'
+  if (columns.some(({ id }) => id === thread.columnId)) return thread.columnId!
   return thread.status !== 'idle' || thread.asking || thread.failed ? 'working' : 'review'
 }
 
 /** Revisões e bots chamados com `@` já aparecem na thread de origem; sem projeto, não há quadro. */
 export const onBoard = ({ reviewOf, askedBy, cwd }: Summary): boolean => !reviewOf && !askedBy && !isBotFolder(cwd)
 
-export type Lane = { cwd: string; todo: Task[]; working: Summary[]; review: Summary[]; done: Summary[] }
+export type Lane = { cwd: string; todo: Task[]; working: Summary[]; review: Summary[]; done: Summary[]; custom: Record<string, Summary[]> }
 
-export function laneOf(cwd: string, tasks: Task[], conversations: Summary[]): Lane {
+export function laneOf(cwd: string, tasks: Task[], conversations: Summary[], columns: BoardColumn[]): Lane {
   const threads = newest(conversations.filter((thread) => thread.cwd === cwd && onBoard(thread)))
   const started = new Set(threads.map(({ taskId }) => taskId))
-  const inColumn = (column: Column) => threads.filter((thread) => columnOf(thread) === column)
+  const inColumn = (column: string) => threads.filter((thread) => columnOf(thread, columns) === column)
   const last = (list: Summary[], late: (thread: Summary) => boolean) => list.sort((a, b) => Number(late(a)) - Number(late(b)))
   return {
     cwd,
@@ -47,7 +50,8 @@ export function laneOf(cwd: string, tasks: Task[], conversations: Summary[]): La
     todo: tasks.filter((task) => task.cwd === cwd && !started.has(task.id)),
     working: last(inColumn('working'), (thread) => !isStuck(thread)),
     review: last(inColumn('review'), ({ snoozedUntil }) => snoozedUntil !== undefined),
-    done: inColumn('done')
+    done: inColumn('done'),
+    custom: Object.fromEntries(columns.map(({ id }) => [id, inColumn(id)]))
   }
 }
 
