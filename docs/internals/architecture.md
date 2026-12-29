@@ -54,7 +54,7 @@ session if it comes back and only receives what it missed.
 | `provider/gateways.ts` | Encrypted API keys |
 | `terminal/terminals.ts` | One shell per thread |
 | `voice/voice.ts` | Dictation: sends the microphone audio to `native/speech.swift`, which transcribes it with Apple's Speech framework |
-| `workspace/` | Trusted projects, their files and the tasks of their boards |
+| `workspace/` | Trusted projects, their files, and the tasks and columns of the boards |
 
 ## Interface
 
@@ -79,6 +79,12 @@ Only the tasks in "To do" are stored. Starting one creates its thread and remove
 comes from the state of the thread (`lib/board.ts`): working, stopped or finished. The thread keeps the id of the task, so a
 crash between the two steps does not leave a duplicate, and its label.
 
+The person can also create columns, shown in every board between "To review" and "Done". Each one has a bot and a mission.
+Dropping a thread in it saves the column in the thread and calls the bot like a mention with `@` does
+(`Conversations.move`), so the answer appears in the thread. The bot is called only when the thread moves forward
+(`callsBot` in `src/shared/columns.ts`); if it cannot start, the thread does not move. The thread stays there until the
+person moves it.
+
 ## Languages
 
 Text is written in English in the code and goes through `t()` from `src/shared/i18n.ts`. `src/shared/pt.ts` maps each
@@ -98,6 +104,7 @@ threads.
 | --- | --- |
 | `projects.json` | Trusted folders |
 | `tasks.json` | Tasks that have not started, in the order of the boards |
+| `columns.json` | Columns created by the person, in the order of the boards |
 | `routines.json` | Scheduled tasks without a bot |
 | `settings.json` | Preferences |
 | `gateways.json` | Encrypted API keys |
