@@ -2,7 +2,7 @@
 import { isAbsolute, relative } from 'node:path'
 import type { Changes } from '../../shared/changes'
 import { editedFiles } from '../../shared/edits'
-import { PROVIDER_NAME, type ChatItem, type Provider } from '../../shared/types'
+import { engineOf, PROVIDER_NAME, type ChatItem, type Provider } from '../../shared/types'
 import { isAvailable } from '../provider/find-cli'
 import { t } from '../../shared/i18n'
 
@@ -11,7 +11,7 @@ const MAX_FILES = 60
 
 /** O outro agente; sem ele instalado e ligado, um novo do mesmo tipo, que não viu a thread. */
 export function reviewerFor(author: Provider): Provider {
-  const other = author === 'codex' || author === 'grok' ? 'claude' : 'codex'
+  const other = engineOf(author) === 'claude' ? 'codex' : 'claude'
   return isAvailable(other) ? other : author
 }
 
