@@ -167,6 +167,79 @@ describe('journeys', { concurrency: 3 }, () => {
     assert.deepEqual(saved(), ['Second task'])
   })
 
+  test('a thread dropped in a column calls its bot, and only on the way forward', async (t) => {
+    const box = sandbox(t)
+    const first = await openApp(t, box)
+    await first.say('Write the panel')
+    const { id } = await first.idle()
+    await first.run(async () => {
+      const bot = (name) => ({ name, role: 'Checks the work', provider: 'claude', model: 'opus', mode: 'ask', schedules: [] })
+      const zeca = await window.ade.saveBot(bot('Zeca'))
+      const ana = await window.ade.saveBot(bot('Ana'))
+      await window.ade.saveColumn({ name: 'Tests', botId: ana, mission: 'Run the tests' })
+      // Sem uma coluna antes dela, fica na frente da outra.
+      await window.ade.saveColumn({ name: 'Security', botId: zeca, mission: 'Look for flaws', after: '' })
+    })
+    /** Arrasta o cartão da tela, como a pessoa faria, e devolve se a coluna o aceitou. */
+    const drag = (app, column) =>
+      app.run(async (column) => {
+        const dataTransfer = new DataTransfer()
+        const fire = (target, type) => target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }))
+        const frame = () => new Promise((resolve) => setTimeout(resolve, 100))
+        const card = document.querySelector('.board .card')
+        fire(card, 'dragstart')
+        await frame()
+        const cell = document.querySelector(`.board ul[aria-label$="${column}"]`).parentElement
+        const accepted = !fire(cell, 'dragover')
+        if (accepted) fire(cell, 'drop')
+        fire(card, 'dragend')
+        await frame()
+        return accepted
+      }, column)
+    const cardIn = (app, column) =>
+      until(`the card in ${column}`, () => app.run((column) => Boolean(document.querySelector(`.board ul[aria-label$="${column}"] .card`)), column))
+    const free = (app) => until('the bot to answer', async () => (await app.threads()).every(({ status, asking }) => status === 'idle' && !asking))
+    const asked = () => box.received().map(({ text }) => text.split('\n')[0])
+
+    await first.click('Board')
+    await cardIn(first, 'To review')
+    assert.equal(await drag(first, 'Security'), true)
+    await cardIn(first, 'Security')
+    await until('the mission to arrive', () => asked().length === 2)
+    await free(first)
+    assert.deepEqual(asked(), ['Write the panel', 'Look for flaws'])
+    assert.match(box.received()[1].text, /Write the panel/)
+    // Só a pessoa tira o cartão de lá.
+    await cardIn(first, 'Security')
+    await first.close()
+
+    // Uma coluna de um bot que já não existe.
+    const file = join(box.data, 'columns.json')
+    writeFileSync(file, JSON.stringify([...JSON.parse(readFileSync(file, 'utf8')), { id: 'gone', name: 'Gone', botId: 'gone', mission: 'Nothing' }]))
+    const app = await openApp(t, box)
+    await app.click('Board')
+    await cardIn(app, 'Security')
+    // Sem o bot, o cartão fica onde estava.
+    await drag(app, 'Gone')
+    await until('the error', () => app.run(() => Boolean(document.querySelector('dialog.question'))))
+    await app.run(() => document.querySelector('dialog.question button').click())
+    await cardIn(app, 'Security')
+    assert.equal(await drag(app, 'Working'), false)
+    await drag(app, 'Tests')
+    await until('the second mission', () => asked().length === 3)
+    await free(app)
+    await drag(app, 'Security')
+    await cardIn(app, 'Security')
+    await drag(app, 'To review')
+    await cardIn(app, 'To review')
+    assert.deepEqual(asked(), ['Write the panel', 'Look for flaws', 'Run the tests'])
+
+    await app.openThread('Write the panel')
+    await app.sees('Look for flaws')
+    await app.sees('Run the tests')
+    assert.equal((await app.threads()).find((thread) => thread.id === id).columnId, undefined)
+  })
+
   test('keeps a scheduled task, runs it on time and only once', async (t) => {
     const box = sandbox(t)
     const saved = () => JSON.parse(readFileSync(join(box.data, 'routines.json'), 'utf8'))
