@@ -1,6 +1,5 @@
 import { useContext } from 'react'
 import { PatchInput } from './PatchInput'
-import { Prose } from './Prose'
 import { useDisplayPath, Workspace } from '../../state/workspace'
 import { t, type Label } from '../../../../shared/i18n'
 
@@ -143,7 +142,6 @@ export function ToolInput({ name, input }: { name: string; input: Input }) {
       </>
     )
   }
-  if (name === 'ExitPlanMode' && text(input.plan)) return <Prose text={text(input.plan)} />
   if (name === 'AskUserQuestion' && Array.isArray(input.questions)) {
     return (
       <Fields

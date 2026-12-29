@@ -2,7 +2,8 @@ import { ChevronDown, Ellipsis, ShieldQuestionMark } from 'lucide-react'
 import { useContext, useState } from 'react'
 import type { Prompt, PromptAnswer } from '../../../../shared/types'
 import { AGENT, ProviderContext } from '../../lib/agents'
-import { Prose } from './Prose'
+import { planOf } from '../../../../shared/documents'
+import { PlanCard } from '../documents/PlanCard'
 import { ToolInput } from './ToolInput'
 import { t, type Label } from '../../../../shared/i18n'
 
@@ -46,7 +47,7 @@ function Approval({ prompt, total, onAnswer }: Props<'approval'>) {
   const [more, setMore] = useState(false)
   const { subject } = AGENT[useContext(ProviderContext)]
   const action = ACTION[prompt.toolName]
-  const plan = prompt.toolName === 'ExitPlanMode' && prompt.input.plan
+  const plan = planOf(prompt.toolName, prompt.input)
   // Em edições a descrição é só o nome do arquivo, que já aparece no diff.
   const description = ['Edit', 'Write'].includes(prompt.toolName) ? undefined : prompt.description
   return (
@@ -66,8 +67,8 @@ function Approval({ prompt, total, onAnswer }: Props<'approval'>) {
           {description && <p>{description}</p>}
           {prompt.reason && <p className="reason">{prompt.reason}</p>}
           <div className={`prompt-body ${plan ? '' : 'panel'}`}>
-            {typeof plan === 'string' ? (
-              <Prose text={plan} />
+            {plan ? (
+              <PlanCard id={prompt.id} text={plan} />
             ) : (
               <ToolInput name={prompt.toolName} input={prompt.input} />
             )}

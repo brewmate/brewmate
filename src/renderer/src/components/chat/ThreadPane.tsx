@@ -55,7 +55,10 @@ export function ThreadPane(props: Props) {
   const { bots, showChanges } = app
   const { id, cwd, workdir } = summary
   const botWaiting = summary.asking === 'waiting'
-  const workspace = useMemo(() => ({ ...app, cwd: workdir, botWaiting }), [app, workdir, botWaiting])
+  const workspace = useMemo(
+    () => ({ ...app, cwd: workdir, botWaiting, showDocument: (document: string) => app.showDocument(document, id) }),
+    [app, id, workdir, botWaiting]
+  )
   // Uma revisão e a thread de um bot chamado dependem do agente com que começaram.
   const canSwitch = !summary.reviewOf && !summary.askedBy && !summary.worktree?.removed
   const guest = summary.askedBy !== undefined || summary.reviewOf !== undefined

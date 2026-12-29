@@ -1,7 +1,8 @@
-import { Columns2, Folder, GitBranch, MessageSquare, PanelLeft, PanelRight, SquarePen, SquareTerminal, TableOfContents, X } from 'lucide-react'
+import { Columns2, FileText, Folder, GitBranch, MessageSquare, PanelLeft, PanelRight, SquarePen, SquareTerminal, TableOfContents, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { avatarOf } from '../../shared/avatar'
 import { isBotFolder } from '../../shared/bot-files'
+import { documentsOf, isMarkdown, markdown, planOf, planPrompt } from '../../shared/documents'
 import { READ_ONLY_TOOLS } from '../../shared/edits'
 import { isGateway } from '../../shared/gateways'
 import { fitMode, MODES, type ConnectedGateways, type Conversation, type Mode, type Provider, type Settings, type Summary } from '../../shared/types'
@@ -15,6 +16,7 @@ import { allTargets, calledBot } from './lib/targets'
 import { CodeReview, RefreshPulls } from './components/pullRequest/CodeReview'
 import { groupOf, usePulls } from './lib/pulls'
 import { ChangesPanel } from './components/diffs/ChangesPanel'
+import { DocumentsPanel } from './components/documents/DocumentsPanel'
 import { formatComments, type LineComment } from './lib/comments'
 import { Composer } from './components/chat/Composer'
 import { errorMessage, IS_MAC, TERMINAL_KEY, folderName } from './lib/format'
@@ -38,7 +40,7 @@ import { needsYou, newest, nextInLine } from './state/queue'
 import { ThreadPane } from './components/chat/ThreadPane'
 import { ThreadDrop } from './components/chat/ThreadDrop'
 import { toCreate, useIsolation } from './components/chat/Worktree'
-import { Workspace } from './state/workspace'
+import { relativeTo, Workspace } from './state/workspace'
 import { locale, setLanguage, t } from '../../shared/i18n'
 import { LanguageContext } from './i18n/useLanguage'
 
@@ -60,7 +62,10 @@ export function App() {
   const [ready, setReady] = useState(false)
   const [sidebar, setSidebar] = useState(true)
   const [draftProject, setDraftProject] = useState<string | null>(null)
-  const [panel, setPanel] = useState(false)
+  /** O painel à direita: um de cada vez. */
+  const [panel, setPanel] = useState<'changes' | 'documents'>()
+  /** Sem escolha nesta thread, aparece o documento mais novo. */
+  const [chosenDocument, setChosenDocument] = useState<{ thread: string; id: string }>()
   /** `auto`: aparece quando há espaço. */
   const [details, setDetails] = useState<'auto' | 'open' | 'closed'>('auto')
   const detailsArea = useRef<HTMLDivElement>(null)
@@ -187,11 +192,38 @@ export function App() {
   const panes = [{ ...left!, changes: leftGit.changes }, ...(right ? [{ ...right, changes: rightGit.changes }] : [])].flatMap(
     ({ summary, ...rest }) => (summary ? [{ summary, ...rest }] : [])
   )
-  const showChanges = useCallback(() => setPanel(true), [])
+  const togglePanel = (name: 'changes' | 'documents') => setPanel((shown) => (shown === name ? undefined : name))
+  const showChanges = useCallback(() => setPanel('changes'), [])
+  const showDocument = useCallback((id: string, thread = openId) => {
+    if (thread) setChosenDocument({ thread, id })
+    setPanel('documents')
+  }, [openId])
+  const workdir = summary?.workdir
+  const documents = useMemo(
+    () => (open ? documentsOf(open.items, open.prompts, (path) => relativeTo(workdir, path)) : []),
+    [open, workdir]
+  )
+  const waitingPlan = planPrompt(open?.prompts ?? [])
+  const waitingText = waitingPlan?.kind === 'approval' ? planOf(waitingPlan.toolName, waitingPlan.input) : undefined
+  const waitingDocument = waitingText && documents.find((document) => document.kind === 'plan' && document.text === waitingText)
+  const chosenId = chosenDocument?.thread === openId ? chosenDocument?.id : undefined
+  const shownDocument =
+    // O pedido e a ferramenta que propuseram o mesmo plano têm ids diferentes.
+    (chosenId === waitingPlan?.id && waitingDocument) ||
+    documents.find(({ id }) => id === chosenId) ||
+    // Citado na conversa, mas não escrito por ela.
+    (chosenId && isMarkdown(chosenId) ? markdown(chosenId) : documents.at(-1))
+  useEffect(() => {
+    // Um plano à espera abre sozinho; fechado, só volta com outro.
+    if (!waitingPlan?.id) return
+    setChosenDocument(undefined)
+    setPanel('documents')
+  }, [waitingPlan?.id])
   const workspace = useMemo(
     () => ({
       cwd: summary?.workdir,
       showChanges,
+      showDocument,
       openThread: (id: string) => void openConversation(id),
       botWaiting: summary?.asking === 'waiting',
       bots,
@@ -199,7 +231,7 @@ export function App() {
       agents: settings.agents,
       configure: showProviders
     }),
-    [bots, gateways, settings.agents, showProviders, summary?.workdir, summary?.asking, showChanges, openConversation]
+    [bots, gateways, settings.agents, showProviders, summary?.workdir, summary?.asking, showChanges, showDocument, openConversation]
   )
   const { refresh } = git
   useEffect(() => {
@@ -324,7 +356,7 @@ export function App() {
       // No terminal, Escape e Ctrl são do shell.
       if (!event.metaKey && event.target instanceof Element && event.target.closest('.terminal-host')) return
       // O menu de modelos consome o próprio Escape antes de chegar aqui.
-      if (event.key === 'Escape') return latest.current.configuring ? setConfiguring(false) : setPanel(false)
+      if (event.key === 'Escape') return latest.current.configuring ? setConfiguring(false) : setPanel(undefined)
       if (!(event.metaKey || event.ctrlKey) || event.altKey) return
       if (event.shiftKey) {
         const key = event.key.toLowerCase()
@@ -349,7 +381,7 @@ export function App() {
       else if (event.key === 'e' && (event.metaKey || !IS_MAC)) dispatch({ type: 'boards' })
       else if (event.key === 'k' && (event.metaKey || !IS_MAC)) setPalette((shown) => !shown)
       // No macOS, Ctrl+D apaga texto; lá o atalho é só ⌘D.
-      else if (event.key === 'd' && (event.metaKey || !IS_MAC)) setPanel((shown) => !shown)
+      else if (event.key === 'd' && (event.metaKey || !IS_MAC)) togglePanel('changes')
       else return
       event.preventDefault()
     }
@@ -418,7 +450,8 @@ export function App() {
     },
     ...(summary
       ? [
-          { label: t('Changes in the folder'), shortcut: `${mod}D`, run: () => setPanel(!panel) },
+          { label: t('Changes in the folder'), shortcut: `${mod}D`, run: () => togglePanel('changes') },
+          { label: t('Plans and documents'), run: () => togglePanel('documents') },
           { label: 'Terminal', shortcut: `${mod}J`, run: () => toggleTerminal() }
         ]
       : [])
@@ -612,12 +645,23 @@ export function App() {
               >
                 <SquareTerminal />
               </button>
+              {(documents.length > 0 || panel === 'documents') && (
+                <button
+                  className="icon panel-toggle"
+                  title={t('Plans and documents')}
+                  aria-label={t('Plans and documents')}
+                  aria-pressed={panel === 'documents'}
+                  onClick={() => togglePanel('documents')}
+                >
+                  <FileText />
+                </button>
+              )}
               <button
                 className="icon panel-toggle"
                 title={t('Changes in the folder (⌘D)')}
                 aria-label={t('Changes in the folder')}
-                aria-pressed={panel}
-                onClick={() => setPanel(!panel)}
+                aria-pressed={panel === 'changes'}
+                onClick={() => togglePanel('changes')}
               >
                 <PanelRight />
               </button>
@@ -844,7 +888,22 @@ export function App() {
           </div>
         )}
       </main>
-      {panel && summary && !configuring && (
+      {panel === 'documents' && summary && !configuring && (
+        <DocumentsPanel
+          id={summary.id}
+          documents={shownDocument && !documents.includes(shownDocument) ? [shownDocument, ...documents] : documents}
+          shown={shownDocument}
+          version={git.version}
+          onChoose={(id) => setChosenDocument({ thread: summary.id, id })}
+          onAnswer={
+            waitingPlan && shownDocument === waitingDocument
+              ? (answer) => void window.ade.answer(summary.id, waitingPlan.id, answer)
+              : undefined
+          }
+          onClose={() => setPanel(undefined)}
+        />
+      )}
+      {panel === 'changes' && summary && !configuring && (
         <ChangesPanel
           id={summary.id}
           changes={git.changes}
@@ -860,7 +919,7 @@ export function App() {
             await window.ade.send(summary.id, formatComments(own))
             setComments((all) => all.filter((comment) => !own.includes(comment)))
           }}
-          onClose={() => setPanel(false)}
+          onClose={() => setPanel(undefined)}
         />
       )}
     </div>

@@ -4,6 +4,8 @@ import type { ChatItem } from '../../../../shared/types'
 import { avatarOf } from '../../../../shared/avatar'
 import { BotAvatar } from '../bots/BotAvatar'
 import { Matrix } from '../ui/Matrix'
+import { planOf } from '../../../../shared/documents'
+import { PlanCard } from '../documents/PlanCard'
 import { Prose } from './Prose'
 import { ToolInput, ToolSummary } from './ToolInput'
 import { splitRefs } from '../../lib/refs'
@@ -42,6 +44,7 @@ export const Item = memo(function Item({ item }: { item: ChatItem }) {
       return null
     case 'tool': {
       const label = TOOL_LABEL[item.name]?.[item.status]
+      const plan = planOf(item.name, item.input)
       return (
         <details className={`tool ${item.status} ${item.parentId ? 'nested' : ''}`}>
           <summary>
@@ -53,7 +56,7 @@ export const Item = memo(function Item({ item }: { item: ChatItem }) {
             <ChevronRight className="chevron" />
           </summary>
           <div className="panel">
-            <ToolInput name={item.name} input={item.input} />
+            {plan ? <PlanCard id={item.id} text={plan} /> : <ToolInput name={item.name} input={item.input} />}
             {item.result && <pre className="result">{item.result}</pre>}
           </div>
         </details>

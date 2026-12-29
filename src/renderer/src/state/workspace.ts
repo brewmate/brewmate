@@ -5,6 +5,8 @@ import type { Bot, ConnectedGateways, Settings } from '../../../shared/types'
 export const Workspace = createContext<{
   cwd?: string
   showChanges: () => void
+  /** Abre ao lado um plano, pelo id, ou um Markdown, pelo caminho; sem `thread`, o da thread ativa. */
+  showDocument: (id: string, thread?: string) => void
   openThread: (id: string) => void
   /** O bot chamado aqui espera uma resposta da pessoa. */
   botWaiting: boolean
@@ -15,6 +17,7 @@ export const Workspace = createContext<{
   configure: () => void
 }>({
   showChanges: () => {},
+  showDocument: () => {},
   openThread: () => {},
   botWaiting: false,
   bots: [],
