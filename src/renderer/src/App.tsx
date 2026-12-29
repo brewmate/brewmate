@@ -37,6 +37,7 @@ import { useChanges } from './hooks/useChanges'
 import { useHandlers } from './hooks/useHandlers'
 import { needsYou, newest, nextInLine } from './state/queue'
 import { ThreadPane } from './components/chat/ThreadPane'
+import { ThreadDrop } from './components/chat/ThreadDrop'
 import { toCreate, useIsolation } from './components/chat/Worktree'
 import { Workspace } from './state/workspace'
 import { locale, setLanguage, t } from '../../shared/i18n'
@@ -135,9 +136,9 @@ export function App() {
   /** As threads à vista: o que as outras escrevem não muda nada na tela. */
   const shown = useRef(new Set<string | null>())
   shown.current = new Set([openId, state.sideId])
-  const openConversation = useCallback(async (id: string, type: 'open' | 'split' = 'open') => {
+  const openConversation = useCallback(async (id: string, to: 'open' | 'split' | 'left' | 'right' = 'open') => {
     shown.current.add(id)
-    dispatch({ type, id })
+    dispatch(to === 'left' || to === 'right' ? { type: 'place', id, side: to } : { type: to, id })
     const conversation = await window.ade.load(id)
     if (conversation) dispatch({ type: 'loaded', conversation })
   }, [])
@@ -502,6 +503,7 @@ export function App() {
       />
       <main className={`${configuring ? 'configuring' : ''} ${summary && !beside && details !== 'closed' ? 'with-details' : ''}`}>
         {settings.background && (!beside || configuring) && (!(reviewing || boards || showsProjectBoard) || summary || configuring) && <Landscape place={summary || configuring ? 'quiet' : inbox && needsYou(conversations).length > 0 ? 'low' : undefined} />}
+        {!configuring && <ThreadDrop shown={panes.map(({ summary }) => summary.id)} onDrop={(id, side) => void openConversation(id, side)} />}
         <header className={`topbar ${sidebar ? '' : 'inset'}`}>
           {!sidebar && (
             <button className="icon show-sidebar" title={t('Show sidebar (⌘B)')} onClick={() => setSidebar(true)}>

@@ -31,6 +31,7 @@ import { Matrix } from '../ui/Matrix'
 import { Menu } from '../ui/Menu'
 import { ProjectBadge } from '../ProjectBadge'
 import { warn } from '../../lib/questions'
+import { startThreadDrag } from '../../lib/threadDrag'
 import { needsYou, newest, pinnedFirst } from '../../state/queue'
 import { runThreadMenu, threadMenu, type ThreadActions } from './threadMenu'
 import { locale, t } from '../../../../shared/i18n'
@@ -274,6 +275,8 @@ function Row({ summary, now, selected, beside, unread, bot, onOpen, actions }: R
       <button
         className="row-main"
         aria-current={selected || undefined}
+        draggable
+        onDragStart={(event) => startThreadDrag(event, id)}
         onClick={(event) => (event.metaKey || event.ctrlKey ? actions.onBeside(id) : onOpen())}
         onDoubleClick={() => setRenaming(true)}
         onKeyDown={(event) => event.key === 'F2' && setRenaming(true)}
