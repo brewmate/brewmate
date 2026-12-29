@@ -84,7 +84,7 @@ async function refExists(dir: string, ref: string): Promise<boolean> {
 
 type Repo = { root: string; prefix: string; head: string }
 
-async function findRepo(project: string): Promise<Repo | { reason: string }> {
+async function findRepo(project: string): Promise<Repo | { reason: string; noGit?: true }> {
   let root: string
   let prefix: string
   try {
@@ -94,7 +94,7 @@ async function findRepo(project: string): Promise<Repo | { reason: string }> {
   } catch (error) {
     const message = (error as Error).message
     if (/not a git repository|must be run in a work tree/i.test(message)) {
-      return { reason: t('This folder is not a Git repository.') }
+      return { reason: t('This folder is not a Git repository.'), noGit: true }
     }
     return { reason: message }
   }
@@ -112,7 +112,7 @@ async function findRepo(project: string): Promise<Repo | { reason: string }> {
 
 export async function isolation(project: string): Promise<Isolation> {
   const repo = await findRepo(project)
-  if ('reason' in repo) return { available: false, reason: repo.reason }
+  if ('reason' in repo) return { available: false, ...repo }
   const options = ['--porcelain=v1', '-z', '--untracked-files=all']
   const [status, refs] = await Promise.all([
     git(repo.root, '--no-optional-locks', 'status', ...options),

@@ -10,7 +10,8 @@ const MAX_SHOWN = 50
 /** Numa lista só: criar uma branch ou abrir uma que já existe, sempre numa worktree. */
 export function BranchPicker({ info, where, choose, load }: ReturnType<typeof useIsolation>) {
   const [search, setSearch] = useState('')
-  if (!info) return <div className="where" />
+  // Sem Git, só existe a própria pasta: não há o que escolher.
+  if (!info || (!info.available && info.noGit)) return <div className="where" />
   if (!info.available) {
     return (
       <div className="where">

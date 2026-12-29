@@ -149,7 +149,8 @@ export type Isolation =
       /** As outras branches locais, da mexida mais recentemente à mais antiga. */
       branches: { name: string; inUse: boolean }[]
     }
-  | { available: false; reason: string }
+  /** `noGit`: uma pasta comum, em que não há nada a resolver. */
+  | { available: false; reason: string; noGit?: true }
 
 /** `hour` usa só os minutos do horário; `week` usa também o dia da semana. */
 export type Frequency = 'hour' | 'day' | 'weekday' | 'week'
