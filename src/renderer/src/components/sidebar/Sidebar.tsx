@@ -128,10 +128,11 @@ export const Sidebar = memo(function Sidebar(props: Props) {
         <button className="icon push" title={t('Add project')} onClick={props.onAddProject}>
           <FolderPlus />
         </button>
-        <button className="icon" title={t('New thread (⌘N)')} onClick={props.onNew}>
-          <SquarePen />
-        </button>
       </div>
+      <button className="project-row sidebar-link" title={t('New thread (⌘N)')} onClick={props.onNew}>
+        <SquarePen />
+        <span className="truncate">{t('New thread')}</span>
+      </button>
       <label className="search">
         <Search />
         <input

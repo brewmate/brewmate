@@ -133,6 +133,8 @@ button.icon.push { margin-left: auto; }
 .share-branch { display: inline-flex; align-items: center; gap: 6px; max-width: 45%; color: var(--foreground); }
 .project-row { width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 10px; color: color-mix(in srgb, var(--foreground) 86%, transparent); border: 0; border-radius: 9px; font-size: 13px; text-align: left; }
 .project-row[aria-current] { background: var(--selected); }
+.sidebar-link { flex: none; width: auto; margin: 0 8px 6px; padding-block: 6px; }
+.sidebar-link svg { flex: none; width: 15px; height: 15px; color: var(--muted); }
 .row-actions { position: absolute; right: 6px; top: 5px; display: flex; opacity: 0; pointer-events: none; border-radius: 7px; background: var(--sidebar); }
 .row.selected .row-actions { background: var(--selected); }
 .row:hover .row-actions, .row-actions:focus-within { opacity: 1; pointer-events: auto; }
