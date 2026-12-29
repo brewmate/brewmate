@@ -591,9 +591,9 @@ button:is(.icon, .round):active:not(:disabled) { scale: 0.95; }
 }
 
 .bots { flex: none; display: flex; flex-direction: column; max-height: 32%; overflow-y: auto; padding: 0 8px; }
-.bots .group { display: flex; align-items: center; justify-content: space-between; }
-.bots .group button { padding: 2px; }
-.bots .group svg { width: 14px; height: 14px; }
+:is(.bots, .projects) .group { display: flex; align-items: center; }
+:is(.bots, .projects) .group button { margin-left: auto; padding: 2px; }
+:is(.bots, .projects) .group svg { width: 14px; height: 14px; }
 /* Cada cor vai de um tom ao outro, de cima para baixo, e a borda clareia mais. */
 .bot-avatar { --eye: #fff; --rim: light-dark(color-mix(in srgb, var(--ink-low) 80%, #fff), color-mix(in srgb, var(--ink-low) 40%, #fff)); flex: none; width: 20px; height: 20px; overflow: visible; }
 .ink-papel { --ink: light-dark(#d9d3f5, #d5d3fb); --ink-low: light-dark(#b9e3ea, #cdf6f2); }

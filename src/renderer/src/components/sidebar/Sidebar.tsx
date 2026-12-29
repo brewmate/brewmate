@@ -163,11 +163,15 @@ export const Sidebar = memo(function Sidebar(props: Props) {
             {threads.map(row)}
           </section>
         ))}
-        {projects.length > 0 && (
+        {/* Sem projetos o título fica, com o botão que adiciona o primeiro. */}
+        {(projects.length > 0 || !term) && (
           <section className="projects" aria-label={t('Projects')}>
             <h2 className="group">
               {t('Projects')}
-              <span>{projects.length}</span>
+              {projects.length > 0 && <span>{projects.length}</span>}
+              <button className="icon" title={t('Add project')} onClick={props.onAddProject}>
+                <Plus />
+              </button>
             </h2>
             {projects.map((cwd) => (
               <button
