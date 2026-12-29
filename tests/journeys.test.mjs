@@ -1,6 +1,6 @@
 // Os caminhos que não podem quebrar, no app de verdade. Ver `docs/internals/testing.md`.
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, test } from 'node:test'
 import { openApp, sandbox, until, useSavedData } from './app.mjs'
@@ -191,14 +191,14 @@ describe('journeys', { concurrency: 3 }, () => {
     const first = await openApp(t, box)
     await first.say('Write the panel')
     const { id } = await first.idle()
-    await first.run(async () => {
+    await first.run(async (cwd) => {
       const bot = (name) => ({ name, role: 'Checks the work', provider: 'claude', model: 'opus', mode: 'ask', schedules: [] })
       const zeca = await window.ade.saveBot(bot('Zeca'))
       const ana = await window.ade.saveBot(bot('Ana'))
-      await window.ade.saveColumn({ name: 'Tests', botId: ana, mission: 'Run the tests' })
+      await window.ade.saveColumn({ cwd, name: 'Tests', botId: ana, mission: 'Run the tests' })
       // Sem uma coluna antes dela, fica na frente da outra.
-      await window.ade.saveColumn({ name: 'Security', botId: zeca, mission: 'Look for flaws', after: '' })
-    })
+      await window.ade.saveColumn({ cwd, name: 'Security', botId: zeca, mission: 'Look for flaws', after: '' })
+    }, box.project)
     const free = (app) => until('the bot to answer', async () => (await app.threads()).every(({ status, asking }) => status === 'idle' && !asking))
     const asked = () => box.received().map(({ text }) => text.split('\n')[0])
 
@@ -216,7 +216,7 @@ describe('journeys', { concurrency: 3 }, () => {
 
     // Uma coluna de um bot que já não existe.
     const file = join(box.data, 'columns.json')
-    writeFileSync(file, JSON.stringify([...JSON.parse(readFileSync(file, 'utf8')), { id: 'gone', name: 'Gone', botId: 'gone', mission: 'Nothing' }]))
+    writeFileSync(file, JSON.stringify([...JSON.parse(readFileSync(file, 'utf8')), { id: 'gone', cwd: box.project, name: 'Gone', botId: 'gone', mission: 'Nothing' }]))
     const app = await openApp(t, box)
     await app.click('Board')
     await cardIn(app, 'Security')
@@ -246,7 +246,7 @@ describe('journeys', { concurrency: 3 }, () => {
     const app = await openApp(t, box)
     const bot = await app.run(async (cwd) => {
       const id = await window.ade.saveBot({ name: 'Zeca', role: 'Checks the work', provider: 'claude', model: 'opus', mode: 'ask', schedules: [] })
-      await window.ade.saveColumn({ name: 'Security', botId: id, mission: 'Look for flaws' })
+      await window.ade.saveColumn({ cwd, name: 'Security', botId: id, mission: 'Look for flaws' })
       await window.ade.saveTask({ cwd, text: 'Review the login', provider: 'codex' })
       return id
     }, box.project)
@@ -271,6 +271,50 @@ describe('journeys', { concurrency: 3 }, () => {
     assert.match(box.received()[0].text, /Review the login\n\nLook for flaws/)
     assert.deepEqual(JSON.parse(readFileSync(join(box.data, 'tasks.json'), 'utf8')), [])
     await cardIn(app, 'Security')
+  })
+
+  test('each project has its own columns', async (t) => {
+    const box = sandbox(t)
+    const other = join(box.dir, 'other')
+    mkdirSync(other)
+    writeFileSync(join(box.data, 'projects.json'), JSON.stringify([box.project, other]))
+    const app = await openApp(t, box)
+    const { task, mine, theirs, ana } = await app.run(async ([cwd, other]) => {
+      const bot = (name, cwd) => window.ade.saveBot({ name, cwd, role: 'Checks the work', provider: 'claude', model: 'opus', mode: 'ask', schedules: [] })
+      const zeca = await bot('Zeca')
+      const mine = await window.ade.saveColumn({ cwd, name: 'Security', botId: zeca, mission: 'Look for flaws' })
+      const theirs = await window.ade.saveColumn({ cwd: other, name: 'Texts', botId: zeca, mission: 'Fix the texts' })
+      return { task: await window.ade.saveTask({ cwd, text: 'Review the login' }), mine, theirs, ana: await bot('Ana', other) }
+    }, [box.project, other])
+    const fails = (code, arg) => app.run(`() => (${code})(${JSON.stringify(arg)}).then(() => undefined, (error) => error.message)`)
+
+    await app.click('Board')
+    const titles = () =>
+      app.run(() => Object.fromEntries([...document.querySelectorAll('.lane')].map((lane) => [lane.ariaLabel, [...lane.querySelectorAll('h2 .truncate')].map(({ textContent }) => textContent)])))
+    await until('both boards', async () => Object.keys(await titles()).length === 2)
+    assert.deepEqual(await titles(), {
+      project: ['To do', 'Working', 'To review', 'Security', 'Done'],
+      other: ['To do', 'Working', 'To review', 'Texts', 'Done']
+    })
+
+    // Nem por fora da tela um cartão vai para a coluna de outro projeto, e a tarefa continua no quadro.
+    assert.match(await fails('({ task, theirs }) => window.ade.startTask(task, theirs)', { task, theirs }), /another project/)
+    assert.equal((await app.threads()).length, 0)
+    assert.match(await fails('(input) => window.ade.saveColumn(input)', { cwd: box.project, name: 'Tests', botId: ana, mission: 'Run' }), /another project/)
+
+    // Editar uma não mexe na do outro.
+    await app.run(async (id) => {
+      const { columns } = await window.ade.getState()
+      await window.ade.saveColumn({ ...columns.find((column) => column.id === id), name: 'Safety', mission: 'Only the serious ones' })
+    }, mine)
+    await until('the new name', async () => (await titles()).project.includes('Safety'))
+    assert.deepEqual((await titles()).other, ['To do', 'Working', 'To review', 'Texts', 'Done'])
+
+    assert.equal(await drag(app, 'project: Safety'), true)
+    await cardIn(app, 'project: Safety')
+    const thread = await app.idle()
+    assert.match(box.received()[0].text, /Only the serious ones/)
+    assert.match(await fails('({ id, theirs }) => window.ade.moveThread(id, theirs)', { id: thread.id, theirs }), /another project/)
   })
 
   test('keeps a scheduled task, runs it on time and only once', async (t) => {
