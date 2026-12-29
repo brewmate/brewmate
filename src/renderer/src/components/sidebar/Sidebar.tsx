@@ -336,7 +336,7 @@ function Row({ summary, now, selected, beside, unread, bot, onOpen, actions }: R
 }
 
 /** O nome vira uma caixa de texto: Enter ou clicar fora grava, Escape desiste. */
-function Rename({ summary, onDone }: { summary: Summary; onDone: () => void }) {
+export function Rename({ summary, onDone }: { summary: Summary; onDone: () => void }) {
   const [title, setTitle] = useState(summary.title)
   const cancelled = useRef(false)
   return (
@@ -379,7 +379,7 @@ export function rowState({ status, failed, asking }: Summary, unread: boolean): 
   return unread ? ['done', t('Finished|status')] : ['']
 }
 
-const returnTime = (until: number): string =>
+export const returnTime = (until: number): string =>
   new Date(until).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })
 
 export function useNow(): number {
