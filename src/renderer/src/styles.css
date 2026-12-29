@@ -992,3 +992,10 @@ kbd { font: inherit; font-size: 11px; color: var(--muted); }
 .task-dialog { width: min(520px, calc(100vw - 40px)); }
 
 .composer-drop { position: absolute; inset: -1px; z-index: 1; display: grid; place-items: center; border: 1.5px dashed var(--chat); border-radius: inherit; background: color-mix(in srgb, var(--chat) 12%, var(--card)); font-size: 13px; pointer-events: none; }
+
+/* Onde a thread arrastada vai cair. */
+.thread-drop { position: absolute; inset: 46px 6px 6px; z-index: 5; display: none; place-items: center; border: 1.5px dashed var(--chat); border-radius: 10px; background: color-mix(in srgb, var(--chat) 10%, transparent); pointer-events: none; }
+.thread-drop:is(.left, .right, .all) { display: grid; }
+.thread-drop.left { right: calc(50% + 3px); }
+.thread-drop.right { left: calc(50% + 3px); }
+.thread-drop > span { padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font-size: 13px; }
