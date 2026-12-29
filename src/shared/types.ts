@@ -174,6 +174,11 @@ export type Schedule = {
   error?: string
 }
 
+/** Uma tarefa agendada sem bot, com as próprias escolhas de agente. */
+export type Routine = Schedule & { provider: Provider; model?: string; mode: Mode }
+
+export type RoutineInput = Omit<Routine, 'id' | 'since' | 'lastId' | 'error'> & { id?: string }
+
 /** Um agente fixo, com função e memória próprias. */
 export type Bot = {
   id: string
@@ -315,6 +320,7 @@ export type AppEvent =
   | { type: 'removed'; id: string }
   | { type: 'bots'; bots: Bot[] }
   | { type: 'tasks'; tasks: Task[] }
+  | { type: 'routines'; routines: Routine[] }
   | { type: 'settings'; settings: Settings }
   | { type: 'gateways'; gateways: ConnectedGateways }
   | { type: 'update'; update: Update }
@@ -326,6 +332,7 @@ export type AppState = {
   projects: string[]
   conversations: Summary[]
   tasks: Task[]
+  routines: Routine[]
   bots: Bot[]
   settings: Settings
   gateways: ConnectedGateways
@@ -461,6 +468,12 @@ export type AdeApi = {
   reorderTasks(ids: string[]): Promise<void>
   /** Abre a thread que faz a tarefa, tira a tarefa do quadro e devolve o id da thread. */
   startTask(id: string): Promise<string>
+  /** Cria uma tarefa agendada ou grava a mudança de uma. */
+  saveRoutine(input: RoutineInput): Promise<string>
+  /** Pede confirmação; devolve `false` se a pessoa desistir. */
+  removeRoutine(id: string): Promise<boolean>
+  /** Roda agora, fora do horário, e devolve o id da thread. */
+  runRoutine(id: string): Promise<string>
   /** Abre o arquivo de memória no editor padrão. */
   openMemory(id: string): Promise<void>
   /** Os idiomas do ditado e o mais provável; nenhum quando este computador não transcreve. */

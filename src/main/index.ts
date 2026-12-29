@@ -27,6 +27,9 @@ import {
   type Place,
   type PromptAnswer,
   type Provider,
+  type Routine,
+  type RoutineInput,
+  type Schedule,
   type Settings,
   type Update
 } from '../shared/types'
@@ -43,7 +46,8 @@ import { taskTitle, type Task, type TaskInput } from '../shared/tasks'
 import { Bots } from './bots/bots'
 import { Gateways } from './provider/gateways'
 import { fetchPullBranch, listPulls, projectOf, pullContext, readPull } from './pullRequest/pulls'
-import { startScheduler } from './scheduledTasks/scheduler'
+import { Routines } from './scheduledTasks/routines'
+import { runScheduled, startScheduler, type Scheduled } from './scheduledTasks/scheduler'
 import { SettingsStore } from './settings'
 import { watchUpdates } from './updates'
 import { Terminals } from './terminal/terminals'
@@ -65,6 +69,7 @@ let projects: Projects
 let conversations: Conversations
 let bots: Bots
 let tasks: Tasks
+let routines: Routines
 let settings: SettingsStore
 let gateways: Gateways
 let terminals: Terminals
@@ -136,6 +141,41 @@ async function runSchedule(bot: Bot, { cwd, prompt }: Bot['schedules'][number]):
   if (!projects.has(cwd)) throw new Error(t('The project of this task is no longer in the app.'))
   const isolate = (await isolation(cwd)).available
   return conversations.create({ cwd, provider, model, mode, isolate, text: prompt, botId: bot.id })
+}
+
+async function runRoutine({ cwd, prompt, provider, model, mode }: Routine): Promise<string> {
+  // Sem a pasta, a thread nasceria com erro e a tarefa pareceria ter rodado.
+  if (!projects.has(cwd) || !existsSync(cwd)) throw new Error(t('The project of this task is no longer in the app.'))
+  const isolate = (await isolation(cwd)).available
+  return conversations.create({ cwd, provider, model, mode, isolate, text: prompt })
+}
+
+const scheduledRoutine = (routine: Routine): Scheduled => ({
+  schedule: routine,
+  start: () => runRoutine(routine),
+  update: (change) => routines.update(routine.id, change)
+})
+
+const scheduled = (): Scheduled[] => [
+  ...bots.list().flatMap((bot) =>
+    bot.schedules.map((schedule) => ({
+      schedule,
+      start: () => runSchedule(bot, schedule),
+      update: (change: Partial<Schedule>) => bots.updateSchedule(bot.id, schedule.id, change)
+    }))
+  ),
+  ...routines.list().map(scheduledRoutine)
+]
+
+async function removeRoutine(id: string): Promise<boolean> {
+  const confirmed = await ask(window, {
+    message: t('Delete the task "{title}"?', { title: taskTitle({ text: routines.get(id).prompt }) }),
+    detail: t('It no longer runs. The threads it opened stay.'),
+    confirm: t('Delete'),
+    danger: true
+  })
+  if (confirmed) routines.remove(id)
+  return confirmed
 }
 
 async function removeTask(id: string): Promise<boolean> {
@@ -309,6 +349,7 @@ function registerIpc(): void {
     projects: projects.list(),
     conversations: conversations.list(),
     tasks: tasks.list(),
+    routines: routines.list(),
     bots: bots.list(),
     settings: settings.get(),
     gateways: gateways.list(),
@@ -357,6 +398,12 @@ function registerIpc(): void {
     if (Array.isArray(ids)) tasks.reorder(ids.map(String))
   })
   ipcMain.handle('startTask', (_event, id: string) => tasks.start(id, createFromTask))
+  ipcMain.handle('saveRoutine', (_event, input: RoutineInput) => {
+    checkModel(input.model)
+    return routines.save(input)
+  })
+  ipcMain.handle('removeRoutine', (_event, id: string) => removeRoutine(id))
+  ipcMain.handle('runRoutine', (_event, id: string) => runScheduled(scheduledRoutine(routines.get(id))))
   ipcMain.handle('openMemory', async (_event, id: string) => {
     const failed = await shell.openPath(bots.memoryFile(id))
     if (failed) throw new Error(failed)
@@ -567,6 +614,10 @@ if (!app.requestSingleInstanceLock()) {
       bot: (id) => bots.get(id),
       onChange: (list) => sendEvent({ type: 'tasks', tasks: list })
     })
+    routines = new Routines(join(data, 'routines.json'), {
+      knowsProject: (cwd) => projects.has(cwd),
+      onChange: (list) => sendEvent({ type: 'routines', routines: list })
+    })
     terminals = new Terminals((event) => {
       if (window && !window.isDestroyed()) window.webContents.send('terminal', event)
     })
@@ -577,12 +628,7 @@ if (!app.requestSingleInstanceLock()) {
     app.on('will-quit', () => voice.cancel())
     registerIpc()
     createWindow()
-    const stopScheduler = startScheduler({
-      bots: () => bots.list(),
-      busy: (id) => conversations.isBusy(id),
-      start: runSchedule,
-      update: (botId, scheduleId, change) => bots.updateSchedule(botId, scheduleId, change)
-    })
+    const stopScheduler = startScheduler(scheduled, (id) => conversations.isBusy(id))
     app.on('will-quit', stopScheduler)
     // Rodando do código, quem atualiza é o Git.
     if (app.isPackaged) {

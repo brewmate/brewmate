@@ -1,4 +1,4 @@
-import type { Bot, Schedule } from '../../shared/types'
+import type { Schedule } from '../../shared/types'
 
 /** Um horário perdido há mais que isto, com o app fechado, não roda mais. */
 const GRACE_MS = 60 * 60 * 1000
@@ -23,35 +23,41 @@ export function latestSlot({ every, time, day }: Schedule, now: number): number 
   return slot.getTime()
 }
 
-type Deps = {
-  bots: () => Bot[]
-  /** Se a thread anterior ainda está em andamento. */
-  busy: (conversationId: string) => boolean
-  start: (bot: Bot, schedule: Schedule) => Promise<string>
-  update: (botId: string, scheduleId: string, change: Partial<Schedule>) => void
+/** Uma tarefa agendada, de um bot ou avulsa. */
+export type Scheduled = {
+  schedule: Schedule
+  /** Abre a thread que faz a tarefa e devolve o id dela. */
+  start: () => Promise<string>
+  update: (change: Partial<Schedule>) => void
 }
 
-/** Roda as tarefas no horário, só enquanto o app está aberto. */
-export function startScheduler(deps: Deps): () => void {
+/** Começa a tarefa e guarda a thread aberta ou por que ela não abriu. */
+export async function runScheduled({ start, update }: Scheduled): Promise<string> {
+  try {
+    const lastId = await start()
+    update({ lastId, error: undefined })
+    return lastId
+  } catch (error) {
+    update({ error: (error instanceof Error ? error.message : String(error)).slice(0, 500) })
+    throw error
+  }
+}
+
+/** Roda as tarefas no horário, só enquanto o app está aberto. `busy` diz se a thread anterior ainda está em andamento. */
+export function startScheduler(list: () => Scheduled[], busy: (conversationId: string) => boolean): () => void {
   const tick = (): void => {
     const now = Date.now()
-    for (const bot of deps.bots()) {
-      for (const schedule of bot.schedules) {
-        if (!schedule.enabled) continue
-        const slot = latestSlot(schedule, now)
-        if (slot <= (schedule.since ?? now)) continue
-        // Marca antes de começar, para o próximo ciclo não repetir.
-        deps.update(bot.id, schedule.id, { since: slot, error: undefined })
-        if (now - slot > GRACE_MS) continue
-        if (schedule.lastId && deps.busy(schedule.lastId)) continue
-        deps.start(bot, schedule).then(
-          (lastId) => deps.update(bot.id, schedule.id, { lastId }),
-          (error: unknown) => {
-            const message = error instanceof Error ? error.message : String(error)
-            deps.update(bot.id, schedule.id, { error: message.slice(0, 500) })
-          }
-        )
-      }
+    for (const item of list()) {
+      const { schedule, update } = item
+      if (!schedule.enabled) continue
+      const slot = latestSlot(schedule, now)
+      if (slot <= (schedule.since ?? now)) continue
+      // Marca antes de começar, para o próximo ciclo não repetir.
+      update({ since: slot, error: undefined })
+      if (now - slot > GRACE_MS) continue
+      if (schedule.lastId && busy(schedule.lastId)) continue
+      // O erro já ficou guardado na tarefa.
+      runScheduled(item).catch(() => {})
     }
   }
   const timer = setInterval(tick, TICK_MS)

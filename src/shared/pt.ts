@@ -376,6 +376,7 @@ export const pt = {
   'Invalid model': 'Modelo inválido',
   'Invalid pull request.': 'Pull request inválido.',
   'Invalid time.': 'Horário inválido.',
+  'It no longer runs. The threads it opened stay.': 'Ela não roda mais. As threads que ela abriu continuam.',
   'item ignored by Git, which will also be deleted': 'item ignorado pelo Git, que também será apagado',
   'items ignored by Git, which will also be deleted': 'itens ignorados pelo Git, que também serão apagados',
   'Its role, memory and scheduled tasks are deleted. The threads stay, without the role or the memory.': 'A função, a memória e as tarefas agendadas dele são apagadas. As threads continuam, sem a função nem a memória.',

@@ -42,6 +42,7 @@ export const initialState: State = {
   projects: [],
   conversations: [],
   tasks: [],
+  routines: [],
   bots: [],
   settings: DEFAULT_SETTINGS,
   gateways: {},
@@ -114,6 +115,7 @@ export function reduce(state: State, action: Action): State {
       if (event.type === 'focus') return state
       if (event.type === 'bots') return { ...state, bots: event.bots }
       if (event.type === 'tasks') return { ...state, tasks: event.tasks }
+      if (event.type === 'routines') return { ...state, routines: event.routines }
       if (event.type === 'settings') return { ...state, settings: event.settings }
       if (event.type === 'gateways') return { ...state, gateways: event.gateways }
       if (event.type === 'update') return { ...state, update: event.update }
