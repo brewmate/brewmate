@@ -31,6 +31,8 @@ export type Action =
   | { type: 'open'; id: string }
   /** Abre ao lado da ativa. */
   | { type: 'split'; id: string }
+  /** Abre à esquerda ou à direita, no lugar da que estiver ali. */
+  | { type: 'place'; id: string; side: 'left' | 'right' }
   | { type: 'focusSide' }
   | { type: 'closePane'; id: string }
   | { type: 'loaded'; conversation: Conversation }
@@ -87,6 +89,18 @@ export function reduce(state: State, action: Action): State {
         { ...state, openId: action.id, open: null, sideId: openId, side: open, sideFirst: sideId ? !state.sideFirst : true },
         action.id
       )
+    }
+    case 'place': {
+      const { id } = action
+      const { openId, open, sideId, sideFirst } = state
+      if (!openId || (id === openId && !sideId)) return reduce(state, { type: 'open', id })
+      const placed = { sideFirst: action.side === 'right' }
+      // Já à vista, ela só troca de lado.
+      if (id === openId) return { ...state, ...placed }
+      if (id === sideId) return { ...swap(state), ...placed }
+      const replacesActive = sideId !== null && sideFirst === placed.sideFirst
+      const kept = replacesActive ? {} : { sideId: openId, side: open }
+      return read({ ...state, ...kept, ...placed, openId: id, open: null }, id)
     }
     case 'focusSide':
       return state.openId && state.sideId ? swap(state) : state
