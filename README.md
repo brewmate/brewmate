@@ -27,6 +27,7 @@ on Claude Code, so they need it installed too. There is no Brewmate account and 
   Split the window to keep two of them in view.
 - **Switch agents mid-thread.** Pick another agent in the message box: it gets the history of the thread with your next message.
 - **Approvals in one place.** See the command or the diff before you allow it. An inbox gathers the threads waiting for you.
+- **Boards.** Write down tasks and start each one when you want. Every project has a board, and another one shows them all.
 - **Review.** Read the changes of a thread, comment on lines, and ask a second agent for a review.
 - **Pull requests.** Commit, push and open a pull request, and follow the ones that involve you.
 - **Bots.** Give an agent a role and a memory, call it with `@` in any thread, or put it on a schedule. Schedules run

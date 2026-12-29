@@ -49,7 +49,7 @@ session if it comes back and only receives what it missed.
 | `provider/gateways.ts` | Encrypted API keys |
 | `terminal/terminals.ts` | One shell per thread |
 | `voice/voice.ts` | Dictation: sends the microphone audio to `native/speech.swift`, which transcribes it with Apple's Speech framework |
-| `workspace/` | Trusted projects and their files |
+| `workspace/` | Trusted projects, their files and the tasks of their boards |
 
 ## Interface
 
@@ -60,11 +60,18 @@ from the main process. Components are grouped by the part of the app they belong
 | --- | --- |
 | `chat` | A thread: `Timeline.tsx` lists the items, `Item.tsx` draws each one, `PromptCard.tsx` asks for approvals and `Composer.tsx` is the message box |
 | `diffs` | Changes, line comments, commit and push |
+| `board` | The board of a project, or of all of them |
 | `pullRequest` | Pull request list and page |
 | `sidebar`, `settings`, `bots`, `terminal` | The parts with those names |
 | `ui` | Basic controls, such as `Select` and `Menu` |
 
 `hooks` has React hooks, `lib` has helpers without interface, and styles are in `styles.css`.
+
+## Boards
+
+Only the tasks in "To do" are stored. Starting one creates its thread and removes the task, and from then on the column
+comes from the state of the thread (`lib/board.ts`): working, stopped or finished. The thread keeps the id of the task, so a
+crash between the two steps does not leave a duplicate, and its label.
 
 ## Languages
 
@@ -84,6 +91,7 @@ threads.
 | Path | Content |
 | --- | --- |
 | `projects.json` | Trusted folders |
+| `tasks.json` | Tasks that have not started, in the order of the boards |
 | `settings.json` | Preferences |
 | `gateways.json` | Encrypted API keys |
 | `conversations/` | One JSON file per thread |

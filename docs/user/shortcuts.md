@@ -9,9 +9,11 @@
 | <kbd>⌘</kbd> click on a thread | Open it beside this one |
 | <kbd>⌘</kbd> <kbd>I</kbd> | Inbox |
 | <kbd>⌘</kbd> <kbd>G</kbd> | Pull requests |
+| <kbd>⌘</kbd> <kbd>E</kbd> | Board of all projects |
 | <kbd>⌘</kbd> <kbd>D</kbd> | Changes |
 | <kbd>⌘</kbd> <kbd>B</kbd> | Sidebar |
 | <kbd>⌃</kbd> <kbd>`</kbd> | Terminal |
 | <kbd>⌥</kbd> <kbd>←</kbd> / <kbd>→</kbd> | Move the focused bot in the sidebar |
+| <kbd>⌥</kbd> <kbd>↑</kbd> / <kbd>↓</kbd> | Move the focused task on a board |
 | <kbd>⌘</kbd> <kbd>,</kbd> | Settings |
 | <kbd>Enter</kbd> / <kbd>Esc</kbd> while dictating | Finish / discard what was said; after 10 seconds, it asks first |
