@@ -740,7 +740,6 @@ export function App() {
               togglePlan()
             }}
           >
-            {!bot && !withProject && <Logo size={72} />}
             {bot ? (
               <BotHeader bot={bot} onEdit={setEditing} />
             ) : null}
