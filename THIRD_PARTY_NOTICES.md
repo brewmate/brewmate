@@ -7,6 +7,8 @@ Parts of this project were adapted from the projects below.
 - `src/main/provider/codex-session.ts` and `src/main/provider/codex/`: approval policy (`untrusted`) and handling of app
   server requests, from T3 Code.
 - `src/renderer/src/styles.css` and the structure of the interface: from T3 Code.
+- `src/renderer/src/components/AgentLogo.tsx`: drawing of the Devin mark, from Lobe Icons (MIT License, Copyright (c) 2023
+  LobeHub, https://github.com/lobehub/lobe-icons).
 - Grouped sidebar, request above the message box and details card: design from refurnish.
 
 ## Orca (https://github.com/stablyai/orca)

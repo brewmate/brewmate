@@ -1,10 +1,11 @@
 import { tmpdir } from 'node:os'
 import { query, type Query, type SDKUserMessage, type SettingSource } from '@anthropic-ai/claude-agent-sdk'
 import { engineOf, type Engine, type ModelOption, type Provider, type SlashCommand } from '../../shared/types'
-import { launch } from './find-cli'
+import { launch, loginCommand } from './find-cli'
 import { gatewayModels, type GatewayAccess } from './gateway'
 import { defaultModel, initialize as initializeCodex, readModels, startCodex } from './codex/connect'
 import { initialize } from './acp/initialize'
+import { choices, readModel, startDevin } from './devin/connect'
 import { startGrok } from './grok/connect'
 import type { AppServer } from './codex/app-server'
 import { MessageQueue } from './message-queue'
@@ -40,7 +41,8 @@ function cached(key: Provider | GatewayAccess, load: () => Promise<ModelOption[]
 const MODELS: Record<Engine, () => Promise<ModelOption[]>> = {
   claude: claudeModels,
   codex: codexModels,
-  grok: grokModels
+  grok: grokModels,
+  devin: devinModels
 }
 
 /** Abre o Codex só para listar: não há thread, então nada é gasto. */
@@ -84,6 +86,29 @@ async function grokModels(): Promise<ModelOption[]> {
         description: description ?? '',
         resolved: modelId
       }))
+    ]
+  } finally {
+    server.close()
+  }
+}
+
+async function devinModels(): Promise<ModelOption[]> {
+  const cwd = tmpdir()
+  const server = startDevin(cwd, {
+    notification: () => {},
+    request: (id) => server.reject(id, 'Unsupported request.'),
+    exit: () => {}
+  })
+  try {
+    const model = await readModel(server, cwd)
+    const models = choices(model)
+    // Ele só informa os modelos a quem entrou na conta.
+    if (models.length === 0) {
+      throw new Error(t('Sign in to Devin to see its models: run `{command}` in the Terminal.', { command: loginCommand('devin') }))
+    }
+    return [
+      { value: 'default', label: t('Default'), description: t('The model set in your Devin'), resolved: model?.currentValue || undefined },
+      ...models.map(({ value, name, description }) => ({ value, label: name, description: description ?? '', resolved: value }))
     ]
   } finally {
     server.close()

@@ -31,6 +31,7 @@ import type { AgentSession, SavedSession } from '../provider/agent-session'
 import { getChanges, getPatch } from '../git/changes'
 import { ClaudeSession } from '../provider/claude-session'
 import { CodexSession } from '../provider/codex-session'
+import { DevinSession } from '../provider/devin-session'
 import { GrokSession } from '../provider/grok-session'
 import type { GatewayAccess } from '../provider/gateway'
 import { reviewerFor, reviewFeedback, reviewRequest } from '../review/review'
@@ -798,5 +799,7 @@ function createSession(
       return new CodexSession(cwd, saved, emit, onStatus, instructions, readOnly)
     case 'grok':
       return new GrokSession(cwd, saved, emit, onStatus, instructions, readOnly)
+    case 'devin':
+      return new DevinSession(cwd, saved, emit, onStatus, instructions, readOnly)
   }
 }

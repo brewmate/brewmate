@@ -19,7 +19,8 @@ const MODE: Record<Mode, { label: Label; icon: typeof Zap; description: Partial<
     description: {
       claude: 'Edits the project and runs mkdir, touch, mv, cp and rm in it without asking',
       codex: 'Edits project files without asking; commands still ask',
-      grok: 'Edits project files without asking; commands still ask'
+      grok: 'Edits project files without asking; commands still ask',
+      devin: 'Edits project files without asking; commands ask, except what your Devin rules already allow'
     }
   },
   plan: {
@@ -30,7 +31,10 @@ const MODE: Record<Mode, { label: Label; icon: typeof Zap; description: Partial<
   auto: {
     label: 'Automatic',
     icon: Zap,
-    description: { claude: 'A Claude classifier decides what runs without asking' }
+    description: {
+      claude: 'A Claude classifier decides what runs without asking',
+      devin: 'A Devin model decides what runs without asking, and counts toward your usage'
+    }
   }
 }
 

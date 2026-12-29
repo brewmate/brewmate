@@ -4,7 +4,8 @@ import type { AgentConfig, Engine } from './types'
 export const ENGINES: Record<Engine, { command: string; install: string }> = {
   claude: { command: 'claude', install: 'curl -fsSL https://claude.ai/install.sh | bash' },
   codex: { command: 'codex', install: 'npm install -g @openai/codex' },
-  grok: { command: 'grok', install: 'curl -fsSL https://x.ai/cli/install.sh | bash' }
+  grok: { command: 'grok', install: 'curl -fsSL https://x.ai/cli/install.sh | bash' },
+  devin: { command: 'devin', install: 'curl -fsSL https://cli.devin.ai/install.sh | bash' }
 }
 export const isEngine = (value: unknown): value is Engine => typeof value === 'string' && Object.hasOwn(ENGINES, value)
 

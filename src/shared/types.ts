@@ -6,7 +6,7 @@ import type { Task, TaskInput, TaskLabel } from './tasks'
 /** Serviço com chave própria, usado pelo Claude Code no lugar da conta da Anthropic. */
 export type Gateway = 'openrouter' | 'opencode'
 /** Os programas que trabalham na pasta. */
-export type Engine = 'claude' | 'codex' | 'grok'
+export type Engine = 'claude' | 'codex' | 'grok' | 'devin'
 export type Provider = Engine | Gateway
 
 /** Um serviço roda no Claude Code. */
@@ -18,6 +18,7 @@ export const PROVIDER_NAME: Record<Provider, string> = {
   claude: 'Claude',
   codex: 'Codex',
   grok: 'Grok',
+  devin: 'Devin',
   openrouter: 'OpenRouter',
   opencode: 'OpenCode'
 }
@@ -41,6 +42,8 @@ export const MODES: Record<Provider, Mode[]> = {
   claude: ['ask', 'edits', 'plan', 'auto'],
   codex: ['ask', 'edits'],
   grok: ['ask', 'edits'],
+  // Sem o `ask`: o Devin não tem um modo que pergunte antes de cada edição.
+  devin: ['edits', 'auto'],
   // Sem o automático: o classificador dele depende da conta da Anthropic.
   openrouter: ['ask', 'edits', 'plan'],
   opencode: ['ask', 'edits', 'plan']

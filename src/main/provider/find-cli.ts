@@ -8,6 +8,7 @@ import { PROVIDER_NAME, type Engine, type FoundAgent, type FoundAgents, type Set
 import { agentEnv } from '../process/env'
 
 const VERSION_MS = 10_000
+const DEVIN_APP_BIN = '/Applications/Devin.app/Contents/Resources/app/extensions/windsurf/devin/bin'
 
 let configs: Settings['agents'] = {}
 
@@ -28,6 +29,8 @@ function extraDirs(): string[] {
   }
   return [
     ...['.claude/local', '.grok/bin', '.npm-global/bin', '.bun/bin', '.volta/bin'].map((dir) => join(home, dir)),
+    // O app do Devin traz o CLI dentro dele.
+    DEVIN_APP_BIN,
     ...versions.map((version) => join(nvm, version, 'bin'))
   ]
 }
@@ -66,6 +69,13 @@ function envOf(engine: Engine): Record<string, string> {
 /** Dá para usar: instalado e ligado nas Configurações. */
 export const isAvailable = (engine: Engine): boolean => !configs[engine]?.off && find(engine, envOf(engine)) !== undefined
 
+/** O comando que entra na conta, com o caminho inteiro se o Terminal não acharia o programa. */
+export function loginCommand(engine: 'devin'): string {
+  const path = find(engine, envOf(engine))
+  const found = path?.startsWith(DEVIN_APP_BIN) || configs[engine]?.command ? path : undefined
+  return `${found ?? ENGINES[engine].command} auth login`
+}
+
 type Launch = { command: string; args: string[]; env: Record<string, string> }
 
 /** Como abrir um agente, já com os ajustes da pessoa; falha dizendo o que instalar ou corrigir. */
@@ -94,7 +104,9 @@ const MISSING: Record<Engine, () => string> = {
   codex: () =>
     t('Could not find the Codex CLI. Install it with `npm install -g @openai/codex`, run `codex login` in the Terminal and send the message again.'),
   grok: () =>
-    t('Could not find the Grok CLI. Install it with `curl -fsSL https://x.ai/cli/install.sh | bash`, run `grok login` in the Terminal and send the message again.')
+    t('Could not find the Grok CLI. Install it with `curl -fsSL https://x.ai/cli/install.sh | bash`, run `grok login` in the Terminal and send the message again.'),
+  devin: () =>
+    t('Could not find the Devin CLI. Install it with `curl -fsSL https://cli.devin.ai/install.sh | bash`, run `devin auth login` in the Terminal and send the message again.')
 }
 
 /** Os agentes instalados neste computador, com a versão de cada um. */
