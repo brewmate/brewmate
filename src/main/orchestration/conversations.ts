@@ -140,11 +140,11 @@ export class Conversations {
     return [...this.entries.values()].map((entry) => this.summary(entry))
   }
 
-  /** `extra` vai junto da primeira mensagem, sem aparecer nela; `task` é a tarefa que ela faz. */
+  /** `extra` vai junto da primeira mensagem, sem aparecer nela; `task` é a tarefa que ela faz, e a coluna criada em que ela começa. */
   async create(
     { cwd, provider, text, isolate, branch, model, mode, images, botId, mentions, worktreeOf }: CreateOptions,
     extra = '',
-    task?: Task
+    task?: Task & { columnId?: string }
   ): Promise<string> {
     // Uma thread aberta com "@Zeca, …" já mostra o Zeca: o título fica com o pedido.
     const bot = botId ? this.bots.get(botId) : undefined
@@ -160,7 +160,7 @@ export class Conversations {
       updatedAt: Date.now(),
       archived: false,
       ...(botId && { botId }),
-      ...(task && { taskId: task.id, label: task.label })
+      ...(task && { taskId: task.id, label: task.label, columnId: task.columnId })
     }
     if (worktreeOf) meta.shared = this.share(worktreeOf, cwd)
     const created = isolate && !worktreeOf ? await createWorktree(cwd, this.worktreesDir, title, branch) : undefined

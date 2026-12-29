@@ -474,8 +474,8 @@ export type AdeApi = {
   removeTask(id: string): Promise<boolean>
   /** Guarda a ordem destas tarefas entre si. */
   reorderTasks(ids: string[]): Promise<void>
-  /** Abre a thread que faz a tarefa, tira a tarefa do quadro e devolve o id da thread. */
-  startTask(id: string): Promise<string>
+  /** Abre a thread que faz a tarefa, tira a tarefa do quadro e devolve o id da thread. Numa coluna criada, quem faz é o bot dela. */
+  startTask(id: string, columnId?: string): Promise<string>
   /** Cria uma coluna nos quadros ou grava a mudança de uma. */
   saveColumn(input: ColumnInput): Promise<string>
   /** Pede confirmação; devolve `false` se a pessoa desistir. */

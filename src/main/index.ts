@@ -204,8 +204,12 @@ async function removeTask(id: string): Promise<boolean> {
 }
 
 /** A thread de uma tarefa, com as escolhas do bot dela ou as das Configurações. */
-async function createFromTask(task: Task): Promise<string> {
-  const { cwd, text, botId } = task
+/** Com `columnId`, quem faz a tarefa é o bot dessa coluna, e a missão dela vai junto. */
+async function createFromTask(task: Task, columnId?: string): Promise<string> {
+  const column = columnId === undefined ? undefined : columns.get(columnId)
+  const { cwd } = task
+  const botId = column?.botId ?? task.botId
+  const text = column ? `${task.text}\n\n${column.mission}` : task.text
   const bot = botId ? bots.get(botId) : undefined
   if (botId && !bot) throw new Error(t('This bot no longer exists.'))
   const defaults = settings.get()
@@ -220,7 +224,7 @@ async function createFromTask(task: Task): Promise<string> {
   // Sem a pasta, a thread já nasceria com erro e a tarefa sairia do quadro à toa.
   if (!existsSync(cwd)) throw new Error(t('The project folder was not found: {folder}', { folder: cwd }))
   const { available } = await isolation(cwd)
-  return conversations.create({ ...options, isolate: available }, '', task)
+  return conversations.create({ ...options, isolate: available }, '', { ...task, columnId })
 }
 
 /** O que o processo principal precisa aplicar; o resto é da tela. */
@@ -412,7 +416,7 @@ function registerIpc(): void {
   ipcMain.handle('reorderTasks', (_event, ids: unknown) => {
     if (Array.isArray(ids)) tasks.reorder(ids.map(String))
   })
-  ipcMain.handle('startTask', (_event, id: string) => tasks.start(id, createFromTask))
+  ipcMain.handle('startTask', (_event, id: string, columnId?: string) => tasks.start(id, (task) => createFromTask(task, columnId)))
   ipcMain.handle('saveColumn', (_event, input: ColumnInput) => columns.save(input))
   ipcMain.handle('removeColumn', (_event, id: string) => removeColumn(id))
   ipcMain.handle('moveThread', (_event, id: string, columnId?: string) => conversations.move(id, columnId, columns.list()))
