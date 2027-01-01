@@ -39,6 +39,8 @@ type Props = {
   hasNext: boolean
   /** Ausente, o terminal está fechado. */
   terminal?: { height: number; onHeight: (height: number) => void; onClose: () => void }
+  /** Opens the terminal and runs code there. */
+  onRun: (code: string) => void
   /** A pessoa clicou ou entrou com o teclado num painel que não era o ativo. */
   onFocus: () => void
   onClose: () => void
@@ -51,14 +53,26 @@ type Props = {
 /** Uma thread inteira: a conversa, a caixa de mensagem e o terminal. */
 export function ThreadPane(props: Props) {
   const { summary, open, changes, active, split, details, detailsArea, conversations, projects, hasNext, terminal } = props
-  const { onFocus, onClose, onOpen, onConclude, onReopen, onNext } = props
+  const { onRun, onFocus, onClose, onOpen, onConclude, onReopen, onNext } = props
   const app = useContext(Workspace)
   const { bots, showChanges } = app
   const { id, cwd, workdir } = summary
   const botWaiting = summary.asking === 'waiting'
+  const latestRun = useRef(onRun)
+  latestRun.current = onRun
+  const runnable = !summary.archived && !summary.worktree?.removed
+  const last = open?.items.at(-1)
+  const arrivingId = summary.status !== 'idle' && last?.kind === 'assistant' ? last.id : undefined
   const workspace = useMemo(
-    () => ({ ...app, cwd: workdir, botWaiting, showDocument: (document: string) => app.showDocument(document, id) }),
-    [app, id, workdir, botWaiting]
+    () => ({
+      ...app,
+      cwd: workdir,
+      botWaiting,
+      showDocument: (document: string) => app.showDocument(document, id),
+      runCode: runnable ? (code: string) => latestRun.current(code) : undefined,
+      arrivingId
+    }),
+    [app, id, workdir, botWaiting, runnable, arrivingId]
   )
   // Uma revisão e a thread de um bot chamado dependem do agente com que começaram.
   const canSwitch = !summary.reviewOf && !summary.askedBy && !summary.worktree?.removed

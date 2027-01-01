@@ -286,6 +286,14 @@ export function App() {
       return next
     })
   }, [openId])
+  const runCode = async (id: string, code: string) => {
+    setTerminalOpen((shown) => new Set([...shown, id]))
+    try {
+      await window.ade.runInTerminal(id, code)
+    } catch (error) {
+      warn(t('Could not run the code'), errorMessage(error))
+    }
+  }
   const startDraft = useCallback(() => {
     resetDraft(settings)
     if (currentProject && !isBotFolder(currentProject)) setDraftProject(currentProject)
@@ -721,6 +729,7 @@ export function App() {
                     ? { height: terminalHeight, onHeight: setTerminalHeight, onClose: () => toggleTerminal(pane.summary.id) }
                     : undefined
                 }
+                onRun={(code) => void runCode(pane.summary.id, code)}
                 onFocus={() => dispatch({ type: 'focusSide' })}
                 onClose={() => dispatch({ type: 'closePane', id: pane.summary.id })}
                 onOpen={(id) => void openConversation(id)}

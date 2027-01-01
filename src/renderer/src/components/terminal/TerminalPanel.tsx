@@ -50,7 +50,11 @@ export function TerminalPanel({ id, cwd, branch, height, onHeight, onClose }: Pr
     const early: TerminalEvent[] = []
     const receive = (event: TerminalEvent) => {
       if ('exited' in event) setExited(event.exited)
-      else if (event.seq >= next!) terminal.write(event.data)
+      else if (event.seq >= next!) {
+        // Running code opens another shell in the place of the one that ended.
+        setExited(undefined)
+        terminal.write(event.data)
+      }
     }
     const unsubscribe = window.ade.onTerminal((event) => {
       if (event.id !== id) return

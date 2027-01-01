@@ -57,3 +57,11 @@ button.icon.push { margin-left: auto; }
 .switch:disabled { opacity: 0.5; }
 
 .tag { flex: none; padding: 1px 7px; border-radius: 999px; background: var(--message); color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+.code-block { overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+.code-block > header { display: flex; align-items: center; gap: 2px; min-height: 30px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+.code-block > header > span { flex: 1; }
+.code-block > header button { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 6px; }
+.code-block > header button svg { width: 13px; height: 13px; }
+.code-block > header button:disabled { opacity: 0.5; }
+.code-block > pre { border: 0; border-radius: 0; background: none; }

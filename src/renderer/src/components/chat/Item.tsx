@@ -17,6 +17,7 @@ import { useLanguage } from '../../i18n/useLanguage'
 
 export const Item = memo(function Item({ item }: { item: ChatItem }) {
   useLanguage()
+  const { runCode, arrivingId } = useContext(Workspace)
   switch (item.kind) {
     case 'user':
       return (
@@ -36,7 +37,7 @@ export const Item = memo(function Item({ item }: { item: ChatItem }) {
         </div>
       )
     case 'assistant':
-      return item.text ? <Prose text={item.text} /> : null
+      return item.text ? <Prose text={item.text} onRun={runCode} arriving={item.id === arrivingId} /> : null
     case 'notice':
       return <Notice level={item.level}>{item.text}</Notice>
     case 'bot':
@@ -77,7 +78,7 @@ function Notice({ level, children }: { level: 'info' | 'error'; children: ReactN
 
 /** A vez de um bot chamado com `@`. */
 function BotReply({ item }: { item: Extract<ChatItem, { kind: 'bot' }> }) {
-  const { openThread, botWaiting, bots } = useContext(Workspace)
+  const { openThread, botWaiting, bots, runCode } = useContext(Workspace)
   const { name, status, text, threadId, botId } = item
   const running = status === 'running'
   return (
@@ -90,7 +91,7 @@ function BotReply({ item }: { item: Extract<ChatItem, { kind: 'bot' }> }) {
           {running ? (botWaiting ? t('Answer') : t('Follow')) : t('View thread')}
         </Button>
       </header>
-      {text && <Prose text={text} />}
+      {text && <Prose text={text} onRun={runCode} arriving={running} />}
       {status === 'error' && <Notice level="error">{t('{name} stopped before finishing the answer.', { name })}</Notice>}
     </section>
   )

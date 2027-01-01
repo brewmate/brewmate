@@ -8,6 +8,10 @@ export const Workspace = createContext<{
   /** Abre ao lado um plano, pelo id, ou um Markdown, pelo caminho; sem `thread`, o da thread ativa. */
   showDocument: (id: string, thread?: string) => void
   openThread: (id: string) => void
+  /** Runs code in the terminal of the thread; absent where there is no terminal. */
+  runCode?: (code: string) => void
+  /** The answer that is still being written. */
+  arrivingId?: string
   /** O bot chamado aqui espera uma resposta da pessoa. */
   botWaiting: boolean
   bots: Bot[]

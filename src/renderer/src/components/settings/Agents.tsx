@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Copy, RefreshCw } from 'lucide-react'
+import { ChevronDown, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useId, useState } from 'react'
 import { ENGINES, parseArgs, parseEnv } from '../../../../shared/agent-config'
 import type { AgentConfig, Engine, FoundAgent, FoundAgents, Settings } from '../../../../shared/types'
@@ -6,7 +6,8 @@ import { AgentLogo } from '../AgentLogo'
 import { AGENT } from '../../lib/agents'
 import { errorMessage } from '../../lib/format'
 import { t } from '../../../../shared/i18n'
-import { Button, IconButton } from '../ui/Button'
+import { Button } from '../ui/Button'
+import { CopyButton } from '../ui/CopyButton'
 import { TextArea, TextInput } from '../ui/Field'
 import { Switch } from '../ui/Switch'
 
@@ -116,22 +117,10 @@ function AgentItem({ engine, found, config, isDefault, onChange }: ItemProps) {
 }
 
 function Install({ command }: { command: string }) {
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), 1500)
-    return () => clearTimeout(timer)
-  }, [copied])
   return (
     <div className="agent-install">
       <code>{command}</code>
-      <IconButton
-        type="button"
-        label={copied ? t('Copied') : t('Copy the install command')}
-        onClick={() => void navigator.clipboard.writeText(command).then(() => setCopied(true))}
-      >
-        {copied ? <Check /> : <Copy />}
-      </IconButton>
+      <CopyButton text={command} label={t('Copy the install command')} />
     </div>
   )
 }
