@@ -1,6 +1,6 @@
 // Os caminhos que não podem quebrar, no app de verdade. Ver `docs/internals/testing.md`.
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, test } from 'node:test'
 import { openApp, sandbox, until, useSavedData } from './app.mjs'
@@ -378,24 +378,85 @@ describe('journeys', { concurrency: 3 }, () => {
     assert.equal(await read('/etc/hosts'), 'refused')
   })
 
+  test('finds a file of the folder and shows its code', async (t) => {
+    const box = sandbox(t)
+    writeFileSync(join(box.dir, 'secret.txt'), 'outside')
+    mkdirSync(join(box.project, 'src/deep'), { recursive: true })
+    const lines = (count, last) => Array.from({ length: count }, (_, index) => `const value${index + 1} = ${index + 1}`).concat(last, '').join('\n')
+    writeFileSync(join(box.project, 'src/deep/app.ts'), lines(400, '// committed'))
+    writeFileSync(join(box.project, 'image.png'), Buffer.from([0x89, 0x50, 0, 1]))
+    symlinkSync(join(box.dir, 'secret.txt'), join(box.project, 'link.txt'))
+    box.git('add', '.')
+    box.git('commit', '-qm', 'Files')
+    const app = await openApp(t, box)
+    const panel = () => app.run(() => document.querySelector('.documents')?.innerText ?? '')
+    const shows = (text) => until(`the panel to show "${text}"`, async () => (await panel()).includes(text))
+    const line = (number) =>
+      app.run((number) => {
+        const line = document.querySelector(`[data-line="${number}"]`)
+        const body = document.querySelector('.documents-body')
+        if (!line || !body) return
+        const { top, bottom } = line.getBoundingClientRect()
+        const frame = body.getBoundingClientRect()
+        // `innerText` is empty in the lines that the browser skips.
+        return { text: line.textContent, marked: line.className === 'marked', visible: top >= frame.top && bottom <= frame.bottom, scroll: body.scrollTop }
+      }, number)
+
+    await app.say('See `src/deep/app.ts:300`')
+    await app.sees('claude #1')
+    const { id, worktree } = await app.idle()
+    // Nothing was written in this thread: the panel opens in the list, and the folders open one by one.
+    await app.click('Files')
+    await shows('image.png')
+    assert.doesNotMatch(await panel(), /app\.ts/)
+    const search = (text) =>
+      app.run((text) => {
+        const input = document.querySelector('.file-picker input')
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, text)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }, text)
+    await search('app.ts')
+    await shows('src/deep')
+    await app.run(() => document.querySelector('.file-entry').click())
+    await shows('const value1 = 1')
+    await until('the colors', () => app.run(() => Boolean(document.querySelector('.code-lines span[style*="keyword"]'))))
+
+    // A path in an answer goes to its line, and an edit of the agent keeps the place.
+    await app.run(() => [...document.querySelectorAll('.timeline .document-link')].at(-1).click())
+    await until('line 300', async () => (await line(300))?.visible && (await line(300)).marked)
+    const { scroll } = await line(300)
+    writeFileSync(join(worktree.path, 'src/deep/app.ts'), lines(400, '// changed in the worktree'))
+    await app.say('Again')
+    await app.sees('claude #2')
+    await until('the new text', async () => (await line(401))?.text === '// changed in the worktree')
+    assert.equal((await line(300)).scroll, scroll)
+
+    const read = (path) => app.run((id, path) => window.ade.readDocument(id, path).then(() => 'read', () => 'refused'), id, path)
+    assert.equal(await read('src/deep/app.ts'), 'read')
+    for (const path of ['image.png', 'link.txt', 'src', '../secret.txt']) assert.equal(await read(path), 'refused', path)
+  })
+
   test('runs a code block in the terminal of the thread', async (t) => {
     const box = sandbox(t)
     // The shell reads and writes only here, and not the startup files and the history of who runs the tests.
     writeFileSync(join(box.dir, '.zshrc'), '')
     Object.assign(process.env, { SHELL: '/bin/zsh', ZDOTDIR: box.dir })
     const app = await openApp(t, box)
+    let blocks = 0
     const say = async (code) => {
       await app.say(`code: ${code}`)
-      await app.sees(code.split('\\n').at(-1))
+      blocks++
+      await until('the code block', () => app.run((blocks) => document.querySelectorAll('.code-block').length === blocks, blocks))
       return app.idle()
     }
     /** Clicks the button of the last block. */
     const runLast = () =>
       until('the button that runs the code', () =>
         app.run(() => {
-          const button = [...document.querySelectorAll('.code-block button')].findLast((button) => button.innerText.trim() === 'Run code' && !button.disabled)
-          button?.click()
-          return Boolean(button)
+          const button = [...[...document.querySelectorAll('.code-block')].at(-1).querySelectorAll('button')].find((button) => button.innerText.trim() === 'Run code')
+          if (!button || button.disabled) return false
+          button.click()
+          return true
         })
       )
     const { id, worktree } = await say('# Where am I\\npwd > where.txt\\necho one >> lines.txt\\necho two >> lines.txt')
