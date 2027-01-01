@@ -1,4 +1,5 @@
 // Abre o app de verdade com dados só do teste e o agente de mentira, e mexe nele pela tela.
+// The window stays hidden; `HEADED=1` shows it.
 // `APP=<caminho do Brewmate.app>` testa o app empacotado; sem isso, o que está em `out/`.
 import { execFileSync, spawn } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
@@ -49,7 +50,8 @@ export function sandbox(t) {
   git('add', '.')
   git('commit', '-qm', 'Start')
   const agents = Object.fromEntries(['claude', 'codex', 'grok', 'devin'].map((engine) => [engine, { command: fake }]))
-  const settings = { language: 'en', agents }
+  // A hidden window never has focus, so every thread would notify.
+  const settings = { language: 'en', agents, notifications: false }
   writeFileSync(join(data, 'settings.json'), JSON.stringify(settings))
   writeFileSync(join(data, 'projects.json'), JSON.stringify([project]))
   const received = () => {
@@ -68,7 +70,7 @@ export function useSavedData({ data, project, settings }, name) {
     writeFileSync(path, readFileSync(path, 'utf8').replaceAll('/PROJECT', project))
   }
   const saved = JSON.parse(readFileSync(join(data, 'settings.json'), 'utf8'))
-  writeFileSync(join(data, 'settings.json'), JSON.stringify({ ...saved, agents: settings.agents }))
+  writeFileSync(join(data, 'settings.json'), JSON.stringify({ ...saved, agents: settings.agents, notifications: settings.notifications }))
 }
 
 export async function openApp(t, { dir, data, opened }) {
@@ -84,6 +86,7 @@ export async function openApp(t, { dir, data, opened }) {
     FAKE_AGENT_DIR: join(dir, 'agent')
   }
   const args = [...(packaged ? [] : [root]), `--user-data-dir=${data}`, '--remote-debugging-port=0', '--use-mock-keychain']
+  if (!process.env.HEADED) args.push('--hidden-window')
   const child = spawn(command, args, { env, stdio: ['ignore', 'pipe', 'pipe'] })
   let log = ''
   for (const stream of [child.stdout, child.stderr]) stream.on('data', (chunk) => (log = (log + chunk).slice(-4000)))

@@ -6,11 +6,17 @@ Brewmate has few tests on purpose. They cover the paths where a mistake costs so
 pnpm build && pnpm test
 ```
 
-This opens the build in `out/`, so build again after you change the code. Windows open and close for about half a minute.
+This opens the build in `out/`, so build again after you change the code. It takes about half a minute,
+and the windows stay hidden. To watch them, as CI runs them:
+
+```bash
+HEADED=1 pnpm test
+```
+
 To test the packaged app, as CI does:
 
 ```bash
-pnpm pack:app && APP="$PWD/dist/mac-arm64/Brewmate.app" pnpm test
+pnpm pack:app && HEADED=1 APP="$PWD/dist/mac-arm64/Brewmate.app" pnpm test
 ```
 
 To run one journey, add `--test-name-pattern="Codex: stops"`.
@@ -29,15 +35,14 @@ To run one journey, add `--test-name-pattern="Codex: stops"`.
 | Keeps the columns of each project | Each board shows only its own columns, and a card, a bot or an edit does not cross to another project |
 | Starts a task in a column | The bot of the column does the task, once, and a failure leaves the task on the board |
 | Runs a scheduled task on time | The task survives a restart, and each time opens one thread |
+| Runs a code block in the terminal | The code runs once, in the folder of the agent, and never goes to a program that is running there |
+| Finds a file and shows its code | It reads the folder of the agent and nothing outside it, and an edit keeps the place |
 | Opens data saved by an old version | Old threads open, and an unreadable file is left alone |
 
 The first three run for Claude Code, Codex, Grok and Devin.
 
 ## The fake agent
 
-| Runs a code block in the terminal | The code runs once, in the folder of the agent, and never goes to a program that is running there |
-| Finds a file and shows its code | It reads the folder of the agent and nothing outside it, and an edit keeps the place |
-| Runs a code block in the terminal | The code runs once, in the folder of the agent, and never goes to a program that is running there |
 `tests/fake-agent.mjs` speaks the protocol of every agent without a model, an account or any cost. The first line of the
 message tells it what to do: `run: <command>`, `wait`, `fail` or `crash`. Anything else is answered with the agent and the
 number of the message. The tests choose it through the command in Settings › Agents, as a person would.

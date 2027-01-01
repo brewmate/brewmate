@@ -554,8 +554,13 @@ function registerIpc(): void {
   })
 }
 
+// The tests drive the app through the DevTools protocol and do not need it on screen.
+const hidden = app.commandLine.hasSwitch('hidden-window')
+if (hidden) app.setActivationPolicy?.('accessory')
+
 function createWindow(): void {
   window = new BrowserWindow({
+    show: !hidden,
     width: 1180,
     height: 800,
     minWidth: 640,
@@ -563,7 +568,12 @@ function createWindow(): void {
     icon: logo,
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: windowButtons(settings.get().zoom),
-    webPreferences: { preload: join(import.meta.dirname, '../preload/index.cjs'), sandbox: true }
+    webPreferences: {
+      preload: join(import.meta.dirname, '../preload/index.cjs'),
+      sandbox: true,
+      // Chromium slows down the timers and frames of a window nobody sees.
+      backgroundThrottling: !hidden
+    }
   })
   // Links da thread abrem no navegador; a janela nunca sai do app.
   window.webContents.setWindowOpenHandler(({ url }) => {
@@ -593,7 +603,7 @@ if (!app.requestSingleInstanceLock()) {
     window.focus()
   })
   void app.whenReady().then(async () => {
-    app.dock?.setIcon(logo)
+    if (!hidden) app.dock?.setIcon(logo)
     const data = app.getPath('userData')
     projects = new Projects(join(data, 'projects.json'))
     settings = new SettingsStore(join(data, 'settings.json'))
