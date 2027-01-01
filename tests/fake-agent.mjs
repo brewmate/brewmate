@@ -3,6 +3,7 @@
 // A primeira linha da mensagem diz o que ele faz:
 //   run: <comando>  pede aprovação e roda o comando
 //   plan            grava NOTES.md e propõe um plano (só o Claude Code)
+//   code: <shell>   answers with the command in a code block; `\n` breaks the line
 //   wait            começa a responder e só para quando interrompido
 //   fail            termina o turno com erro
 //   crash           o processo cai no meio do turno
@@ -59,6 +60,10 @@ async function play(session, text, io) {
     if (allowed === 'interrupted') return allowed
     io.ran(plan, allowed, allowed ? 'Approved' : 'Declined')
     io.say(allowed ? 'Following the plan. See `NOTES.md`.' : 'Plan declined')
+    return 'done'
+  }
+  if (line.startsWith('code: ')) {
+    io.say(`Try this:\n\n\`\`\`bash\n${line.slice(6).replaceAll('\\n', '\n')}\n\`\`\`\n`)
     return 'done'
   }
   if (line.startsWith('run: ')) {

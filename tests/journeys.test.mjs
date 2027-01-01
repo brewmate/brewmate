@@ -377,4 +377,68 @@ describe('journeys', { concurrency: 3 }, () => {
     assert.equal(await read('../../outside.md'), 'refused')
     assert.equal(await read('/etc/hosts'), 'refused')
   })
+
+  test('runs a code block in the terminal of the thread', async (t) => {
+    const box = sandbox(t)
+    // The shell reads and writes only here, and not the startup files and the history of who runs the tests.
+    writeFileSync(join(box.dir, '.zshrc'), '')
+    Object.assign(process.env, { SHELL: '/bin/zsh', ZDOTDIR: box.dir })
+    const app = await openApp(t, box)
+    const say = async (code) => {
+      await app.say(`code: ${code}`)
+      await app.sees(code.split('\\n').at(-1))
+      return app.idle()
+    }
+    /** Clicks the button of the last block. */
+    const runLast = () =>
+      until('the button that runs the code', () =>
+        app.run(() => {
+          const button = [...document.querySelectorAll('.code-block button')].findLast((button) => button.innerText.trim() === 'Run code' && !button.disabled)
+          button?.click()
+          return Boolean(button)
+        })
+      )
+    const { id, worktree } = await say('# Where am I\\npwd > where.txt\\necho one >> lines.txt\\necho two >> lines.txt')
+    const file = (name) => join(worktree.path, name)
+    const text = (name) => existsSync(file(name)) && readFileSync(file(name), 'utf8')
+
+    // With the terminal closed, it opens in the folder of the agent, and every line runs once, in order.
+    await runLast()
+    await until('the lines to run', () => text('lines.txt') === 'one\ntwo\n')
+    assert.equal(text('where.txt').trim(), worktree.path)
+    await until('the terminal', () => app.run(() => Boolean(document.querySelector('.terminal-host .xterm'))))
+
+    // What the person left half-written does not join the code.
+    await app.run((id) => window.ade.writeTerminal(id, 'touch half-'), id)
+    await say('touch whole.txt')
+    await runLast()
+    await until('the second command', () => text('whole.txt') === '')
+    assert.equal(existsSync(file('half-touch')), false)
+
+    // A running program does not receive the code.
+    await app.run((id) => window.ade.writeTerminal(id, 'cat > typed.txt\r'), id)
+    await until('the program to start', () => text('typed.txt') === '')
+    await say('touch busy.txt')
+    await runLast()
+    await until('the warning', () => app.run(() => document.querySelector('dialog[open]')?.innerText.includes('The terminal is busy')))
+    await app.click('Got it')
+    const runs = (code) => app.run((id, code) => window.ade.runInTerminal(id, code).then(() => 'ran', () => 'refused'), id, code)
+    assert.equal(await runs('touch busy.txt'), 'refused')
+    await app.run((id) => window.ade.writeTerminal(id, '\x03'), id)
+    await until('the prompt to be back', async () => (await runs('touch free.txt')) === 'ran')
+    await until('the command after it', () => text('free.txt') === '')
+    assert.equal(text('typed.txt'), '')
+    assert.equal(existsSync(file('busy.txt')), false)
+
+    // An escape could end the paste early, and a reversed text could show another command.
+    for (const hidden of ['\x1b[201~', '\u202e']) assert.equal(await runs(`touch hidden.txt ${hidden}`), 'refused')
+
+    // After the shell ends, the same panel goes on with another one.
+    await app.run((id) => window.ade.writeTerminal(id, 'exit\r'), id)
+    await until('the shell to end', () => app.run(() => Boolean(document.querySelector('.terminal-restart'))))
+    assert.equal(await runs('touch again.txt'), 'ran')
+    await until('the command in the new shell', () => text('again.txt') === '')
+    await until('the panel to go on', () => app.run(() => !document.querySelector('.terminal-restart')))
+    assert.equal(existsSync(file('hidden.txt')), false)
+  })
 })
