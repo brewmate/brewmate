@@ -2,7 +2,6 @@ import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Play } from 'lucide-react'
 import { createContext, isValidElement, useContext, type ReactNode } from 'react'
-import { isMarkdown } from '../../../../shared/documents'
 import { isFile } from '../../lib/refs'
 import { relativeTo, Workspace } from '../../state/workspace'
 import { t } from '../../../../shared/i18n'
@@ -67,14 +66,15 @@ function Pre({ children }: { children?: ReactNode }) {
   )
 }
 
-/** Um arquivo citado ganha cor; um Markdown da pasta abre ao lado. */
+/** Um arquivo citado ganha cor, e o da pasta abre ao lado, na linha citada. */
 function Code({ className, children }: { className?: string; children?: ReactNode }) {
-  const { cwd, showDocument } = useContext(Workspace)
+  const { cwd, showFile } = useContext(Workspace)
   if (typeof children !== 'string' || !isFile(children)) return <code className={className}>{children}</code>
-  const path = relativeTo(cwd, children.replace(/^@|:[\d:-]+$/g, '').replace(/^\.\//, ''))
-  if (!cwd || !isMarkdown(path) || path.startsWith('/')) return <code className="ref file">{children}</code>
+  const [, name, line] = /^@?(.*?)(?::(\d+)[\d:-]*)?$/.exec(children)!
+  const path = relativeTo(cwd, name!.replace(/^\.\//, ''))
+  if (!cwd || /^(?:[/~]|\.\.\/)/.test(path)) return <code className="ref file">{children}</code>
   return (
-    <button className="document-link" onClick={() => showDocument(path)}>
+    <button className="document-link" onClick={() => showFile(path, line ? Number(line) : undefined)}>
       <code className="ref file">{children}</code>
     </button>
   )

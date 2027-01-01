@@ -69,6 +69,7 @@ export function ThreadPane(props: Props) {
       cwd: workdir,
       botWaiting,
       showDocument: (document: string) => app.showDocument(document, id),
+      showFile: (path: string, line?: number) => app.showFile(path, line, id),
       runCode: runnable ? (code: string) => latestRun.current(code) : undefined,
       arrivingId
     }),

@@ -2,7 +2,7 @@ import { editedFiles } from './edits'
 import type { ChatItem, Prompt } from './types'
 
 /** O que o painel lateral mostra. */
-export type Document = { id: string; title: string } & ({ kind: 'plan'; text: string } | { kind: 'markdown'; path: string })
+export type Document = { id: string; title: string } & ({ kind: 'plan'; text: string } | { kind: 'markdown' | 'code'; path: string })
 
 export const isMarkdown = (path: string): boolean => /\.(?:md|mdx|markdown)$/i.test(path)
 
@@ -21,9 +21,10 @@ export const headingOf = (text: string): string | undefined =>
 
 const plan = (id: string, text: string): Document => ({ id, kind: 'plan', text, title: headingOf(text) ?? '' })
 
-export const markdown = (path: string): Document => ({ id: path, kind: 'markdown', path, title: path.split('/').at(-1)! })
+/** Um arquivo da pasta, pelo caminho relativo a ela. */
+export const fileDocument = (path: string): Document => ({ id: path, kind: isMarkdown(path) ? 'markdown' : 'code', path, title: path.split('/').at(-1)! })
 
-/** Os planos e os Markdown que a thread escreveu na pasta, do mais antigo ao mais novo. */
+/** Os planos e os arquivos que a thread escreveu na pasta, do mais antigo ao mais novo. */
 export function documentsOf(items: ChatItem[], prompts: Prompt[], relative: (path: string) => string): Document[] {
   const found = new Map<string, Document>()
   // O escrito por último vai para o fim, mesmo que já estivesse na lista.
@@ -37,7 +38,7 @@ export function documentsOf(items: ChatItem[], prompts: Prompt[], relative: (pat
     if (text) add(plan(item.id, text))
     for (const path of editedFiles([item]).map(relative)) {
       // O que ficou absoluto está fora da pasta.
-      if (isMarkdown(path) && !path.startsWith('/')) add(markdown(path))
+      if (!path.startsWith('/')) add(fileDocument(path))
     }
   }
   const waiting = planPrompt(prompts)

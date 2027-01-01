@@ -1,6 +1,5 @@
 import { FileDiff } from 'lucide-react'
 import { useContext } from 'react'
-import { isMarkdown } from '../../../../shared/documents'
 import { editedFiles } from '../../../../shared/edits'
 import type { ChatItem } from '../../../../shared/types'
 import { folderName } from '../../lib/format'
@@ -15,7 +14,7 @@ const MAX_SHOWN = 5
  * não diz quantas linhas de fato mudaram.
  */
 export function ChangedFilesCard({ items }: { items: ChatItem[] }) {
-  const { showChanges, showDocument } = useContext(Workspace)
+  const { showChanges, showFile } = useContext(Workspace)
   const display = useDisplayPath()
   const paths = editedFiles(items)
   if (paths.length === 0) return null
@@ -34,8 +33,8 @@ export function ChangedFilesCard({ items }: { items: ChatItem[] }) {
           const name = folderName(shown)
           return (
             <li key={path} title={path}>
-              {isMarkdown(shown) && !shown.startsWith('/') ? (
-                <button className="document-link" onClick={() => showDocument(shown)}>
+              {!shown.startsWith('/') ? (
+                <button className="document-link" onClick={() => showFile(shown)}>
                   {name}
                 </button>
               ) : (

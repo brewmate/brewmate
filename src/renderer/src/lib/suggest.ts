@@ -52,7 +52,7 @@ export function matchCommands(commands: SlashCommand[], query: string): Suggesti
   }))
 }
 
-export function best<T>(list: T[], query: string, key: (entry: T) => string): T[] {
+export function best<T>(list: T[], query: string, key: (entry: T) => string, max = MAX_RESULTS): T[] {
   const term = query.toLowerCase()
   const scored: { entry: T; score: number; length: number }[] = []
   for (const entry of list) {
@@ -62,7 +62,7 @@ export function best<T>(list: T[], query: string, key: (entry: T) => string): T[
   }
   return scored
     .sort((a, b) => b.score - a.score || a.length - b.length)
-    .slice(0, MAX_RESULTS)
+    .slice(0, max)
     .map(({ entry }) => entry)
 }
 

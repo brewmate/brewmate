@@ -2,7 +2,7 @@ import { Columns2, FileText, Folder, GitBranch, PanelLeft, PanelRight, Plus, Squ
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { avatarOf } from '../../shared/avatar'
 import { isBotFolder } from '../../shared/bot-files'
-import { documentsOf, isMarkdown, markdown, planOf, planPrompt } from '../../shared/documents'
+import { documentsOf, fileDocument, planOf, planPrompt } from '../../shared/documents'
 import { READ_ONLY_TOOLS } from '../../shared/edits'
 import { isGateway } from '../../shared/gateways'
 import { fitMode, MODES, type ConnectedGateways, type Conversation, type Mode, type Provider, type Settings, type Summary } from '../../shared/types'
@@ -69,8 +69,10 @@ export function App() {
   const [draftProject, setDraftProject] = useState<string | null>(null)
   /** O painel à direita: um de cada vez. */
   const [panel, setPanel] = useState<'changes' | 'documents'>()
-  /** Sem escolha nesta thread, aparece o documento mais novo. */
-  const [chosenDocument, setChosenDocument] = useState<{ thread: string; id: string }>()
+  /** Sem escolha nesta thread, aparece o documento mais novo. `asked` changes each time, to go back to the same line. */
+  const [chosenDocument, setChosenDocument] = useState<{ thread: string; id: string; file?: boolean; line?: number; asked: number }>()
+  /** The last file opened in each thread, which a plan that arrives may have covered. */
+  const [lastFile, setLastFile] = useState<Record<string, string>>({})
   /** `auto`: aparece quando há espaço. */
   const [details, setDetails] = useState<'auto' | 'open' | 'closed'>('auto')
   const detailsArea = useRef<HTMLDivElement>(null)
@@ -202,7 +204,14 @@ export function App() {
   const togglePanel = (name: 'changes' | 'documents') => setPanel((shown) => (shown === name ? undefined : name))
   const showChanges = useCallback(() => setPanel('changes'), [])
   const showDocument = useCallback((id: string, thread = openId) => {
-    if (thread) setChosenDocument({ thread, id })
+    if (thread) setChosenDocument({ thread, id, asked: Date.now() })
+    setPanel('documents')
+  }, [openId])
+  const showFile = useCallback((path: string, line?: number, thread = openId) => {
+    if (thread) {
+      setChosenDocument({ thread, id: path, file: true, line, asked: Date.now() })
+      setLastFile((files) => ({ ...files, [thread]: path }))
+    }
     setPanel('documents')
   }, [openId])
   const workdir = summary?.workdir
@@ -213,13 +222,15 @@ export function App() {
   const waitingPlan = planPrompt(open?.prompts ?? [])
   const waitingText = waitingPlan?.kind === 'approval' ? planOf(waitingPlan.toolName, waitingPlan.input) : undefined
   const waitingDocument = waitingText && documents.find((document) => document.kind === 'plan' && document.text === waitingText)
-  const chosenId = chosenDocument?.thread === openId ? chosenDocument?.id : undefined
+  const chosen = chosenDocument?.thread === openId ? chosenDocument : undefined
   const shownDocument =
     // O pedido e a ferramenta que propuseram o mesmo plano têm ids diferentes.
-    (chosenId === waitingPlan?.id && waitingDocument) ||
-    documents.find(({ id }) => id === chosenId) ||
+    (chosen?.id === waitingPlan?.id && waitingDocument) ||
+    documents.find(({ id }) => id === chosen?.id) ||
     // Citado na conversa, mas não escrito por ela.
-    (chosenId && isMarkdown(chosenId) ? markdown(chosenId) : documents.at(-1))
+    (chosen?.file ? fileDocument(chosen.id) : waitingDocument || documents.findLast(({ kind }) => kind !== 'code'))
+  const opened = openId && lastFile[openId]
+  const listed = [...(opened && !documents.some(({ id }) => id === opened) ? [fileDocument(opened)] : []), ...documents]
   useEffect(() => {
     // Um plano à espera abre sozinho; fechado, só volta com outro.
     if (!waitingPlan?.id) return
@@ -231,6 +242,7 @@ export function App() {
       cwd: summary?.workdir,
       showChanges,
       showDocument,
+      showFile,
       openThread: (id: string) => void openConversation(id),
       botWaiting: summary?.asking === 'waiting',
       bots,
@@ -238,7 +250,7 @@ export function App() {
       agents: settings.agents,
       configure: showProviders
     }),
-    [bots, gateways, settings.agents, showProviders, summary?.workdir, summary?.asking, showChanges, showDocument, openConversation]
+    [bots, gateways, settings.agents, showProviders, summary?.workdir, summary?.asking, showChanges, showDocument, showFile, openConversation]
   )
   const { refresh } = git
   useEffect(() => {
@@ -469,7 +481,7 @@ export function App() {
     ...(summary
       ? [
           { label: t('Changes in the folder'), shortcut: `${mod}D`, run: () => togglePanel('changes') },
-          { label: t('Plans and documents'), run: () => togglePanel('documents') },
+          { label: t('Files'), run: () => togglePanel('documents') },
           { label: 'Terminal', shortcut: `${mod}J`, run: () => toggleTerminal() }
         ]
       : [])
@@ -681,16 +693,9 @@ export function App() {
               >
                 <SquareTerminal />
               </IconButton>
-              {(documents.length > 0 || panel === 'documents') && (
-                <IconButton
-                  className="panel-toggle"
-                  label={t('Plans and documents')}
-                  aria-pressed={panel === 'documents'}
-                  onClick={() => togglePanel('documents')}
-                >
-                  <FileText />
-                </IconButton>
-              )}
+              <IconButton className="panel-toggle" label={t('Files')} aria-pressed={panel === 'documents'} onClick={() => togglePanel('documents')}>
+                <FileText />
+              </IconButton>
               <IconButton
                 className="panel-toggle"
                 title={t('Changes in the folder (⌘D)')}
@@ -932,10 +937,12 @@ export function App() {
       {panel === 'documents' && summary && !configuring && (
         <DocumentsPanel
           id={summary.id}
-          documents={shownDocument && !documents.includes(shownDocument) ? [shownDocument, ...documents] : documents}
+          documents={listed}
           shown={shownDocument}
+          line={chosen?.line}
+          asked={chosen?.asked}
           version={git.version}
-          onChoose={(id) => setChosenDocument({ thread: summary.id, id })}
+          onChoose={(document) => (document.kind === 'plan' ? showDocument(document.id) : showFile(document.path))}
           onAnswer={
             waitingPlan && shownDocument === waitingDocument
               ? (answer) => void window.ade.answer(summary.id, waitingPlan.id, answer)

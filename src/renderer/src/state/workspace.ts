@@ -5,8 +5,10 @@ import type { Bot, ConnectedGateways, Settings } from '../../../shared/types'
 export const Workspace = createContext<{
   cwd?: string
   showChanges: () => void
-  /** Abre ao lado um plano, pelo id, ou um Markdown, pelo caminho; sem `thread`, o da thread ativa. */
+  /** Abre ao lado um plano, pelo id; sem `thread`, o da thread ativa. */
   showDocument: (id: string, thread?: string) => void
+  /** Opens beside the thread a file of its folder, by the relative path, at a line if there is one. */
+  showFile: (path: string, line?: number, thread?: string) => void
   openThread: (id: string) => void
   /** Runs code in the terminal of the thread; absent where there is no terminal. */
   runCode?: (code: string) => void
@@ -22,6 +24,7 @@ export const Workspace = createContext<{
 }>({
   showChanges: () => {},
   showDocument: () => {},
+  showFile: () => {},
   openThread: () => {},
   botWaiting: false,
   bots: [],

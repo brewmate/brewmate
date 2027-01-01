@@ -37,7 +37,7 @@ export function useSuggestions(token: Token | null, place: Place, provider: Prov
     setFailed(false)
     const loading =
       kind === 'file'
-        ? window.ade.listFiles(place).then((loaded) => !stale && setFiles(loaded))
+        ? window.ade.listFiles(place).then((loaded) => !stale && setFiles(loaded.files))
         : loadCommands(place, provider).then((loaded) => !stale && setCommands(loaded))
     loading.catch(() => !stale && setFailed(true))
     return () => {

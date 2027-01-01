@@ -394,6 +394,9 @@ export const DEFAULT_SETTINGS: Settings = {
   agents: {}
 }
 
+/** Paths relative to the folder. `partial`: there are more than the app lists. */
+export type FileList = { files: string[]; partial: boolean }
+
 /** O que já saiu no terminal e a posição do próximo pedaço, para não repetir nada. */
 export type TerminalSnapshot = { buffer: string; next: number; exited?: number }
 
@@ -509,8 +512,8 @@ export type AdeApi = {
   setMode(id: string, mode: Mode): Promise<void>
   /** Troca o agente de uma thread parada; o novo recebe o histórico com a próxima mensagem. */
   setProvider(id: string, provider: Provider): Promise<void>
-  /** Arquivos que podem ser citados com `@`. */
-  listFiles(place: Place): Promise<string[]>
+  /** Arquivos da pasta, para citar com `@` ou abrir ao lado. */
+  listFiles(place: Place): Promise<FileList>
   /** Comandos `/` do agente; vazio quando ele não os informa. */
   listCommands(place: Place, provider: Provider): Promise<SlashCommand[]>
   /** Caminho no disco de um arquivo solto ou escolhido na janela. */
@@ -518,7 +521,7 @@ export type AdeApi = {
   /** Mudanças do Git na pasta da thread. */
   getChanges(id: string): Promise<Changes>
   getFileDiff(id: string, path: string): Promise<FileDiff>
-  /** O texto de um Markdown da pasta da thread. */
+  /** O texto de um arquivo da pasta da thread. */
   readDocument(id: string, path: string): Promise<string>
   getGitState(id: string): Promise<GitState>
   commit(id: string, message: string): Promise<void>

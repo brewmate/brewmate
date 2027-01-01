@@ -405,9 +405,35 @@ button.panel-toggle[aria-pressed='true'] { background: var(--selected); color: v
 /* Um texto para ler pede mais largura que uma lista de arquivos. */
 .documents { width: clamp(420px, 40vw, 680px); }
 .documents h2 { min-width: 0; }
-.documents .select { min-width: 0; max-width: calc(100% - 40px); }
+button.file-title { display: flex; align-items: center; gap: 7px; min-width: 0; margin-left: -8px; padding: 4px 8px; border: 0; }
+.file-title > .truncate:first-child { flex: 0 1 auto; font-weight: 600; }
+.file-title small { flex: 0 1000 auto; color: var(--muted); font-size: 12px; }
+.file-title > svg { color: var(--muted); }
+.file-tools { flex: none; display: flex; margin-left: auto; }
+.file-views { flex: none; display: flex; padding: 2px 16px 10px; }
+.file-picker { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.file-entries { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 16px; }
+.file-entries h3 { margin: 0; }
+.file-entry { display: flex; align-items: center; gap: 7px; min-height: 28px; padding: 0 10px; border-radius: 8px; cursor: default; }
+.file-entry[data-active] { background: var(--hover); }
+.file-entry[aria-selected='true'] { background: var(--selected); }
+.file-entry > svg { color: var(--muted); }
+.file-entry > .truncate { flex: 0 1 auto; }
+.file-entry small { flex: 0 1000 auto; color: var(--muted); font-size: 12px; }
+.file-entry > .chevron { width: 12px; height: 12px; margin-right: -3px; }
+.file-entry > .chevron.none { visibility: hidden; }
+.file-entry[aria-expanded='true'] > .chevron { transform: rotate(90deg); }
+/* The colors of the code, from the ones of the app, so both themes work. */
+.code-view { --code-foreground: var(--foreground); --code-token-comment: var(--muted); --code-token-keyword: var(--chat); --code-token-string: var(--success); --code-token-string-expression: var(--success); --code-token-constant: var(--tool); --code-token-function: var(--info); --code-token-parameter: var(--foreground); --code-token-punctuation: color-mix(in srgb, var(--foreground) 70%, transparent); --code-token-link: var(--info); padding: 4px 0 24px; font: 12px/20px var(--mono); tab-size: 4; }
+.code-lines { content-visibility: auto; }
+.code-lines > div { padding: 0 16px 0 0; white-space: pre; }
+/* As content of the style, the number is not copied with the code. */
+.code-lines > div::before { content: attr(data-line); position: sticky; left: 0; display: inline-block; width: calc(var(--digits) + 24px); margin-right: 8px; padding-right: 8px; background: var(--sidebar); color: var(--muted); text-align: right; }
+.code-lines > .marked, .code-lines > .marked::before { background: color-mix(in srgb, var(--attention) 18%, var(--sidebar)); }
 .documents-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px 32px; font-size: 14px; line-height: 1.6; outline-offset: -2px; }
+.documents-body.code { overflow-x: auto; padding: 0; }
 .documents-body .changes-empty { padding: 0; }
+.documents-body.code .changes-empty { padding: 8px 16px; }
 .documents-actions { display: none; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); }
 button.document-link { display: inline; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: inherit; }
 button.document-link:hover:not(:disabled) { background: none; text-decoration: underline; text-underline-offset: 3px; }
