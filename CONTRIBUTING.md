@@ -25,7 +25,11 @@ installed app, in `~/Library/Application Support/Brewmate Dev`.
   type check fails if a translation is missing or uses different values.
 - Code comments are in Brazilian Portuguese. Commits, issues and documentation are in English.
 - Comments explain why, not what.
-- Use the existing `Select`, `Menu` and `Picker` components instead of native controls.
+- Use the components in `src/renderer/src/components/ui` instead of native controls: `Button`, `IconButton`, `Dialog`,
+  `FormDialog`, `TextInput`, `TextArea`, `Switch`, `Select`, `Menu`, `Picker` and `Tag`. A clickable row that exists in a
+  single place can keep its own `<button>`.
+- A component goes to `ui` when it is a basic control or has two real uses. It takes the native props of its element, its
+  styles go in `ui.css`, and it knows nothing about threads, bots, `window.ade` or the state of the app.
 - Colors come from the variables at the top of `src/renderer/src/styles.css`. Check the light and dark themes.
 - Never build a shell command from text. Pass arguments as a list, as `worktrees.ts` does.
 - If you adapt code from another project, check its license and credit it in `THIRD_PARTY_NOTICES.md`.
