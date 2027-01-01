@@ -44,7 +44,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm pack:app
       # The app people download, not the source: a file missing from the package only shows up here.
-      - run: APP="$(ls -d "$PWD"/dist/mac*/Brewmate.app)" pnpm test
+      # On screen, so opening and showing the window is covered too.
+      - run: HEADED=1 APP="$(ls -d "$PWD"/dist/mac*/Brewmate.app)" pnpm test
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
