@@ -16,6 +16,7 @@ Brewmate starts coding agents that read files, edit them and run commands with y
 
 - Only add folders you trust. Agents load configuration from the folder, and it can run commands without asking.
 - The permission mode of a thread decides what runs without your approval.
+- The Run code button of an answer runs that code in your terminal, with your permissions. Read it first.
 - A worktree separates changes. It is not a sandbox.
 
 Reports we especially want to see:

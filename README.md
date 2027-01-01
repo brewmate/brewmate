@@ -40,7 +40,8 @@ OpenCode run on Claude Code, so they need it installed too. There is no Brewmate
 - **English and Portuguese.** The interface follows your system language, or the one you choose in Settings.
 - **Your agents, your way.** Settings shows which agents are installed and how to install the others. Hide the ones you do
   not use, or set the command, arguments and environment variables of each.
-- **Terminal.** A shell for each thread, in the folder where the agent is working.
+- **Terminal.** A shell for each thread, in the folder where the agent is working. Run a code block of an answer there with
+  one click.
 
 ## Agents
 

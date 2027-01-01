@@ -52,7 +52,7 @@ session if it comes back and only receives what it missed.
 | `bots/bots.ts`, `scheduledTasks/scheduler.ts` | Bots, their memory and their schedules |
 | `scheduledTasks/routines.ts` | Scheduled tasks that do not belong to a bot |
 | `provider/gateways.ts` | Encrypted API keys |
-| `terminal/terminals.ts` | One shell per thread |
+| `terminal/terminals.ts` | One shell per thread, and the code blocks that run in it, only when its prompt is free |
 | `voice/voice.ts` | Dictation: sends the microphone audio to `native/speech.swift`, which transcribes it with Apple's Speech framework |
 | `workspace/` | Trusted projects, their files, and the tasks and columns of the boards |
 
