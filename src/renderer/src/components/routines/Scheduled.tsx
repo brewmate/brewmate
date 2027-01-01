@@ -10,6 +10,7 @@ import { AgentLogo } from '../AgentLogo'
 import { BotAvatar } from '../bots/BotAvatar'
 import { t } from '../../../../shared/i18n'
 import { Button, IconButton } from '../ui/Button'
+import { Switch } from '../ui/Switch'
 
 type Props = {
   routines: Routine[]
@@ -87,7 +88,7 @@ export function Scheduled({ routines, bots, conversations, canCreate, onNew, onE
                 <Play />
               </IconButton>
               <label className="setting">
-                <input type="checkbox" role="switch" aria-label={t('On')} checked={routine.enabled} onChange={() => void toggle(routine)} />
+                <Switch aria-label={t('On')} checked={routine.enabled} onChange={() => void toggle(routine)} />
               </label>
             </li>
           ))}

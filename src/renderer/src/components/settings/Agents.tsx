@@ -7,6 +7,8 @@ import { AGENT } from '../../lib/agents'
 import { errorMessage } from '../../lib/format'
 import { t } from '../../../../shared/i18n'
 import { Button, IconButton } from '../ui/Button'
+import { TextArea, TextInput } from '../ui/Field'
+import { Switch } from '../ui/Switch'
 
 type Props = { settings: Settings; onChange: (agents: Settings['agents']) => Promise<void> }
 
@@ -97,14 +99,12 @@ function AgentItem({ engine, found, config, isDefault, onChange }: ItemProps) {
             <ChevronDown className="agent-chevron" />
           </Button>
           {found && (
-            <input
-              type="checkbox"
-              role="switch"
+            <Switch
               aria-label={t('Show {name} in the choices', { name })}
               title={isDefault ? t('Choose another agent for new threads before turning this one off.') : t('Show {name} in the choices', { name })}
               disabled={isDefault}
               checked={isDefault || !config.off}
-              onChange={(event) => void onChange({ ...config, off: event.target.checked ? undefined : true }, false).catch(() => {})}
+              onChange={(on) => void onChange({ ...config, off: on ? undefined : true }, false).catch(() => {})}
             />
           )}
         </span>
@@ -177,28 +177,35 @@ function ConfigForm({
         onClose()
       }}
     >
-      <label className="field">
-        {t('Command')}
-        <input
-          autoFocus
-          spellCheck={false}
-          placeholder={ENGINES[engine].command}
-          value={command}
-          aria-invalid={badCommand}
-          onChange={(event) => setCommand(event.target.value)}
-        />
-        <small>{badCommand ? t('Use a name or the full path.') : t('A name or the full path of the program. Empty uses the installed one.')}</small>
-      </label>
-      <label className="field">
-        {t('Arguments')}
-        <input spellCheck={false} value={args} aria-invalid={badArgs} onChange={(event) => setArgs(event.target.value)} />
-        <small>{badArgs ? t('Close the quote to save.') : t('Added every time it starts. They can override the permission chosen in the thread.')}</small>
-      </label>
-      <label className="field">
-        {t('Environment variables')}
-        <textarea rows={3} spellCheck={false} placeholder="NAME=value" value={env} aria-invalid={badEnv} onChange={(event) => setEnv(event.target.value)} />
-        <small>{badEnv ? t('Write one NAME=value per line.') : t('One per line. Saved as plain text on this computer.')}</small>
-      </label>
+      <TextInput
+        label={t('Command')}
+        autoFocus
+        spellCheck={false}
+        placeholder={ENGINES[engine].command}
+        value={command}
+        invalid={badCommand}
+        hint={badCommand ? t('Use a name or the full path.') : t('A name or the full path of the program. Empty uses the installed one.')}
+        onChange={(event) => setCommand(event.target.value)}
+      />
+      <TextInput
+        label={t('Arguments')}
+        spellCheck={false}
+        value={args}
+        invalid={badArgs}
+        hint={badArgs ? t('Close the quote to save.') : t('Added every time it starts. They can override the permission chosen in the thread.')}
+        onChange={(event) => setArgs(event.target.value)}
+      />
+      <TextArea
+        label={t('Environment variables')}
+        className="mono"
+        rows={3}
+        spellCheck={false}
+        placeholder="NAME=value"
+        value={env}
+        invalid={badEnv}
+        hint={badEnv ? t('Write one NAME=value per line.') : t('One per line. Saved as plain text on this computer.')}
+        onChange={(event) => setEnv(event.target.value)}
+      />
       {error && (
         <p className="error" role="alert">
           {error}

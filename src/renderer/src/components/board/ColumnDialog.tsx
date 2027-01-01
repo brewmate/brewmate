@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { avatarOf } from '../../../../shared/avatar'
 import type { BoardColumn } from '../../../../shared/columns'
 import type { Bot } from '../../../../shared/types'
@@ -8,6 +8,8 @@ import { ProjectBadge } from '../ProjectBadge'
 import { SelectRow } from '../settings/SettingsPage'
 import { t } from '../../../../shared/i18n'
 import { Button } from '../ui/Button'
+import { FormDialog } from '../ui/Dialog'
+import { TextArea, TextInput } from '../ui/Field'
 
 type Props = {
   /** Ausente ao criar uma coluna. */
@@ -30,14 +32,8 @@ export function ColumnDialog({ column, cwd, showProject, columns, bots, onNewBot
   const [after, setAfter] = useState((column ? columns[columns.indexOf(column) - 1] : others.at(-1))?.id ?? '')
   const [error, setError] = useState<string>()
   const [saving, setSaving] = useState(false)
-  const dialog = useRef<HTMLDialogElement>(null)
   const first = useRef<HTMLInputElement>(null)
   const ready = name.trim() !== '' && mission.trim() !== '' && bots.some(({ id }) => id === botId)
-
-  useEffect(() => {
-    dialog.current?.showModal()
-    first.current?.focus()
-  }, [])
 
   const save = async () => {
     if (saving || !ready) return
@@ -53,89 +49,14 @@ export function ColumnDialog({ column, cwd, showProject, columns, bots, onNewBot
   }
 
   return (
-    <dialog
-      ref={dialog}
-      className="bot-dialog task-dialog"
-      aria-label={column ? t('Edit column') : t('New column')}
+    <FormDialog
+      title={column ? t('Edit column') : t('New column')}
+      initialFocus={first}
       onClose={onClose}
-      // Os atalhos da tela não valem aqui, e o Escape fecha só esta janela.
-      onKeyDown={(event) => {
-        event.stopPropagation()
-        if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return
-        event.preventDefault()
-        void save()
-      }}
-    >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          void save()
-        }}
-      >
-        <div className="bot-fields">
-          <h2>{column ? t('Edit column') : t('New column')}</h2>
-          <p className="muted">{t('Drop a card here and the bot starts. Its answer appears in the thread.')}</p>
-          {showProject && (
-            <p className="column-project">
-              <ProjectBadge cwd={cwd} /> {folderName(cwd)}
-            </p>
-          )}
-          <label className="field">
-            {t('Name')}
-            <input ref={first} required maxLength={40} value={name} placeholder={t('E.g.: Security')} onChange={(event) => setName(event.target.value)} />
-          </label>
-          {bots.length === 0 ? (
-            <div className="setting">
-              <span className="setting-text">
-                Bot
-                <small>{t('No bot works in this project yet.')}</small>
-              </span>
-              <Button
-                type="button"
-                onClick={() => {
-                  onClose()
-                  onNewBot()
-                }}
-              >
-                {t('Create a bot')}
-              </Button>
-            </div>
-          ) : (
-            <SelectRow
-              label="Bot"
-              value={botId}
-              options={bots.map((bot) => ({ value: bot.id, label: bot.name, icon: <BotAvatar avatar={avatarOf(bot)} /> }))}
-              onChange={setBotId}
-            />
-          )}
-          <label className="field">
-            {t('Mission')}
-            <textarea
-              required
-              rows={5}
-              value={mission}
-              placeholder={t('E.g.: Look for security flaws in the changes of this thread and fix the serious ones.')}
-              onChange={(event) => setMission(event.target.value)}
-            />
-          </label>
-          {others.length > 0 && (
-            <SelectRow
-              label={t('Position')}
-              value={after}
-              options={[
-                { value: '', label: t('After {name}', { name: t('To review') }) },
-                ...others.map((other) => ({ value: other.id, label: t('After {name}', { name: other.name }) }))
-              ]}
-              onChange={setAfter}
-            />
-          )}
-        </div>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <footer>
+      onSubmit={() => void save()}
+      error={error}
+      footer={
+        <>
           {column && (
             <Button
               type="button"
@@ -156,8 +77,59 @@ export function ColumnDialog({ column, cwd, showProject, columns, bots, onNewBot
           <Button variant="primary" disabled={saving || !ready}>
             {column ? t('Save') : t('Create column')}
           </Button>
-        </footer>
-      </form>
-    </dialog>
+        </>
+      }
+    >
+      <p className="muted">{t('Drop a card here and the bot starts. Its answer appears in the thread.')}</p>
+      {showProject && (
+        <p className="column-project">
+          <ProjectBadge cwd={cwd} /> {folderName(cwd)}
+        </p>
+      )}
+      <TextInput label={t('Name')} ref={first} required maxLength={40} value={name} placeholder={t('E.g.: Security')} onChange={(event) => setName(event.target.value)} />
+      {bots.length === 0 ? (
+        <div className="setting">
+          <span className="setting-text">
+            Bot
+            <small>{t('No bot works in this project yet.')}</small>
+          </span>
+          <Button
+            type="button"
+            onClick={() => {
+              onClose()
+              onNewBot()
+            }}
+          >
+            {t('Create a bot')}
+          </Button>
+        </div>
+      ) : (
+        <SelectRow
+          label="Bot"
+          value={botId}
+          options={bots.map((bot) => ({ value: bot.id, label: bot.name, icon: <BotAvatar avatar={avatarOf(bot)} /> }))}
+          onChange={setBotId}
+        />
+      )}
+      <TextArea
+        label={t('Mission')}
+        required
+        rows={5}
+        value={mission}
+        placeholder={t('E.g.: Look for security flaws in the changes of this thread and fix the serious ones.')}
+        onChange={(event) => setMission(event.target.value)}
+      />
+      {others.length > 0 && (
+        <SelectRow
+          label={t('Position')}
+          value={after}
+          options={[
+            { value: '', label: t('After {name}', { name: t('To review') }) },
+            ...others.map((other) => ({ value: other.id, label: t('After {name}', { name: other.name }) }))
+          ]}
+          onChange={setAfter}
+        />
+      )}
+    </FormDialog>
   )
 }

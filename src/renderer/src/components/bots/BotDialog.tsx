@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useRef, useState, type PointerEvent } from 'react'
 import { avatarOf, randomAvatar } from '../../../../shared/avatar'
 import {
   fitMode,
@@ -17,9 +17,11 @@ import { BotAvatar } from './BotAvatar'
 import { DAYS, FREQUENCY } from '../../lib/bots'
 import { errorMessage, folderName } from '../../lib/format'
 import { Select } from '../ui/Select'
-import { modeOptions, SelectRow, Switch } from '../settings/SettingsPage'
+import { modeOptions, SelectRow } from '../settings/SettingsPage'
 import { t } from '../../../../shared/i18n'
 import { Button, IconButton } from '../ui/Button'
+import { FormDialog } from '../ui/Dialog'
+import { TextArea, TextInput } from '../ui/Field'
 
 type Props = {
   /** Ausente ao criar um bot. */
@@ -38,7 +40,6 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
   const [avatar, setAvatar] = useState(() => (bot ? avatarOf(bot) : randomAvatar()))
   const [error, setError] = useState<string>()
   const [saving, setSaving] = useState(false)
-  const dialog = useRef<HTMLDialogElement>(null)
   const name = useRef<HTMLInputElement>(null)
   const set = (change: Partial<BotInput>) => setDraft((current) => ({ ...current, ...change }))
   const setSchedule = (id: string, change: Partial<Schedule>) =>
@@ -47,11 +48,6 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
       schedules: current.schedules.map((item) => (item.id === id ? { ...item, ...change } : item))
     }))
 
-  useEffect(() => {
-    dialog.current?.showModal()
-    // Sozinho, o navegador põe o foco na área que rola.
-    name.current?.focus()
-  }, [])
   const chooseAgent = (provider: Provider, model: string) =>
     set({
       provider,
@@ -76,6 +72,7 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
     })
 
   const save = async () => {
+    if (saving || !draft.name.trim()) return
     setSaving(true)
     setError(undefined)
     try {
@@ -89,139 +86,24 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
   const projectOptions = projects.map((path) => ({ value: path, label: folderName(path) }))
 
   return (
-    <dialog
-      ref={dialog}
-      className="bot-dialog"
-      aria-label={bot ? t('Edit bot') : t('New bot')}
+    <FormDialog
+      title={bot ? t('Edit bot') : t('New bot')}
+      initialFocus={name}
       onClose={onClose}
-      // O Escape daqui fecha só esta janela.
-      onKeyDown={(event) => event.key === 'Escape' && event.stopPropagation()}
+      onSubmit={() => void save()}
+      error={error}
       onPointerMove={lookAtPointer}
-    >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          void save()
-        }}
-      >
-        <div className="bot-columns">
-          <section className="bot-look" aria-label="Avatar">
-            <div className="avatar-preview">
-              {/* A chave refaz o desenho, para a troca de forma entrar com um salto. */}
-              <BotAvatar key={avatar.shape} avatar={avatar} />
-            </div>
-            <AvatarPicker value={avatar} onChange={setAvatar} />
-          </section>
-          <div className="bot-fields">
-            <h2>{bot ? t('Edit bot') : t('New bot')}</h2>
-            <label className="field">
-              {t('Name')}
-              <input
-                ref={name}
-                required
-                maxLength={40}
-                value={draft.name}
-                onChange={(event) => set({ name: event.target.value })}
-              />
-            </label>
-            <label className="field">
-              {t('What it does')}
-              <textarea
-                rows={3}
-                value={draft.role}
-                placeholder={t('E.g.: Takes care of the backend. Before changing an API, checks who uses it.')}
-                onChange={(event) => set({ role: event.target.value })}
-              />
-            </label>
-            <SelectRow
-              label={t('Project')}
-              value={draft.cwd ?? ''}
-              options={[{ value: '', label: t('All projects') }, ...projectOptions]}
-              onChange={(cwd) => set({ cwd: cwd || undefined })}
-            />
-            <AgentModelRow provider={draft.provider} model={draft.model} fixed={bot?.model !== undefined} onChange={chooseAgent} />
-            <SelectRow
-              label={t('Permission')}
-              value={draft.mode}
-              options={modeOptions(draft.provider)}
-              onChange={(mode) => set({ mode: mode as Mode })}
-            />
-            <div className="setting">
-              <span className="setting-text">
-                {t('Scheduled tasks')}
-                <small>{t('They run only while Brewmate is open. If one needs approval, it waits for you.')}</small>
-              </span>
-              <Button type="button" className="add-schedule" onClick={addSchedule}>
-                <Plus /> {t('Add')}
-              </Button>
-            </div>
-            {draft.schedules.map((schedule, index) => (
-              <fieldset key={schedule.id} aria-label={t('Task {number}', { number: index + 1 })}>
-                <textarea
-                  required
-                  rows={2}
-                  value={schedule.prompt}
-                  aria-label={t('What to do')}
-                  placeholder={t('What to do')}
-                  onChange={(event) => setSchedule(schedule.id, { prompt: event.target.value })}
-                />
-                <div className="schedule-row">
-                  <Select
-                    aria-label={t('Frequency')}
-                    value={schedule.every}
-                    options={Object.entries(FREQUENCY).map(([value, label]) => ({ value, label: t(label) }))}
-                    onChange={(every) => setSchedule(schedule.id, { every: every as Schedule['every'] })}
-                  />
-                  {schedule.every === 'week' && (
-                    <Select
-                      aria-label={t('Day')}
-                      value={String(schedule.day)}
-                      options={DAYS.map((label, day) => ({ value: String(day), label: t(label) }))}
-                      onChange={(day) => setSchedule(schedule.id, { day: Number(day) })}
-                    />
-                  )}
-                  <input
-                    type="time"
-                    required
-                    aria-label={t('Time')}
-                    value={schedule.time}
-                    onChange={(event) => setSchedule(schedule.id, { time: event.target.value })}
-                  />
-                  {!draft.cwd && projects.length > 0 && (
-                    <Select
-                      aria-label={t('Task project')}
-                      value={schedule.cwd}
-                      options={[{ value: '', label: t('No project') }, ...projectOptions]}
-                      onChange={(cwd) => setSchedule(schedule.id, { cwd })}
-                    />
-                  )}
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={schedule.enabled}
-                      onChange={(event) => setSchedule(schedule.id, { enabled: event.target.checked })}
-                    />
-                    {t('On')}
-                  </label>
-                  <IconButton
-                    type="button"
-                    className="push"
-                    label={t('Remove task')}
-                    onClick={() => set({ schedules: draft.schedules.filter((item) => item !== schedule) })}
-                  >
-                    <Trash2 />
-                  </IconButton>
-                </div>
-              </fieldset>
-            ))}
+      aside={
+        <section className="bot-look" aria-label="Avatar">
+          <div className="avatar-preview">
+            {/* A chave refaz o desenho, para a troca de forma entrar com um salto. */}
+            <BotAvatar key={avatar.shape} avatar={avatar} />
           </div>
-        </div>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <footer>
+          <AvatarPicker value={avatar} onChange={setAvatar} />
+        </section>
+      }
+      footer={
+        <>
           {bot && (
             <Button
               type="button"
@@ -242,9 +124,106 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
           <Button variant="primary" disabled={saving || !draft.name.trim()}>
             {bot ? t('Save') : t('Create bot')}
           </Button>
-        </footer>
-      </form>
-    </dialog>
+        </>
+      }
+    >
+      <TextInput
+        label={t('Name')}
+        ref={name}
+        required
+        maxLength={40}
+        value={draft.name}
+        onChange={(event) => set({ name: event.target.value })}
+      />
+      <TextArea
+        label={t('What it does')}
+        rows={3}
+        value={draft.role}
+        placeholder={t('E.g.: Takes care of the backend. Before changing an API, checks who uses it.')}
+        onChange={(event) => set({ role: event.target.value })}
+      />
+      <SelectRow
+        label={t('Project')}
+        value={draft.cwd ?? ''}
+        options={[{ value: '', label: t('All projects') }, ...projectOptions]}
+        onChange={(cwd) => set({ cwd: cwd || undefined })}
+      />
+      <AgentModelRow provider={draft.provider} model={draft.model} fixed={bot?.model !== undefined} onChange={chooseAgent} />
+      <SelectRow
+        label={t('Permission')}
+        value={draft.mode}
+        options={modeOptions(draft.provider)}
+        onChange={(mode) => set({ mode: mode as Mode })}
+      />
+      <div className="setting">
+        <span className="setting-text">
+          {t('Scheduled tasks')}
+          <small>{t('They run only while Brewmate is open. If one needs approval, it waits for you.')}</small>
+        </span>
+        <Button type="button" className="add-schedule" onClick={addSchedule}>
+          <Plus /> {t('Add')}
+        </Button>
+      </div>
+      {draft.schedules.map((schedule, index) => (
+        <fieldset key={schedule.id} aria-label={t('Task {number}', { number: index + 1 })}>
+          <textarea
+            required
+            rows={2}
+            value={schedule.prompt}
+            aria-label={t('What to do')}
+            placeholder={t('What to do')}
+            onChange={(event) => setSchedule(schedule.id, { prompt: event.target.value })}
+          />
+          <div className="schedule-row">
+            <Select
+              aria-label={t('Frequency')}
+              value={schedule.every}
+              options={Object.entries(FREQUENCY).map(([value, label]) => ({ value, label: t(label) }))}
+              onChange={(every) => setSchedule(schedule.id, { every: every as Schedule['every'] })}
+            />
+            {schedule.every === 'week' && (
+              <Select
+                aria-label={t('Day')}
+                value={String(schedule.day)}
+                options={DAYS.map((label, day) => ({ value: String(day), label: t(label) }))}
+                onChange={(day) => setSchedule(schedule.id, { day: Number(day) })}
+              />
+            )}
+            <input
+              type="time"
+              required
+              aria-label={t('Time')}
+              value={schedule.time}
+              onChange={(event) => setSchedule(schedule.id, { time: event.target.value })}
+            />
+            {!draft.cwd && projects.length > 0 && (
+              <Select
+                aria-label={t('Task project')}
+                value={schedule.cwd}
+                options={[{ value: '', label: t('No project') }, ...projectOptions]}
+                onChange={(cwd) => setSchedule(schedule.id, { cwd })}
+              />
+            )}
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={schedule.enabled}
+                onChange={(event) => setSchedule(schedule.id, { enabled: event.target.checked })}
+              />
+              {t('On')}
+            </label>
+            <IconButton
+              type="button"
+              className="push"
+              label={t('Remove task')}
+              onClick={() => set({ schedules: draft.schedules.filter((item) => item !== schedule) })}
+            >
+              <Trash2 />
+            </IconButton>
+          </div>
+        </fieldset>
+      ))}
+    </FormDialog>
   )
 }
 

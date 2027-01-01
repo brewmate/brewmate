@@ -22,6 +22,7 @@ import { useLanguage } from '../../i18n/useLanguage'
 import { Workspace } from '../../state/workspace'
 import { t, type Label } from '../../../../shared/i18n'
 import { Button } from '../ui/Button'
+import { Switch } from '../ui/Switch'
 
 const THEMES: [Theme, Label][] = [
   ['system', 'System'],
@@ -149,13 +150,13 @@ export function SettingsPage({ settings, version, update, onChange }: Props) {
 
         <section>
           <h2>{t('Alerts')}</h2>
-          <Switch
+          <SwitchRow
             label={t('Notifications')}
             hint={t('When an agent finishes or needs you and the app is not in focus.')}
             checked={settings.notifications}
             onChange={(notifications) => set({ notifications })}
           />
-          <Switch
+          <SwitchRow
             label={t('Number on the Dock')}
             hint={t('How many threads are waiting for your answer.')}
             checked={settings.badge}
@@ -205,18 +206,16 @@ function Text({ label, hint, id }: RowProps & { id: string }) {
   )
 }
 
-export function Switch({ checked, onChange, ...text }: RowProps & { checked: boolean; onChange: (on: boolean) => void }) {
+function SwitchRow({ checked, onChange, ...text }: RowProps & { checked: boolean; onChange: (on: boolean) => void }) {
   const id = useId()
   return (
     <label className="setting">
       <Text {...text} id={id} />
-      <input
-        type="checkbox"
-        role="switch"
+      <Switch
         aria-labelledby={`${id}-label`}
         aria-describedby={text.hint && `${id}-hint`}
         checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
+        onChange={onChange}
       />
     </label>
   )

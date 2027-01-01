@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import { addQuestion, dropQuestion, useQuestion, type Shown } from '../../lib/questions'
 import { t } from '../../../../shared/i18n'
 import { Button } from '../ui/Button'
+import { Dialog } from '../ui/Dialog'
 
 /** As perguntas do processo principal e os avisos da tela, um por vez. */
 export function Questions() {
@@ -26,14 +27,11 @@ function QuestionDialog({ question, onAnswer }: { question: Shown; onAnswer: (ye
   const dialog = useRef<HTMLDialogElement>(null)
   const safe = useRef<HTMLButtonElement>(null)
   const yes = useRef(false)
-  useEffect(() => {
-    dialog.current?.showModal()
-    // Enter sem pensar não apaga nada.
-    safe.current?.focus()
-  }, [])
   return (
-    <dialog
+    <Dialog
       ref={dialog}
+      // Enter sem pensar não apaga nada.
+      initialFocus={safe}
       className="question"
       role="alertdialog"
       aria-labelledby={`${id}-message`}
@@ -41,8 +39,6 @@ function QuestionDialog({ question, onAnswer }: { question: Shown; onAnswer: (ye
       tabIndex={-1}
       // Todo caminho passa por aqui, inclusive o Escape; ao fechar, o foco volta para onde estava.
       onClose={() => onAnswer(yes.current)}
-      // Os atalhos da tela esperam a resposta.
-      onKeyDown={(event) => event.stopPropagation()}
     >
       <h2 id={`${id}-message`}>{message}</h2>
       <p id={`${id}-detail`}>{detail}</p>
@@ -63,6 +59,6 @@ function QuestionDialog({ question, onAnswer }: { question: Shown; onAnswer: (ye
           </Button>
         )}
       </footer>
-    </dialog>
+    </Dialog>
   )
 }

@@ -1,6 +1,7 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { t } from '../../../../shared/i18n'
+import { Tag } from './Tag'
 
 export type SelectOption = {
   value: string
@@ -184,7 +185,7 @@ export function Select({ options, value, onChange, disabled, align = 'left', ...
                   <span className="truncate">{label}</span>
                   {description && <small>{description}</small>}
                 </span>
-                {tag && <span className="tag">{tag}</span>}
+                {tag && <Tag>{tag}</Tag>}
                 {index === chosen && <Check />}
               </div>
             </div>

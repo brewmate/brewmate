@@ -1,5 +1,6 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Tag } from './Tag'
 
 type Props = {
   /** Lido no botão e no menu. */
@@ -102,7 +103,7 @@ export function Option({ checked, disabled, title, description, tag, icon, onPic
         {title}
         {description && <small>{description}</small>}
       </span>
-      {tag && <span className="tag">{tag}</span>}
+      {tag && <Tag>{tag}</Tag>}
       {checked && <Check />}
     </button>
   )

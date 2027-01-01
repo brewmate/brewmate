@@ -7,6 +7,7 @@ import { Choice } from './SettingsPage'
 import { Workspace } from '../../state/workspace'
 import { t } from '../../../../shared/i18n'
 import { Button } from '../ui/Button'
+import { TextInput } from '../ui/Field'
 
 /** Conectar serviços que dão acesso a outros modelos; cada um conectado vira uma opção de agente. */
 export function Providers() {
@@ -103,26 +104,26 @@ function KeyForm({ id, plan: current, onClose }: { id: Gateway; plan?: GatewayPl
       }}
     >
       {plans && plan && <Choice label={t('How you pay')} options={plans.map(([value, label]) => [value, t(label)])} value={plan} onChange={setPlan} />}
-      <label className="field">
-        {t('API key')}
-        <input
-          type="password"
-          autoFocus
-          required
-          autoComplete="off"
-          spellCheck={false}
-          placeholder={keyExample}
-          value={key}
-          aria-invalid={error !== undefined}
-          onChange={(event) => setKey(event.target.value)}
-        />
-        <small>
-          {t('Encrypted on this computer.')}{' '}
-          <a href={keysUrl} target="_blank" rel="noreferrer">
-            {t('Create a key at {name}', { name })}
-          </a>
-        </small>
-      </label>
+      <TextInput
+        label={t('API key')}
+        type="password"
+        autoFocus
+        required
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={keyExample}
+        value={key}
+        invalid={error !== undefined}
+        hint={
+          <>
+            {t('Encrypted on this computer.')}{' '}
+            <a href={keysUrl} target="_blank" rel="noreferrer">
+              {t('Create a key at {name}', { name })}
+            </a>
+          </>
+        }
+        onChange={(event) => setKey(event.target.value)}
+      />
       {error && (
         <p className="error" role="alert">
           {error}

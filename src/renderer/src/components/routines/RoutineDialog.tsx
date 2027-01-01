@@ -8,6 +8,8 @@ import { modelOptions, modeOptions, SelectRow } from '../settings/SettingsPage'
 import { Select } from '../ui/Select'
 import { t } from '../../../../shared/i18n'
 import { Button } from '../ui/Button'
+import { FormDialog } from '../ui/Dialog'
+import { TextArea } from '../ui/Field'
 
 type Props = {
   /** Ausente ao criar uma tarefa. */
@@ -36,15 +38,10 @@ export function RoutineDialog({ routine, projects, settings, onClose }: Props) {
   const [models, setModels] = useState<ModelOption[]>()
   const [error, setError] = useState<string>()
   const [saving, setSaving] = useState(false)
-  const dialog = useRef<HTMLDialogElement>(null)
   const prompt = useRef<HTMLTextAreaElement>(null)
   const set = (change: Partial<RoutineInput>) => setDraft((current) => ({ ...current, ...change }))
   const { provider } = draft
 
-  useEffect(() => {
-    dialog.current?.showModal()
-    prompt.current?.focus()
-  }, [])
   useEffect(() => {
     let stale = false
     setModels(undefined)
@@ -74,86 +71,14 @@ export function RoutineDialog({ routine, projects, settings, onClose }: Props) {
   const folders = draft.cwd && !projects.includes(draft.cwd) ? [draft.cwd, ...projects] : projects
 
   return (
-    <dialog
-      ref={dialog}
-      className="bot-dialog task-dialog"
-      aria-label={routine ? t('Edit scheduled task') : t('New scheduled task')}
+    <FormDialog
+      title={routine ? t('Edit scheduled task') : t('New scheduled task')}
+      initialFocus={prompt}
       onClose={onClose}
-      // Os atalhos da tela não valem aqui, e o Escape fecha só esta janela.
-      onKeyDown={(event) => {
-        event.stopPropagation()
-        if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return
-        event.preventDefault()
-        void save()
-      }}
-    >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          void save()
-        }}
-      >
-        <div className="bot-fields">
-          <h2>{routine ? t('Edit scheduled task') : t('New scheduled task')}</h2>
-          <label className="field">
-            {t('What to do')}
-            <textarea
-              ref={prompt}
-              required
-              rows={5}
-              value={draft.prompt}
-              placeholder={t('The first line is the title. The whole text goes to the agent.')}
-              onChange={(event) => set({ prompt: event.target.value })}
-            />
-          </label>
-          <div className="setting">
-            <span className="setting-text">{t('When')}</span>
-            <div className="schedule-row">
-              <Select
-                aria-label={t('Frequency')}
-                value={draft.every}
-                options={Object.entries(FREQUENCY).map(([value, label]) => ({ value, label: t(label) }))}
-                onChange={(every) => set({ every: every as Schedule['every'] })}
-              />
-              {draft.every === 'week' && (
-                <Select
-                  aria-label={t('Day')}
-                  value={String(draft.day)}
-                  options={DAYS.map((label, day) => ({ value: String(day), label: t(label) }))}
-                  onChange={(day) => set({ day: Number(day) })}
-                />
-              )}
-              <input type="time" required aria-label={t('Time')} value={draft.time} onChange={(event) => set({ time: event.target.value })} />
-            </div>
-          </div>
-          <SelectRow
-            label={t('Project')}
-            value={draft.cwd}
-            options={folders.map((path) => ({ value: path, label: folderName(path), icon: <ProjectBadge cwd={path} /> }))}
-            onChange={(cwd) => set({ cwd })}
-          />
-          {/* Os modelos de um agente não valem para o outro. */}
-          <AgentRow value={provider} onChange={(next) => set({ provider: next, model: undefined, mode: fitMode(next, draft.mode) })} />
-          <SelectRow
-            label={t('Model')}
-            value={draft.model ?? ''}
-            options={modelOptions(provider, models, draft.model)}
-            onChange={(model) => set({ model: model || undefined })}
-          />
-          <SelectRow
-            label={t('Permission')}
-            hint={t('They run only while Brewmate is open. If one needs approval, it waits for you.')}
-            value={draft.mode}
-            options={modeOptions(provider)}
-            onChange={(mode) => set({ mode: mode as Mode })}
-          />
-        </div>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <footer>
+      onSubmit={() => void save()}
+      error={error}
+      footer={
+        <>
           {routine && (
             <Button
               type="button"
@@ -174,8 +99,59 @@ export function RoutineDialog({ routine, projects, settings, onClose }: Props) {
           <Button variant="primary" disabled={saving || !draft.prompt.trim()}>
             {routine ? t('Save') : t('Create task')}
           </Button>
-        </footer>
-      </form>
-    </dialog>
+        </>
+      }
+    >
+      <TextArea
+        label={t('What to do')}
+        ref={prompt}
+        required
+        rows={5}
+        value={draft.prompt}
+        placeholder={t('The first line is the title. The whole text goes to the agent.')}
+        onChange={(event) => set({ prompt: event.target.value })}
+      />
+      <div className="setting">
+        <span className="setting-text">{t('When')}</span>
+        <div className="schedule-row">
+          <Select
+            aria-label={t('Frequency')}
+            value={draft.every}
+            options={Object.entries(FREQUENCY).map(([value, label]) => ({ value, label: t(label) }))}
+            onChange={(every) => set({ every: every as Schedule['every'] })}
+          />
+          {draft.every === 'week' && (
+            <Select
+              aria-label={t('Day')}
+              value={String(draft.day)}
+              options={DAYS.map((label, day) => ({ value: String(day), label: t(label) }))}
+              onChange={(day) => set({ day: Number(day) })}
+            />
+          )}
+          <input type="time" required aria-label={t('Time')} value={draft.time} onChange={(event) => set({ time: event.target.value })} />
+        </div>
+      </div>
+      <SelectRow
+        label={t('Project')}
+        value={draft.cwd}
+        options={folders.map((path) => ({ value: path, label: folderName(path), icon: <ProjectBadge cwd={path} /> }))}
+        onChange={(cwd) => set({ cwd })}
+      />
+      {/* Os modelos de um agente não valem para o outro. */}
+      <AgentRow value={provider} onChange={(next) => set({ provider: next, model: undefined, mode: fitMode(next, draft.mode) })} />
+      <SelectRow
+        label={t('Model')}
+        value={draft.model ?? ''}
+        options={modelOptions(provider, models, draft.model)}
+        onChange={(model) => set({ model: model || undefined })}
+      />
+      <SelectRow
+        label={t('Permission')}
+        hint={t('They run only while Brewmate is open. If one needs approval, it waits for you.')}
+        value={draft.mode}
+        options={modeOptions(provider)}
+        onChange={(mode) => set({ mode: mode as Mode })}
+      />
+    </FormDialog>
   )
 }
