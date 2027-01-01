@@ -29,7 +29,8 @@ OpenCode run on Claude Code, so they need it installed too. There is no Brewmate
 - **Switch agents mid-thread.** Pick another agent in the message box: it gets the history of the thread with your next message.
 - **Approvals in one place.** See the command or the diff before you allow it. An inbox gathers the threads waiting for you.
 - **Boards.** Write down tasks and start each one when you want. Every project has a board, and another one shows them all. Give each project its own columns: a card dropped in one calls a bot, with the mission you gave that column.
-- **Plans and documents.** Read the plans and Markdown files of a thread in a panel beside it, and answer a plan from there.
+- **Files and plans.** Browse the folder where the agent works and read its code in a panel beside the thread. Plans open
+  there too, and you answer them from it.
 - **Review.** Read the changes of a thread, comment on lines, and ask a second agent for a review.
 - **Pull requests.** Commit, push and open a pull request, and follow the ones that involve you.
 - **Bots.** Give an agent a role and a memory, call it with `@` in any thread, or put it on a schedule. Schedules run

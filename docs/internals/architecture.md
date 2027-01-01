@@ -65,11 +65,12 @@ from the main process. Components are grouped by the part of the app they belong
 | --- | --- |
 | `chat` | A thread: `Timeline.tsx` lists the items, `Item.tsx` draws each one, `PromptCard.tsx` asks for approvals and `Composer.tsx` is the message box |
 | `diffs` | Changes, line comments, commit and push |
+| `documents` | The files panel: `FilePicker.tsx` chooses, and plans, Markdown and code (`CodeView.tsx`) show in it |
 | `board` | The board of a project, or of all of them |
 | `pullRequest` | Pull request list and page |
 | `routines` | Scheduled tasks |
 | `sidebar`, `settings`, `bots`, `terminal` | The parts with those names |
-| `ui` | Basic controls, such as `Select` and `Menu` |
+| `ui` | Basic controls, such as `Button`, `Dialog` and `Select`, with their styles in `ui.css` |
 
 `hooks` has React hooks, `lib` has helpers without interface, and styles are in `styles.css`.
 

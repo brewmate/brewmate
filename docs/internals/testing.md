@@ -36,6 +36,8 @@ The first three run for Claude Code, Codex, Grok and Devin.
 ## The fake agent
 
 | Runs a code block in the terminal | The code runs once, in the folder of the agent, and never goes to a program that is running there |
+| Finds a file and shows its code | It reads the folder of the agent and nothing outside it, and an edit keeps the place |
+| Runs a code block in the terminal | The code runs once, in the folder of the agent, and never goes to a program that is running there |
 `tests/fake-agent.mjs` speaks the protocol of every agent without a model, an account or any cost. The first line of the
 message tells it what to do: `run: <command>`, `wait`, `fail` or `crash`. Anything else is answered with the agent and the
 number of the message. The tests choose it through the command in Settings › Agents, as a person would.
