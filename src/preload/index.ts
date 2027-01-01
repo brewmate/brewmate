@@ -32,6 +32,7 @@ const api: AdeApi = {
   openTerminal: (id, cols, rows) => ipcRenderer.invoke('openTerminal', id, cols, rows),
   writeTerminal: (id, data) => ipcRenderer.send('writeTerminal', id, data),
   resizeTerminal: (id, cols, rows) => ipcRenderer.send('resizeTerminal', id, cols, rows),
+  runInTerminal: (id, code) => ipcRenderer.invoke('runInTerminal', id, code),
   closeTerminal: (id) => ipcRenderer.invoke('closeTerminal', id),
   onTerminal: (listener) => {
     const handle = (_event: unknown, event: Parameters<typeof listener>[0]) => listener(event)

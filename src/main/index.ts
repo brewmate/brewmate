@@ -385,6 +385,7 @@ function registerIpc(): void {
   ipcMain.on('resizeTerminal', (_event, id: string, cols: number, rows: number) =>
     terminals.resize(id, cols, rows)
   )
+  ipcMain.handle('runInTerminal', (_event, id: string, code: unknown) => terminals.run(id, folderOf({ id }), String(code)))
   ipcMain.handle('closeTerminal', (_event, id: string) => terminals.close(id))
   ipcMain.handle('saveSettings', (_event, input: unknown) => {
     const saved = settings.save(input)

@@ -419,6 +419,8 @@ export type AdeApi = {
   openTerminal(id: string, cols: number, rows: number): Promise<TerminalSnapshot>
   writeTerminal(id: string, data: string): void
   resizeTerminal(id: string, cols: number, rows: number): void
+  /** Runs code in the terminal of the thread, opening a shell if needed; fails if another program is running there. */
+  runInTerminal(id: string, code: string): Promise<void>
   /** Encerra o shell e o que estiver rodando nele. */
   closeTerminal(id: string): Promise<void>
   onTerminal(listener: (event: TerminalEvent) => void): () => void
