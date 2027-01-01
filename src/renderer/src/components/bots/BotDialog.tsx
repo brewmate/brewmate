@@ -19,6 +19,7 @@ import { errorMessage, folderName } from '../../lib/format'
 import { Select } from '../ui/Select'
 import { modeOptions, SelectRow, Switch } from '../settings/SettingsPage'
 import { t } from '../../../../shared/i18n'
+import { Button, IconButton } from '../ui/Button'
 
 type Props = {
   /** Ausente ao criar um bot. */
@@ -150,9 +151,9 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
                 {t('Scheduled tasks')}
                 <small>{t('They run only while Brewmate is open. If one needs approval, it waits for you.')}</small>
               </span>
-              <button type="button" className="add-schedule" onClick={addSchedule}>
+              <Button type="button" className="add-schedule" onClick={addSchedule}>
                 <Plus /> {t('Add')}
-              </button>
+              </Button>
             </div>
             {draft.schedules.map((schedule, index) => (
               <fieldset key={schedule.id} aria-label={t('Task {number}', { number: index + 1 })}>
@@ -202,14 +203,14 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
                     />
                     {t('On')}
                   </label>
-                  <button
+                  <IconButton
                     type="button"
-                    className="icon push"
-                    title={t('Remove task')}
+                    className="push"
+                    label={t('Remove task')}
                     onClick={() => set({ schedules: draft.schedules.filter((item) => item !== schedule) })}
                   >
                     <Trash2 />
-                  </button>
+                  </IconButton>
                 </div>
               </fieldset>
             ))}
@@ -222,9 +223,9 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
         )}
         <footer>
           {bot && (
-            <button
+            <Button
               type="button"
-              className="danger"
+              variant="danger"
               onClick={() =>
                 window.ade.removeBot(bot.id).then(
                   (removed) => removed && onRemoved(),
@@ -233,14 +234,14 @@ export function BotDialog({ bot, projects, onSaved, onRemoved, onClose }: Props)
               }
             >
               {t('Delete bot')}
-            </button>
+            </Button>
           )}
-          <button type="button" className="push" onClick={onClose}>
+          <Button type="button" className="push" onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button className="primary" disabled={saving || !draft.name.trim()}>
+          </Button>
+          <Button variant="primary" disabled={saving || !draft.name.trim()}>
             {bot ? t('Save') : t('Create bot')}
-          </button>
+          </Button>
         </footer>
       </form>
     </dialog>

@@ -6,6 +6,7 @@ import { errorMessage } from '../../lib/format'
 import { Choice } from './SettingsPage'
 import { Workspace } from '../../state/workspace'
 import { t } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 /** Conectar serviços que dão acesso a outros modelos; cada um conectado vira uma opção de agente. */
 export function Providers() {
@@ -47,13 +48,13 @@ function ProviderRow({ id, info }: { id: Gateway; info?: GatewayInfo }) {
         {!editing && (
           <span className="provider-actions">
             {info && (
-              <button type="button" className="danger" onClick={disconnect}>
+              <Button type="button" variant="danger" onClick={disconnect}>
                 {t('Disconnect')}
-              </button>
+              </Button>
             )}
-            <button type="button" onClick={() => setEditing(true)}>
+            <Button type="button" onClick={() => setEditing(true)}>
               {info ? t('Change key') : t('Connect')}
-            </button>
+            </Button>
           </span>
         )}
       </div>
@@ -128,12 +129,12 @@ function KeyForm({ id, plan: current, onClose }: { id: Gateway; plan?: GatewayPl
         </p>
       )}
       <div className="provider-actions">
-        <button type="button" onClick={onClose}>
+        <Button type="button" onClick={onClose}>
           {t('Cancel')}
-        </button>
-        <button className="primary" disabled={checking || !key.trim()}>
+        </Button>
+        <Button variant="primary" disabled={checking || !key.trim()}>
           {checking ? t('Checking the key…') : t('Connect')}
-        </button>
+        </Button>
       </div>
     </form>
   )

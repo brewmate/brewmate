@@ -4,6 +4,7 @@ import type { GitState } from '../../../../shared/changes'
 import type { SessionStatus } from '../../../../shared/types'
 import { errorMessage } from '../../lib/format'
 import { t } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 type Props = {
   id: string
@@ -67,17 +68,17 @@ export function Publish({ id, title, status, version, onRefresh }: Props) {
             placeholder={t('Commit message')}
             onChange={(event) => setMessage(event.target.value)}
           />
-          <button
-            className="primary"
+          <Button
+            variant="primary"
             disabled={waiting || busy !== undefined || !message.trim()}
             title={waiting ? t('Wait for the agent to finish') : t('Commit {files} on {branch}', { files, branch: branch ?? t('detached HEAD') })}
           >
             <GitCommitHorizontal /> {t('Commit {files}', { files })}
-          </button>
+          </Button>
         </form>
       )}
       {canPush && (
-        <button
+        <Button
           disabled={waiting || busy !== undefined}
           onClick={() => void run(t('Pushing…'), () => window.ade.push(id))}
         >
@@ -87,15 +88,15 @@ export function Publish({ id, title, status, version, onRefresh }: Props) {
               ? t('Push 1 commit to {target}', { target: `${remote}/${branch}` })
               : t('Push {count} commits to {target}', { count: ahead, target: `${remote}/${branch}` })}
           </span>
-        </button>
+        </Button>
       )}
       {canOpenPullRequest && !canPush && (
-        <button
+        <Button
           disabled={busy !== undefined}
           onClick={() => void run(t('Opening…'), () => window.ade.openPullRequest(id))}
         >
           <GitPullRequest /> {t('Create pull request on GitHub')}
-        </button>
+        </Button>
       )}
       {busy && <p>{busy}</p>}
       {error && (

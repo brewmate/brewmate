@@ -7,6 +7,7 @@ import { AgentRow } from '../settings/AgentRow'
 import { modelOptions, modeOptions, SelectRow } from '../settings/SettingsPage'
 import { Select } from '../ui/Select'
 import { t } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 type Props = {
   /** Ausente ao criar uma tarefa. */
@@ -154,9 +155,9 @@ export function RoutineDialog({ routine, projects, settings, onClose }: Props) {
         )}
         <footer>
           {routine && (
-            <button
+            <Button
               type="button"
-              className="danger"
+              variant="danger"
               onClick={() =>
                 window.ade.removeRoutine(routine.id).then(
                   (removed) => removed && onClose(),
@@ -165,14 +166,14 @@ export function RoutineDialog({ routine, projects, settings, onClose }: Props) {
               }
             >
               {t('Delete')}
-            </button>
+            </Button>
           )}
-          <button type="button" className="push" onClick={onClose}>
+          <Button type="button" className="push" onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button className="primary" disabled={saving || !draft.prompt.trim()}>
+          </Button>
+          <Button variant="primary" disabled={saving || !draft.prompt.trim()}>
             {routine ? t('Save') : t('Create task')}
-          </button>
+          </Button>
         </footer>
       </form>
     </dialog>

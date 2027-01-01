@@ -18,6 +18,7 @@ import { TaskCard, ThreadCard, type DragProps } from './Card'
 import { ColumnDialog } from './ColumnDialog'
 import { TaskDialog } from './TaskDialog'
 import { t } from '../../../../shared/i18n'
+import { IconButton } from '../ui/Button'
 
 type Props = {
   /** Os projetos à mostra. */
@@ -249,22 +250,22 @@ export const Board = memo(function Board(props: Props) {
             <span className="truncate">{name}</span>
             <span className="board-count">{(id === 'todo' ? lane.todo : threadsIn(lane, id)).length}</span>
             {custom && (
-              <button
-                className="icon push"
+              <IconButton
+                className="push"
                 title={t('Edit column')}
-                aria-label={t('Edit column: {name}', { name })}
+                label={t('Edit column: {name}', { name })}
                 onClick={() => setEditingColumn({ cwd: lane.cwd, id })}
               >
                 <Pencil />
-              </button>
+              </IconButton>
             )}
           </h2>
         )
       })}
       {projects.includes(lane.cwd) && (
-        <button className="icon" title={t('New column')} aria-label={t('New column')} onClick={() => setEditingColumn({ cwd: lane.cwd })}>
+        <IconButton label={t('New column')} onClick={() => setEditingColumn({ cwd: lane.cwd })}>
           <Plus />
-        </button>
+        </IconButton>
       )}
     </div>
   )

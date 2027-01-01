@@ -6,6 +6,7 @@ import type { ChatItem } from '../../../../shared/types'
 import { folderName } from '../../lib/format'
 import { useDisplayPath, Workspace } from '../../state/workspace'
 import { t } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 const MAX_SHOWN = 5
 
@@ -23,9 +24,9 @@ export function ChangedFilesCard({ items }: { items: ChatItem[] }) {
     <section className="changed-card" aria-label={title}>
       <div>
         <strong>{title}</strong>
-        <button onClick={showChanges}>
+        <Button onClick={showChanges}>
           <FileDiff /> {t('View changes')}
-        </button>
+        </Button>
       </div>
       <ul>
         {paths.slice(0, MAX_SHOWN).map((path) => {

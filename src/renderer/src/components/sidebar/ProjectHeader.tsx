@@ -5,6 +5,7 @@ import { ProjectBadge } from '../ProjectBadge'
 import { newest } from '../../state/queue'
 import { rowState, useNow } from './Sidebar'
 import { t } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 const MAX_THREADS = 5
 
@@ -29,11 +30,11 @@ export function ProjectHeader({ cwd, threads, unread, onOpen }: Props) {
             const [state, label] = rowState(thread, unread.has(thread.id))
             return (
               <li key={thread.id}>
-                <button onClick={() => onOpen(thread.id)}>
+                <Button onClick={() => onOpen(thread.id)}>
                   <span className={`row-dot ${state}`}>{state === 'running' && <Matrix />}</span>
                   <span className="truncate">{thread.title}</span>
                   <small>{label ?? ago(thread.updatedAt, now)}</small>
-                </button>
+                </Button>
               </li>
             )
           })}

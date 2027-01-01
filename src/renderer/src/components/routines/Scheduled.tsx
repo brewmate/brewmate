@@ -9,6 +9,7 @@ import { warn } from '../../lib/questions'
 import { AgentLogo } from '../AgentLogo'
 import { BotAvatar } from '../bots/BotAvatar'
 import { t } from '../../../../shared/i18n'
+import { Button, IconButton } from '../ui/Button'
 
 type Props = {
   routines: Routine[]
@@ -56,9 +57,9 @@ export function Scheduled({ routines, bots, conversations, canCreate, onNew, onE
   const last = ({ lastId }: Schedule) =>
     lastId !== undefined &&
     conversations.some(({ id }) => id === lastId) && (
-      <button className="icon" title={t('Open the last run')} onClick={() => onOpen(lastId)}>
+      <IconButton label={t('Open the last run')} onClick={() => onOpen(lastId)}>
         <MessageSquare />
-      </button>
+      </IconButton>
     )
 
   if (routines.length === 0 && ofBots.length === 0) {
@@ -66,9 +67,9 @@ export function Scheduled({ routines, bots, conversations, canCreate, onNew, onE
       <div className="inbox-empty">
         <h2>{t('No scheduled tasks')}</h2>
         <p className="muted">{t('They run only while Brewmate is open. If one needs approval, it waits for you.')}</p>
-        <button className="primary" disabled={!canCreate} onClick={onNew}>
+        <Button variant="primary" disabled={!canCreate} onClick={onNew}>
           {t('New scheduled task')}
-        </button>
+        </Button>
       </div>
     )
   }
@@ -82,9 +83,9 @@ export function Scheduled({ routines, bots, conversations, canCreate, onNew, onE
               <AgentLogo provider={routine.provider} />
               {about(routine, () => onEdit(routine.id))}
               {last(routine)}
-              <button className="icon" title={t('Run now')} disabled={starting !== undefined} onClick={() => void run(routine.id)}>
+              <IconButton label={t('Run now')} disabled={starting !== undefined} onClick={() => void run(routine.id)}>
                 <Play />
-              </button>
+              </IconButton>
               <label className="setting">
                 <input type="checkbox" role="switch" aria-label={t('On')} checked={routine.enabled} onChange={() => void toggle(routine)} />
               </label>

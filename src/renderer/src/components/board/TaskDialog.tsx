@@ -10,6 +10,7 @@ import { BotAvatar } from '../bots/BotAvatar'
 import { ProjectBadge } from '../ProjectBadge'
 import { SelectRow } from '../settings/SettingsPage'
 import { t } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 type Props = {
   /** Ausente ao criar uma tarefa. */
@@ -128,12 +129,12 @@ export function TaskDialog({ task, cwd, projects, bots, provider, onClose }: Pro
           </p>
         )}
         <footer>
-          <button type="button" className="push" onClick={onClose}>
+          <Button type="button" className="push" onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button className="primary" disabled={saving || !draft.text.trim()}>
+          </Button>
+          <Button variant="primary" disabled={saving || !draft.text.trim()}>
             {task ? t('Save') : t('Create task')}
-          </button>
+          </Button>
         </footer>
       </form>
     </dialog>

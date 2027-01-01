@@ -7,6 +7,7 @@ import { BotAvatar } from '../bots/BotAvatar'
 import { ProjectBadge } from '../ProjectBadge'
 import { SelectRow } from '../settings/SettingsPage'
 import { t } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 type Props = {
   /** Ausente ao criar uma coluna. */
@@ -89,7 +90,7 @@ export function ColumnDialog({ column, cwd, showProject, columns, bots, onNewBot
                 Bot
                 <small>{t('No bot works in this project yet.')}</small>
               </span>
-              <button
+              <Button
                 type="button"
                 onClick={() => {
                   onClose()
@@ -97,7 +98,7 @@ export function ColumnDialog({ column, cwd, showProject, columns, bots, onNewBot
                 }}
               >
                 {t('Create a bot')}
-              </button>
+              </Button>
             </div>
           ) : (
             <SelectRow
@@ -136,9 +137,9 @@ export function ColumnDialog({ column, cwd, showProject, columns, bots, onNewBot
         )}
         <footer>
           {column && (
-            <button
+            <Button
               type="button"
-              className="danger"
+              variant="danger"
               onClick={() =>
                 window.ade.removeColumn(column.id).then(
                   (removed) => removed && onClose(),
@@ -147,14 +148,14 @@ export function ColumnDialog({ column, cwd, showProject, columns, bots, onNewBot
               }
             >
               {t('Delete')}
-            </button>
+            </Button>
           )}
-          <button type="button" className="push" onClick={onClose}>
+          <Button type="button" className="push" onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button className="primary" disabled={saving || !ready}>
+          </Button>
+          <Button variant="primary" disabled={saving || !ready}>
             {column ? t('Save') : t('Create column')}
-          </button>
+          </Button>
         </footer>
       </form>
     </dialog>

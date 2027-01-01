@@ -24,6 +24,7 @@ import { rowState, useNow } from '../sidebar/Sidebar'
 import { allTargets, calledBot } from '../../lib/targets'
 import { Totals } from '../diffs/ChangesPanel'
 import { t } from '../../../../shared/i18n'
+import { Button, IconButton } from '../ui/Button'
 
 type Props = {
   data: PullsState
@@ -67,9 +68,9 @@ export function CodeReview(props: Props) {
           <>
             <h2>{t('Could not read your pull requests')}</h2>
             <p className="review-problem">{error}</p>
-            <button className="primary" onClick={refresh}>
+            <Button variant="primary" onClick={refresh}>
               {t('Try again')}
-            </button>
+            </Button>
           </>
         ) : (
           <p className="review-loading" role="status">
@@ -84,9 +85,9 @@ export function CodeReview(props: Props) {
       <div className="inbox-empty">
         <h2>{t('No open pull requests')}</h2>
         <p className="muted">{t('The ones you open and the ones that ask for your review appear here.')}</p>
-        <button onClick={refresh} disabled={loading}>
+        <Button onClick={refresh} disabled={loading}>
           {t('Look again')}
-        </button>
+        </Button>
       </div>
     )
   }
@@ -214,9 +215,9 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
           </button>
           <div className="review-title">
             <h2>{title}</h2>
-            <button onClick={() => void window.ade.openOnGitHub(url)}>
+            <Button onClick={() => void window.ade.openOnGitHub(url)}>
               {t('Open on GitHub')} <ExternalLink />
-            </button>
+            </Button>
           </div>
           <p className="muted">
             {t('{pull}, by {author}.', { pull: `${repo} #${number}`, author })} <span className="review-branch">{branch}</span> {t('into')}{' '}
@@ -242,9 +243,9 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
             {t('CI failures:')}
             {detail.failing.map(({ name, url }) =>
               url?.startsWith('https://github.com/') ? (
-                <button key={name} onClick={() => void window.ade.openOnGitHub(url)}>
+                <Button key={name} onClick={() => void window.ade.openOnGitHub(url)}>
                   {name} <ExternalLink />
-                </button>
+                </Button>
               ) : (
                 <span key={name}>{name}</span>
               )
@@ -257,11 +258,11 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
             {working.map((thread) => {
               const [state, label] = rowState(thread, false)
               return (
-                <button key={thread.id} onClick={() => onOpen(thread.id)}>
+                <Button key={thread.id} onClick={() => onOpen(thread.id)}>
                   {state === 'running' && <Matrix />}
                   <span className="truncate">{thread.title}</span>
                   <small>{label ?? ago(thread.updatedAt, now)}</small>
-                </button>
+                </Button>
               )
             })}
           </section>
@@ -303,9 +304,9 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
         <div className="review-dock">
           <div className="review-suggestions">
             {suggestions.map(([label, text]) => (
-              <button key={label} title={text} onClick={() => setFill({ text })}>
+              <Button key={label} title={text} onClick={() => setFill({ text })}>
                 {label}
-              </button>
+              </Button>
             ))}
             {going.length > 0 && (
               <span className="muted">
@@ -358,9 +359,9 @@ function Detail({ pull, now, data, onChoose, threads, bots, projects, settings, 
       {!cwd && (
         <div className="review-dock review-missing">
           <p>{t('To ask an agent for something, add the {name} folder as a project.', { name: repo.split('/')[1]! })}</p>
-          <button onClick={onAddProject}>
+          <Button onClick={onAddProject}>
             <FolderPlus /> {t('Choose folder')}
-          </button>
+          </Button>
         </div>
       )}
     </article>
@@ -382,9 +383,9 @@ function CommentThread({ thread, now, included, onInclude }: CommentProps) {
         <span className="truncate" title={path}>
           {path ? (line ? t('{file}, line {line}', { file: folderName(path), line }) : folderName(path)) : verdict ? t(VERDICT[verdict]) : t('General comment')}
         </span>
-        <button className="icon" title={t('Open on GitHub')} onClick={() => void window.ade.openOnGitHub(url)}>
+        <IconButton label={t('Open on GitHub')} onClick={() => void window.ade.openOnGitHub(url)}>
           <ExternalLink />
-        </button>
+        </IconButton>
         {onInclude && (
           <label>
             <input type="checkbox" checked={included} onChange={(event) => onInclude(event.target.checked)} />
@@ -424,8 +425,8 @@ function readable(text: string): string {
 /** O botão de atualizar, no topo da tela. */
 export function RefreshPulls({ data: { loading, refresh } }: { data: PullsState }) {
   return (
-    <button className="icon push" title={t('Refresh')} disabled={loading} aria-busy={loading} onClick={refresh}>
+    <IconButton className="push" label={t('Refresh')} disabled={loading} aria-busy={loading} onClick={refresh}>
       <RefreshCw />
-    </button>
+    </IconButton>
   )
 }

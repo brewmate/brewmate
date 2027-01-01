@@ -6,6 +6,7 @@ import { planOf } from '../../../../shared/documents'
 import { PlanCard } from '../documents/PlanCard'
 import { ToolInput } from './ToolInput'
 import { t, type Label } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 type CardProps = {
   conversationId: string
@@ -74,10 +75,10 @@ function Approval({ prompt, total, onAnswer }: Props<'approval'>) {
             )}
           </div>
           <div className="actions">
-            <button onClick={() => onAnswer({ type: 'deny' })}>{t('Deny')}</button>
-            <button className="primary" onClick={() => onAnswer({ type: 'allow' })}>
+            <Button onClick={() => onAnswer({ type: 'deny' })}>{t('Deny')}</Button>
+            <Button variant="primary" onClick={() => onAnswer({ type: 'allow' })}>
               {plan ? t('Follow the plan') : t('Allow')}
-            </button>
+            </Button>
             {prompt.sessionGrant && (
               <button
                 className="more"
@@ -95,9 +96,9 @@ function Approval({ prompt, total, onAnswer }: Props<'approval'>) {
               <p>
                 {t('Allows')} <code>{prompt.sessionGrant}</code>
               </p>
-              <button onClick={() => onAnswer({ type: 'allowSession' })}>
+              <Button onClick={() => onAnswer({ type: 'allowSession' })}>
                 {t('Allow in this thread')}
-              </button>
+              </Button>
             </div>
           )}
         </>
@@ -164,14 +165,14 @@ function Questions({ prompt, total, onAnswer }: Props<'question'>) {
       </div>
       <div className="actions">
         {total > 1 && <span className="muted">{t('{count} more waiting', { count: total - 1 })}</span>}
-        <button onClick={() => onAnswer({ type: 'deny' })}>{t('Skip')}</button>
-        <button
-          className="primary"
+        <Button onClick={() => onAnswer({ type: 'deny' })}>{t('Skip')}</Button>
+        <Button
+          variant="primary"
           disabled={!complete}
           onClick={() => onAnswer({ type: 'answers', answers })}
         >
           {t('Answer')}
-        </button>
+        </Button>
       </div>
     </section>
   )

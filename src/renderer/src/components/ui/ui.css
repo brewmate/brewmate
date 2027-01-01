@@ -1,0 +1,18 @@
+/* The shared components. Colors and sizes come from the variables in `styles.css`, which loads after this file. */
+button {
+  padding: 4px 12px;
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  background: none;
+}
+button:hover:not(:disabled) { background: var(--hover); }
+button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 90%, var(--foreground)); }
+button.primary:disabled { opacity: 0.5; }
+button.danger { color: var(--error); border-color: transparent; }
+button.ghost { border-color: transparent; color: var(--muted); }
+button.ghost:hover:not(:disabled) { color: var(--foreground); }
+button.icon { display: inline-flex; padding: 6px; border: 0; color: var(--muted); }
+button.icon:hover { color: var(--foreground); }
+button.icon svg { width: 16px; height: 16px; }
+button.icon.push { margin-left: auto; }

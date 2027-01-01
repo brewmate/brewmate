@@ -18,6 +18,7 @@ import { PromptCard } from './PromptCard'
 import { ThreadBar } from './ThreadBar'
 import { Timeline } from './Timeline'
 import { WorktreeBar } from './Worktree'
+import { IconButton } from '../ui/Button'
 
 // O xterm é um quarto do código da tela; só é lido quando alguém abre o terminal.
 const TerminalPanel = lazy(() => import('../terminal/TerminalPanel').then((module) => ({ default: module.TerminalPanel })))
@@ -95,9 +96,9 @@ export function ThreadPane(props: Props) {
           <header>
             {!isBotFolder(cwd) && <ProjectBadge cwd={cwd} />}
             <span className="truncate">{summary.title}</span>
-            <button className="icon push" title={t('Close this side')} aria-label={t('Close this side')} onClick={onClose}>
+            <IconButton className="push" label={t('Close this side')} onClick={onClose}>
               <X />
-            </button>
+            </IconButton>
           </header>
         )}
         <div className={`thread details-${details}`}>

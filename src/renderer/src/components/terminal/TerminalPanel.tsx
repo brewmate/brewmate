@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { TerminalEvent } from '../../../../shared/types'
 import { TERMINAL_KEY, errorMessage, folderName } from '../../lib/format'
 import { t } from '../../../../shared/i18n'
+import { IconButton } from '../ui/Button'
 
 const MIN_HEIGHT = 120
 
@@ -115,16 +116,16 @@ export function TerminalPanel({ id, cwd, branch, height, onHeight, onClose }: Pr
             <RotateCw /> {t('Ended ({code}). Open another', { code: exited })}
           </button>
         )}
-        <button
-          className="icon push"
-          title={t('End the shell')}
+        <IconButton
+          className="push"
+          label={t('End the shell')}
           onClick={() => void window.ade.closeTerminal(id).then(onClose)}
         >
           <Trash2 />
-        </button>
-        <button className="icon" title={t('Hide the terminal ({keys})', { keys: TERMINAL_KEY })} onClick={onClose}>
+        </IconButton>
+        <IconButton label={t('Hide the terminal ({keys})', { keys: TERMINAL_KEY })} onClick={onClose}>
           <X />
-        </button>
+        </IconButton>
       </header>
       {error && (
         <p className="error" role="alert">

@@ -37,6 +37,7 @@ import { needsYou, newest, pinnedFirst } from '../../state/queue'
 import { runThreadMenu, threadMenu, type ThreadActions } from './threadMenu'
 import { locale, t } from '../../../../shared/i18n'
 import { useLanguage } from '../../i18n/useLanguage'
+import { Button, IconButton } from '../ui/Button'
 
 type Props = {
   /** Escondida, ela continua montada: volta com a mesma busca e rolagem, sem refazer as entradas. */
@@ -126,12 +127,12 @@ export const Sidebar = memo(function Sidebar(props: Props) {
   return (
     <aside className="sidebar" inert={props.hidden}>
       <div className="topbar sidebar-top">
-        <button className="icon" title={t('Hide sidebar (⌘B)')} onClick={props.onCollapse}>
+        <IconButton label={t('Hide sidebar (⌘B)')} onClick={props.onCollapse}>
           <PanelLeft />
-        </button>
-        <button className="icon push" title={t('Add project')} onClick={props.onAddProject}>
+        </IconButton>
+        <IconButton className="push" label={t('Add project')} onClick={props.onAddProject}>
           <FolderPlus />
-        </button>
+        </IconButton>
       </div>
       <button className="project-row sidebar-link" title={t('New thread (⌘N)')} onClick={props.onNew}>
         <SquarePen />
@@ -145,9 +146,9 @@ export const Sidebar = memo(function Sidebar(props: Props) {
           aria-label={t('Search threads')}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <button title={t('Search threads and commands')} onClick={props.onPalette}>
+        <Button title={t('Search threads and commands')} onClick={props.onPalette}>
           {IS_MAC ? '⌘K' : 'Ctrl K'}
-        </button>
+        </Button>
       </label>
       <button className="project-row sidebar-link" aria-current={props.scheduled || undefined} onClick={props.onScheduled}>
         <CalendarClock />
@@ -156,9 +157,9 @@ export const Sidebar = memo(function Sidebar(props: Props) {
       <div className="bots">
         <h2 className="group">
           Bots
-          <button className="icon" title={t('New bot')} onClick={props.onNewBot}>
+          <IconButton label={t('New bot')} onClick={props.onNewBot}>
             <Plus />
-          </button>
+          </IconButton>
         </h2>
         <BotTiles bots={props.bots} conversations={props.conversations} selected={props.botId} onOpen={props.onOpenBot} onEdit={props.onEditBot} />
       </div>
@@ -202,9 +203,9 @@ export const Sidebar = memo(function Sidebar(props: Props) {
             <h2 className="group">
               {t('Projects')}
               {projects.length > 0 && <span>{projects.length}</span>}
-              <button className="icon" title={t('Add project')} onClick={props.onAddProject}>
+              <IconButton label={t('Add project')} onClick={props.onAddProject}>
                 <Plus />
-              </button>
+              </IconButton>
             </h2>
             {projects.map((cwd) => (
               <button
@@ -225,24 +226,24 @@ export const Sidebar = memo(function Sidebar(props: Props) {
         )}
       </nav>
       <footer className="sidebar-footer">
-        <button className="icon" aria-current={props.settings || undefined} title={t('Settings ({keys})', { keys: IS_MAC ? '⌘,' : 'Ctrl+,' })} aria-label={t('Settings')} onClick={props.onSettings}>
+        <IconButton aria-current={props.settings || undefined} title={t('Settings ({keys})', { keys: IS_MAC ? '⌘,' : 'Ctrl+,' })} label={t('Settings')} onClick={props.onSettings}>
           <Settings />
-        </button>
-        <button className="icon" aria-current={props.inbox || undefined} title={t('Inbox ({keys})', { keys: IS_MAC ? '⌘I' : 'Ctrl+I' })} aria-label={t('Inbox')} onClick={props.onInbox}>
+        </IconButton>
+        <IconButton aria-current={props.inbox || undefined} title={t('Inbox ({keys})', { keys: IS_MAC ? '⌘I' : 'Ctrl+I' })} label={t('Inbox')} onClick={props.onInbox}>
           <Inbox />
           {pending > 0 && <span>{pending}</span>}
-        </button>
-        <button className="icon" aria-current={props.boards || undefined} title={t('Board of all projects ({keys})', { keys: IS_MAC ? '⌘E' : 'Ctrl+E' })} aria-label={t('Board')} onClick={props.onBoards}>
+        </IconButton>
+        <IconButton aria-current={props.boards || undefined} title={t('Board of all projects ({keys})', { keys: IS_MAC ? '⌘E' : 'Ctrl+E' })} label={t('Board')} onClick={props.onBoards}>
           <Kanban />
-        </button>
-        <button className="icon" aria-current={props.pulls || undefined} title={t('Your pull requests ({keys})', { keys: IS_MAC ? '⌘G' : 'Ctrl+G' })} aria-label="Code review" onClick={props.onPulls}>
+        </IconButton>
+        <IconButton aria-current={props.pulls || undefined} title={t('Your pull requests ({keys})', { keys: IS_MAC ? '⌘G' : 'Ctrl+G' })} label="Code review" onClick={props.onPulls}>
           <GitPullRequest />
           {props.pullsWaiting > 0 && <span>{props.pullsWaiting}</span>}
-        </button>
+        </IconButton>
         {props.update && (
-          <button className="update" title={t('Version {version} is available', { version: props.update.version })} onClick={() => void window.ade.openOnGitHub(props.update!.url)}>
+          <Button className="update" title={t('Version {version} is available', { version: props.update.version })} onClick={() => void window.ade.openOnGitHub(props.update!.url)}>
             {t('Download update')}
-          </button>
+          </Button>
         )}
       </footer>
     </aside>
@@ -332,26 +333,24 @@ function Row({ summary, now, selected, beside, unread, bot, onOpen, actions }: R
         </span>
       </button>
       <span className="row-actions">
-        <button className="icon" title={t('Rename (F2)')} onClick={() => setRenaming(true)}>
+        <IconButton label={t('Rename (F2)')} onClick={() => setRenaming(true)}>
           <Pencil />
-        </button>
+        </IconButton>
         {status === 'idle' && (
-          <button
-            className="icon"
-            title={archived ? t('Reopen') : t('Finish')}
+          <IconButton
+            label={archived ? t('Reopen') : t('Finish')}
             onClick={() => void window.ade.setArchived(id, !archived)}
           >
             {archived ? <RotateCcw /> : <Check />}
-          </button>
+          </IconButton>
         )}
         {status === 'idle' && archived && (
-          <button
-            className="icon"
-            title={t('Delete thread')}
+          <IconButton
+            label={t('Delete thread')}
             onClick={() => window.ade.remove(id).catch((error) => warn(t('Could not delete the thread'), errorMessage(error)))}
           >
             <Trash2 />
-          </button>
+          </IconButton>
         )}
       </span>
     </div>

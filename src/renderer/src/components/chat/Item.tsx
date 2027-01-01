@@ -3,6 +3,7 @@ import { memo, useContext, useState, type ReactNode } from 'react'
 import type { ChatItem } from '../../../../shared/types'
 import { avatarOf } from '../../../../shared/avatar'
 import { BotAvatar } from '../bots/BotAvatar'
+import { Button } from '../ui/Button'
 import { Matrix } from '../ui/Matrix'
 import { planOf } from '../../../../shared/documents'
 import { PlanCard } from '../documents/PlanCard'
@@ -85,9 +86,9 @@ function BotReply({ item }: { item: Extract<ChatItem, { kind: 'bot' }> }) {
         <BotAvatar avatar={avatarOf(bots.find(({ id }) => id === botId) ?? { id: botId })} />
         <strong>{name}</strong>
         {running && (botWaiting ? <span className="bot-waiting">{t('Needs you')}</span> : <Matrix />)}
-        <button className={running && botWaiting ? 'primary' : ''} onClick={() => openThread(threadId)}>
+        <Button variant={running && botWaiting ? 'primary' : 'default'} onClick={() => openThread(threadId)}>
           {running ? (botWaiting ? t('Answer') : t('Follow')) : t('View thread')}
-        </button>
+        </Button>
       </header>
       {text && <Prose text={text} />}
       {status === 'error' && <Notice level="error">{t('{name} stopped before finishing the answer.', { name })}</Notice>}

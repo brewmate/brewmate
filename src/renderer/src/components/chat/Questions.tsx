@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { addQuestion, dropQuestion, useQuestion, type Shown } from '../../lib/questions'
 import { t } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 /** As perguntas do processo principal e os avisos da tela, um por vez. */
 export function Questions() {
@@ -46,20 +47,20 @@ function QuestionDialog({ question, onAnswer }: { question: Shown; onAnswer: (ye
       <h2 id={`${id}-message`}>{message}</h2>
       <p id={`${id}-detail`}>{detail}</p>
       <footer>
-        <button ref={safe} type="button" onClick={() => dialog.current?.close()}>
+        <Button ref={safe} type="button" onClick={() => dialog.current?.close()}>
           {confirm ? t('Cancel') : t('Got it')}
-        </button>
+        </Button>
         {confirm && (
-          <button
+          <Button
             type="button"
-            className={danger ? 'primary danger' : 'primary'}
+            variant={danger ? 'danger' : 'primary'}
             onClick={() => {
               yes.current = true
               dialog.current?.close()
             }}
           >
             {confirm}
-          </button>
+          </Button>
         )}
       </footer>
     </dialog>

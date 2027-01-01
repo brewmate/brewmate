@@ -13,6 +13,7 @@ import { useDraggedThread } from '../../lib/threadDrag'
 import { useSuggestions } from '../../hooks/useSuggestions'
 import { useVoice } from '../../hooks/useVoice'
 import { t } from '../../../../shared/i18n'
+import { Button, IconButton } from '../ui/Button'
 
 const MAX_IMAGES = 8
 /** Se o agente não reagir nesse tempo, dá para pedir de novo. */
@@ -276,27 +277,27 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
           {images.map(({ thumb }, index) => (
             <span key={index}>
               <img src={thumb} alt={t('Image {number}', { number: index + 1 })} />
-              <button
+              <Button
                 title={t('Remove image')}
                 aria-label={t('Remove image {number}', { number: index + 1 })}
                 onClick={() => setDraft({ images: images.filter((_, position) => position !== index) })}
               >
                 <X />
-              </button>
+              </Button>
             </span>
           ))}
         </div>
       )}
       <div className="composer-input">
-        <button
-          className="icon attach"
+        <IconButton
+          className="attach"
           title={t('Attach images or mention files')}
-          aria-label={t('Attach')}
+          label={t('Attach')}
           disabled={blocked || prompt !== undefined}
           onClick={() => files.current?.click()}
         >
           <Plus />
-        </button>
+        </IconButton>
         <input
           ref={files}
           type="file"
@@ -376,9 +377,9 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
         <span className="composer-send">
           {dictating ? (
             <>
-              <button type="button" className="icon" title={t('Cancel (Esc)')} onClick={discard}>
+              <IconButton type="button" label={t('Cancel (Esc)')} onClick={discard}>
                 <X />
-              </button>
+              </IconButton>
               <button type="button" className="round" title={t('Finish (Enter)')} disabled={voice.phase === 'finishing'} onClick={voice.finish}>
                 <Check />
               </button>
@@ -386,9 +387,9 @@ export function Composer({ status, provider, place, targets, footer, picker, pro
           ) : (
             <>
               {IS_MAC && (
-                <button type="button" className="icon" title={t('Dictate')} disabled={blocked || sending} onClick={voice.start}>
+                <IconButton type="button" label={t('Dictate')} disabled={blocked || sending} onClick={voice.start}>
                   <Mic />
-                </button>
+                </IconButton>
               )}
               {status !== 'idle' && empty ? (
                 <StopButton stopping={stopping} onStop={stop} />

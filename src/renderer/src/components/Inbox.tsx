@@ -11,6 +11,7 @@ import { Matrix } from './ui/Matrix'
 import { ProjectBadge } from './ProjectBadge'
 import { rowState, useNow } from './sidebar/Sidebar'
 import { t, type Label } from '../../../shared/i18n'
+import { Button, IconButton } from './ui/Button'
 
 type Props = {
   conversations: Summary[]
@@ -48,19 +49,19 @@ export function Inbox({ conversations, bots, unread, onOpen, onConclude, onReope
     <div className="inbox">
       <div className="inbox-tabs">
         {tabs.map(([key, label]) => (
-          <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>
+          <Button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>
             {label}
             {key !== 'done' && lists[key].length > 0 && <span>{lists[key].length}</span>}
-          </button>
+          </Button>
         ))}
       </div>
       {shown.length === 0 ? (
         <div className="inbox-empty">
           <h2>{t(EMPTY[tab])}</h2>
           {tab === 'needsYou' && (
-            <button className="primary" onClick={onNew}>
+            <Button variant="primary" onClick={onNew}>
               {t('New thread')}
-            </button>
+            </Button>
           )}
         </div>
       ) : (
@@ -97,14 +98,14 @@ export function Inbox({ conversations, bots, unread, onOpen, onConclude, onReope
                   <span className="inbox-time">{ago(summary.updatedAt, now)}</span>
                 </button>
                 {archived ? (
-                  <button className="icon" title={t('Reopen')} onClick={() => onReopen(id)}>
+                  <IconButton label={t('Reopen')} onClick={() => onReopen(id)}>
                     <RotateCcw />
-                  </button>
+                  </IconButton>
                 ) : (
                   status === 'idle' && (
-                    <button className="icon" title={t('Finish')} onClick={() => onConclude(id)}>
+                    <IconButton label={t('Finish')} onClick={() => onConclude(id)}>
                       <Check />
-                    </button>
+                    </IconButton>
                   )
                 )}
               </li>

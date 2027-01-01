@@ -45,6 +45,7 @@ import { toCreate, useIsolation } from './components/chat/Worktree'
 import { relativeTo, Workspace } from './state/workspace'
 import { locale, setLanguage, t } from '../../shared/i18n'
 import { LanguageContext } from './i18n/useLanguage'
+import { Button, IconButton } from './components/ui/Button'
 
 /** Por quanto tempo dá para desfazer uma conclusão. */
 const UNDO_MS = 8000
@@ -556,25 +557,25 @@ export function App() {
         {!configuring && <ThreadDrop shown={panes.map(({ summary }) => summary.id)} onDrop={(id, side) => void openConversation(id, side)} />}
         <header className={`topbar ${sidebar ? '' : 'inset'}`}>
           {!sidebar && (
-            <button className="icon show-sidebar" title={t('Show sidebar (⌘B)')} onClick={() => setSidebar(true)}>
+            <IconButton className="show-sidebar" label={t('Show sidebar (⌘B)')} onClick={() => setSidebar(true)}>
               <PanelLeft />
               {calling > 0 && <span>{calling}</span>}
-            </button>
+            </IconButton>
           )}
           {configuring && (
             <>
               <h1>{t('Settings')}</h1>
-              <button className="icon push" title={t('Close (Esc)')} onClick={() => setConfiguring(false)}>
+              <IconButton className="push" label={t('Close (Esc)')} onClick={() => setConfiguring(false)}>
                 <X />
-              </button>
+              </IconButton>
             </>
           )}
           {!configuring && inbox && !summary && (
             <>
               <h1>{t('Inbox')}</h1>
-              <button className="push" onClick={startDraft}>
+              <Button className="push" onClick={startDraft}>
                 <SquarePen /> {t('New thread')}
-              </button>
+              </Button>
             </>
           )}
           {!configuring && reviewing && !summary && (
@@ -587,9 +588,9 @@ export function App() {
             <>
               <h1>{t('Scheduled tasks')}</h1>
               {projects.length > 0 && (
-                <button className="push" onClick={() => setEditingRoutine('new')}>
+                <Button className="push" onClick={() => setEditingRoutine('new')}>
                   <Plus /> {t('New scheduled task')}
-                </button>
+                </Button>
               )}
             </>
           )}
@@ -622,9 +623,9 @@ export function App() {
               )}
               <span className="choice board-tabs" role="group" aria-label={t('Project view')}>
                 {([[false, t('Chat')], [true, t('Board')]] as const).map(([board, label]) => (
-                  <button key={label} aria-pressed={projectBoard === board} onClick={() => setProjectBoard(board)}>
+                  <Button key={label} aria-pressed={projectBoard === board} onClick={() => setProjectBoard(board)}>
                     {label}
-                  </button>
+                  </Button>
                 ))}
               </span>
             </>
@@ -647,53 +648,50 @@ export function App() {
           {!configuring && summary && (
             <div className="topbar-actions">
               {!beside && (
-                <button
-                  className="icon"
-                  title={t('Details')}
-                  aria-label={t('Details')}
+                <IconButton
+                  label={t('Details')}
                   onClick={() => setDetails(detailsArea.current?.offsetParent ? 'closed' : 'open')}
                 >
                   <TableOfContents />
-                </button>
+                </IconButton>
               )}
-              <button
-                className="icon split-toggle"
+              <IconButton
+                className="split-toggle"
                 title={`${beside ? t('Close the other side') : t('Open side by side')} (${mod}\\)`}
-                aria-label={t('Side by side')}
+                label={t('Side by side')}
                 aria-pressed={beside !== undefined}
                 onClick={toggleSplit}
               >
                 <Columns2 />
-              </button>
-              <button
-                className="icon terminal-toggle"
+              </IconButton>
+              <IconButton
+                className="terminal-toggle"
                 title={`Terminal (${TERMINAL_KEY})`}
-                aria-label="Terminal"
+                label="Terminal"
                 aria-pressed={terminalOpen.has(summary.id)}
                 onClick={() => toggleTerminal()}
               >
                 <SquareTerminal />
-              </button>
+              </IconButton>
               {(documents.length > 0 || panel === 'documents') && (
-                <button
-                  className="icon panel-toggle"
-                  title={t('Plans and documents')}
-                  aria-label={t('Plans and documents')}
+                <IconButton
+                  className="panel-toggle"
+                  label={t('Plans and documents')}
                   aria-pressed={panel === 'documents'}
                   onClick={() => togglePanel('documents')}
                 >
                   <FileText />
-                </button>
+                </IconButton>
               )}
-              <button
-                className="icon panel-toggle"
+              <IconButton
+                className="panel-toggle"
                 title={t('Changes in the folder (⌘D)')}
-                aria-label={t('Changes in the folder')}
+                label={t('Changes in the folder')}
                 aria-pressed={panel === 'changes'}
                 onClick={() => togglePanel('changes')}
               >
                 <PanelRight />
-              </button>
+              </IconButton>
             </div>
           )}
         </header>
@@ -836,9 +834,9 @@ export function App() {
                 <span className="truncate">
                   {share.workdir === share.cwd ? t('Directly in the project folder') : t('In the worktree of "{title}"', { title: share.title })}
                 </span>
-                <button className="icon" title={t('Choose another place')} onClick={() => setShareId(undefined)}>
+                <IconButton label={t('Choose another place')} onClick={() => setShareId(undefined)}>
                   <X />
-                </button>
+                </IconButton>
               </div>
             ) : (
               !alone && <BranchPicker {...isolation} />
@@ -862,7 +860,7 @@ export function App() {
               picker={
                 bot ? (
                   // Só os bots de antes de o modelo ser obrigatório.
-                  !bot.model && <button type="button" onClick={() => setEditing(bot.id)}>{t('Choose a model')}</button>
+                  !bot.model && <Button type="button" onClick={() => setEditing(bot.id)}>{t('Choose a model')}</Button>
                 ) : (
                   <span className="composer-pickers">
                     <AgentPicker value={draftProvider} onChange={chooseProvider} />
@@ -891,16 +889,16 @@ export function App() {
             {!bot && !withProject && (
               <div className="starters">
                 {MODES[draftProvider].includes('plan') && (
-                  <button aria-pressed={draftMode === 'plan'} onClick={togglePlan}>
+                  <Button aria-pressed={draftMode === 'plan'} onClick={togglePlan}>
                     {t('Plan first')} <kbd>⇧Tab</kbd>
-                  </button>
+                  </Button>
                 )}
                 {bots.slice(0, 3).map((other) => (
-                  <button key={other.id} title={t('Talk to {name}', { name: other.name })} onClick={() => openBot(other.id)}>
+                  <Button key={other.id} title={t('Talk to {name}', { name: other.name })} onClick={() => openBot(other.id)}>
                     <BotAvatar avatar={avatarOf(other)} /> <span className="truncate">{other.name}</span>
-                  </button>
+                  </Button>
                 ))}
-                {bots.length === 0 && <button onClick={() => setEditing('new')}>{t('Create a bot')}</button>}
+                {bots.length === 0 && <Button onClick={() => setEditing('new')}>{t('Create a bot')}</Button>}
               </div>
             )}
           </div>
@@ -908,17 +906,17 @@ export function App() {
           <div className="draft">
             <Logo size={96} />
             <h2>{t('Add a project to start')}</h2>
-            <button className="primary" onClick={() => void addProject()}>
+            <Button variant="primary" onClick={() => void addProject()}>
               {t('Choose folder')}
-            </button>
+            </Button>
           </div>
         )}
         {concluded && (
           <div className="toast" role="status">
             <span className="truncate">{t('Finished: {title}', { title: concluded.title })}</span>
-            <button onClick={() => void undo()}>
+            <Button onClick={() => void undo()}>
               {t('Undo')} <kbd>{mod}Z</kbd>
-            </button>
+            </Button>
           </div>
         )}
       </main>

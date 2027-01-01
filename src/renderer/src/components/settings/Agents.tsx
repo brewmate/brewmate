@@ -6,6 +6,7 @@ import { AgentLogo } from '../AgentLogo'
 import { AGENT } from '../../lib/agents'
 import { errorMessage } from '../../lib/format'
 import { t } from '../../../../shared/i18n'
+import { Button, IconButton } from '../ui/Button'
 
 type Props = { settings: Settings; onChange: (agents: Settings['agents']) => Promise<void> }
 
@@ -46,10 +47,10 @@ export function Agents({ settings, onChange }: Props) {
     <section id="agentes">
       <div className="settings-heading">
         <h2>{t('Agents')}</h2>
-        <button type="button" disabled={searching} onClick={() => void refresh()}>
+        <Button type="button" disabled={searching} onClick={() => void refresh()}>
           <RefreshCw className={searching ? 'spinning' : undefined} />
           {searching ? t('Searching…') : t('Refresh')}
-        </button>
+        </Button>
       </div>
       <p className="settings-note">{t('Brewmate uses the agents installed on this computer. Changes apply the next time an agent starts.')}</p>
       {error && (
@@ -91,10 +92,10 @@ function AgentItem({ engine, found, config, isDefault, onChange }: ItemProps) {
           <small title={found?.path}>{state.filter(Boolean).join(' · ')}</small>
         </span>
         <span className="provider-actions">
-          <button type="button" aria-expanded={open} aria-controls={id} aria-label={t('Configure {name}', { name })} onClick={() => setOpen(!open)}>
+          <Button type="button" aria-expanded={open} aria-controls={id} aria-label={t('Configure {name}', { name })} onClick={() => setOpen(!open)}>
             {t('Configure')}
             <ChevronDown className="agent-chevron" />
-          </button>
+          </Button>
           {found && (
             <input
               type="checkbox"
@@ -124,14 +125,13 @@ function Install({ command }: { command: string }) {
   return (
     <div className="agent-install">
       <code>{command}</code>
-      <button
+      <IconButton
         type="button"
-        className="icon"
-        aria-label={copied ? t('Copied') : t('Copy the install command')}
+        label={copied ? t('Copied') : t('Copy the install command')}
         onClick={() => void navigator.clipboard.writeText(command).then(() => setCopied(true))}
       >
         {copied ? <Check /> : <Copy />}
-      </button>
+      </IconButton>
     </div>
   )
 }
@@ -205,12 +205,12 @@ function ConfigForm({
         </p>
       )}
       <div className="provider-actions">
-        <button type="button" onClick={onClose}>
+        <Button type="button" onClick={onClose}>
           {t('Cancel')}
-        </button>
-        <button className="primary" disabled={saving || badCommand || badArgs || badEnv}>
+        </Button>
+        <Button variant="primary" disabled={saving || badCommand || badArgs || badEnv}>
           {t('Save')}
-        </button>
+        </Button>
       </div>
     </form>
   )

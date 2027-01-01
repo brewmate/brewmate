@@ -3,6 +3,7 @@ import { useEffect, useRef, type RefObject } from 'react'
 import type { Voice } from '../../hooks/useVoice'
 import { Option, Picker } from '../ui/Picker'
 import { locale as interfaceLocale, t } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 /** Largura de cada barra e do vão até a próxima, em pixels de CSS. */
 const BAR = 2
@@ -46,12 +47,12 @@ export function VoiceBar({ voice, onPicked, discarding, onKeep }: Props) {
       >
         <span className="voice-message truncate">{t('Discard what you said?')}</span>
         <time className="voice-time">{time}</time>
-        <button type="button" autoFocus onClick={onKeep}>
+        <Button type="button" autoFocus onClick={onKeep}>
           {t('Keep dictating')}
-        </button>
-        <button type="button" className="danger" onClick={voice.cancel}>
+        </Button>
+        <Button type="button" variant="danger" onClick={voice.cancel}>
           {t('Discard')}
-        </button>
+        </Button>
       </div>
     )
   }

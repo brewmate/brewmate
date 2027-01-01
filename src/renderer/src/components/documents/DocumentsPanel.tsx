@@ -6,6 +6,7 @@ import type { PromptAnswer } from '../../../../shared/types'
 import { errorMessage } from '../../lib/format'
 import { Prose } from '../chat/Prose'
 import { Select } from '../ui/Select'
+import { Button, IconButton } from '../ui/Button'
 
 type Props = {
   /** A thread de onde vêm os documentos. */
@@ -41,9 +42,9 @@ export function DocumentsPanel({ id, documents, shown, version, onChoose, onAnsw
         ) : (
           <h2 className="truncate">{shown ? titleOf(shown) : t('Plans and documents')}</h2>
         )}
-        <button className="icon" title={t('Close (Esc)')} aria-label={t('Close')} onClick={onClose}>
+        <IconButton title={t('Close (Esc)')} label={t('Close')} onClick={onClose}>
           <X />
-        </button>
+        </IconButton>
       </div>
       {/* A chave volta a rolagem ao começo ao trocar de documento. */}
       <div key={`${id}:${shown?.id}`} className="documents-body" tabIndex={0} role="region" aria-label={shown ? titleOf(shown) : t('Plans and documents')}>
@@ -53,10 +54,10 @@ export function DocumentsPanel({ id, documents, shown, version, onChoose, onAnsw
       </div>
       {onAnswer && (
         <div className="documents-actions">
-          <button onClick={() => onAnswer({ type: 'deny' })}>{t('Deny')}</button>
-          <button className="primary" onClick={() => onAnswer({ type: 'allow' })}>
+          <Button onClick={() => onAnswer({ type: 'deny' })}>{t('Deny')}</Button>
+          <Button variant="primary" onClick={() => onAnswer({ type: 'allow' })}>
             {t('Follow the plan')}
-          </button>
+          </Button>
         </div>
       )}
     </aside>

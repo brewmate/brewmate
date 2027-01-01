@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { COLORS, isCustomColor, randomAvatar, SHAPES, type Avatar } from '../../../../shared/avatar'
 import { BotAvatar } from './BotAvatar'
 import { t, type Label } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 type Props = { value: Avatar; onChange: (avatar: Avatar) => void }
 
@@ -36,9 +37,9 @@ export function AvatarPicker({ value, onChange }: Props) {
             <BotAvatar avatar={{ ...value, shape }} />
           </label>
         ))}
-        <button type="button" title={t('Shuffle')} aria-label={t('Shuffle')} onClick={() => onChange(another(value))}>
+        <Button type="button" title={t('Shuffle')} aria-label={t('Shuffle')} onClick={() => onChange(another(value))}>
           <Dices />
-        </button>
+        </Button>
       </div>
       <div className="avatar-colors" role="radiogroup" aria-label={t('Color')}>
         {COLORS.map((color) => (

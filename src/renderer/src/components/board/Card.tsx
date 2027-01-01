@@ -15,6 +15,7 @@ import { runThreadMenu, threadMenu, type ThreadActions } from '../sidebar/thread
 import { Matrix } from '../ui/Matrix'
 import { Menu, type MenuItem } from '../ui/Menu'
 import { t } from '../../../../shared/i18n'
+import { IconButton } from '../ui/Button'
 
 export type DragProps = {
   dragging: boolean
@@ -137,9 +138,9 @@ export function TaskCard({ task, bot, drag, first, last, onEdit, onStart, onRemo
       }}
       action={
         !starting && (
-          <button className="icon" title={t('Start')} aria-label={t('Start: {title}', { title })} onClick={onStart}>
+          <IconButton title={t('Start')} label={t('Start: {title}', { title })} onClick={onStart}>
             <Play />
-          </button>
+          </IconButton>
         )
       }
     >
@@ -193,13 +194,13 @@ export function ThreadCard({ thread, bot, now, unread, total, drag, actions, onO
       action={
         idle &&
         (archived ? (
-          <button className="icon" title={t('Reopen')} aria-label={t('Reopen: {title}', { title })} onClick={() => actions.onReopen(id)}>
+          <IconButton title={t('Reopen')} label={t('Reopen: {title}', { title })} onClick={() => actions.onReopen(id)}>
             <RotateCcw />
-          </button>
+          </IconButton>
         ) : (
-          <button className="icon" title={t('Finish')} aria-label={t('Finish: {title}', { title })} onClick={() => actions.onConclude(id)}>
+          <IconButton title={t('Finish')} label={t('Finish: {title}', { title })} onClick={() => actions.onConclude(id)}>
             <Check />
-          </button>
+          </IconButton>
         ))
       }
     >

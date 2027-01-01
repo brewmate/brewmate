@@ -42,21 +42,6 @@ svg { width: 14px; height: 14px; flex: none; }
 .truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .muted { color: var(--muted); }
 
-button {
-  padding: 4px 12px;
-  border: 1px solid var(--input);
-  border-radius: 8px;
-  background: none;
-}
-button:hover:not(:disabled) { background: var(--hover); }
-button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 90%, var(--foreground)); }
-button.primary:disabled { opacity: 0.5; }
-button.danger { color: var(--error); border-color: transparent; }
-button.icon { display: inline-flex; padding: 6px; border: 0; color: var(--muted); }
-button.icon:hover { color: var(--foreground); }
-button.icon svg { width: 16px; height: 16px; }
-
 .app { height: 100vh; display: flex; background: var(--sidebar); }
 /* A thread é uma folha solta sobre a cor da barra lateral. */
 main { container: main / inline-size; position: relative; isolation: isolate; flex: 1; min-width: 0; margin: 6px 6px 6px 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--background); box-shadow: 0 1px 3px rgb(0 0 0 / 5%); }
@@ -75,7 +60,6 @@ main > .topbar { height: 40px; }
 .topbar h1 .crumb:hover { color: var(--foreground); }
 .crumb-slash { margin-left: -4px; color: var(--muted); opacity: 0.6; }
 .topbar-actions { margin-left: auto; display: flex; gap: 4px; }
-button.icon.push { margin-left: auto; }
 .logo { flex: none; object-fit: contain; user-select: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .badge {

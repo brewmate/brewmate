@@ -6,6 +6,7 @@ import type { LineComment } from '../../lib/comments'
 import { errorMessage } from '../../lib/format'
 import { Publish } from './Publish'
 import { t, type Label } from '../../../../shared/i18n'
+import { Button, IconButton } from '../ui/Button'
 
 export function Totals({ additions, deletions }: { additions: number; deletions: number }) {
   return (
@@ -55,9 +56,9 @@ export function ChangesPanel({ id, changes, version, onClose, ...props }: Props)
       <div className="topbar changes-top">
         <h2>{t('Changes in the folder')}</h2>
         {ok && <Totals additions={ok.additions} deletions={ok.deletions} />}
-        <button className="icon" title={t('Close (Esc)')} aria-label={t('Close')} onClick={onClose}>
+        <IconButton title={t('Close (Esc)')} label={t('Close')} onClick={onClose}>
           <X />
-        </button>
+        </IconButton>
       </div>
       <div className="changes-body">
         {!changes && <p className="changes-empty">{t('Reading Git…')}</p>}
@@ -102,8 +103,8 @@ export function ChangesPanel({ id, changes, version, onClose, ...props }: Props)
       </div>
       {comments.length > 0 && (
         <div className="publish">
-          <button
-            className="primary"
+          <Button
+            variant="primary"
             disabled={status !== 'idle'}
             title={status === 'idle' ? undefined : t('Wait for the agent to finish')}
             onClick={() => {
@@ -115,7 +116,7 @@ export function ChangesPanel({ id, changes, version, onClose, ...props }: Props)
             {comments.length === 1
               ? t('Send 1 comment to the agent')
               : t('Send {count} comments to the agent', { count: comments.length })}
-          </button>
+          </Button>
           {error && (
             <p className="error" role="alert">
               {error}
@@ -215,9 +216,9 @@ function Diff({ id, path, version, comments, onAdd, onRemove }: DiffProps) {
                     .map((comment, index) => (
                       <div key={index} className="line-comment">
                         <p>{comment.text}</p>
-                        <button className="icon" title={t('Delete comment')} onClick={() => onRemove(comment)}>
+                        <IconButton label={t('Delete comment')} onClick={() => onRemove(comment)}>
                           <Trash2 />
-                        </button>
+                        </IconButton>
                       </div>
                     ))}
                   {writing === line && (
@@ -270,12 +271,12 @@ function CommentBox({ onSave, onCancel }: { onSave: (text: string) => void; onCa
           }
         }}
       />
-      <button type="button" onClick={onCancel}>
+      <Button type="button" onClick={onCancel}>
         {t('Cancel')}
-      </button>
-      <button className="primary" disabled={!text.trim()}>
+      </Button>
+      <Button variant="primary" disabled={!text.trim()}>
         {t('Comment')}
-      </button>
+      </Button>
     </form>
   )
 }

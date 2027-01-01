@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { CreateOptions, Isolation, Summary } from '../../../../shared/types'
 import { errorMessage } from '../../lib/format'
 import { t } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 /** Onde a próxima thread trabalha: sempre numa worktree, quando o projeto usa Git. */
 export type Where =
@@ -109,9 +110,9 @@ export function WorktreeBar({ summary }: { summary: Summary }) {
         </span>
       )}
       {!removed && archived && status === 'idle' && (
-        <button className="danger" disabled={busy} onClick={() => void remove()}>
+        <Button variant="danger" disabled={busy} onClick={() => void remove()}>
           {t('Remove worktree')}
-        </button>
+        </Button>
       )}
       {error && (
         <p className="error" role="alert">

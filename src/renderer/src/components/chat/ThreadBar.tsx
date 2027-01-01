@@ -6,6 +6,7 @@ import { AGENT } from '../../lib/agents'
 import { errorMessage, IS_MAC } from '../../lib/format'
 import { Working } from './Working'
 import { t, type Label } from '../../../../shared/i18n'
+import { Button } from '../ui/Button'
 
 type Props = {
   summary: Summary
@@ -56,7 +57,7 @@ export function ThreadBar(props: Props) {
     <div className="thread-bar">
       {status === 'running' && <Working since={updatedAt} tool={props.tool} />}
       {canApply && (
-        <button
+        <Button
           disabled={busy || reviewed.status !== 'idle'}
           title={
             reviewed.status === 'idle'
@@ -66,15 +67,15 @@ export function ThreadBar(props: Props) {
           onClick={() => void run(async () => onOpen(await window.ade.applyReview(id)))}
         >
           <AgentLogo provider={reviewed.provider} /> {t('Send to {subject}', { subject: AGENT[reviewed.provider].subject })}
-        </button>
+        </Button>
       )}
       {summary.askedBy && (
-        <button title={t('The thread that called this bot')} onClick={() => onOpen(summary.askedBy!)}>
+        <Button title={t('The thread that called this bot')} onClick={() => onOpen(summary.askedBy!)}>
           <CornerUpLeft /> {t('Original thread')}
-        </button>
+        </Button>
       )}
       {canReview && reviewer && (
-        <button
+        <Button
           disabled={busy}
           title={
             reviewer === provider
@@ -87,28 +88,28 @@ export function ThreadBar(props: Props) {
           {reviewer === provider
             ? t('Review with another {subject}', { subject: AGENT[reviewer].subject })
             : t('Review with {subject}', { subject: AGENT[reviewer].subject })}
-        </button>
+        </Button>
       )}
       {review && (
-        <button title={review.title} onClick={() => onOpen(review.id)}>
+        <Button title={review.title} onClick={() => onOpen(review.id)}>
           <ScanSearch /> {t(REVIEW[review.status])}
-        </button>
+        </Button>
       )}
       {status === 'idle' &&
         !summary.asking &&
         (archived ? (
-          <button onClick={onReopen}>
+          <Button onClick={onReopen}>
             <RotateCcw /> {t('Reopen')}
-          </button>
+          </Button>
         ) : (
-          <button title={t('Finish and go to the next one (Enter with an empty box)')} onClick={onConclude}>
+          <Button title={t('Finish and go to the next one (Enter with an empty box)')} onClick={onConclude}>
             <Check /> {t('Finish')} <kbd>↵</kbd>
-          </button>
+          </Button>
         ))}
       {hasNext && (
-        <button title={t('Go to the next one without finishing')} onClick={onNext}>
+        <Button title={t('Go to the next one without finishing')} onClick={onNext}>
           {t('Next')} <ArrowRight /> <kbd>{IS_MAC ? '⌘J' : 'Ctrl J'}</kbd>
-        </button>
+        </Button>
       )}
       {error && (
         <p className="error" role="alert">
