@@ -117,6 +117,7 @@ button.icon.push { margin-left: auto; }
 .row-place { flex: none; max-width: 50%; }
 .row-agent { flex: none; display: grid; margin-left: auto; opacity: 0.8; }
 .row-title { flex: 1; font-size: 13px; color: color-mix(in srgb, var(--foreground) 86%, transparent); }
+.row.working:not(.selected) .row-title { color: var(--muted); }
 .row:is(.selected, .unread) .row-title { color: var(--foreground); font-weight: 500; }
 .row-dot { flex: none; display: grid; place-items: center; width: 12px; }
 .row-dot:is(.waiting, .failed, .done)::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }

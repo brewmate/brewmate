@@ -99,11 +99,11 @@ export const Sidebar = memo(function Sidebar(props: Props) {
   const pending = needsYou(props.conversations).length
   const threads = pinnedFirst(active)
   const inState = (...states: string[]) => threads.filter((thread) => states.includes(rowState(thread, false)[0]))
-  // O que espera a pessoa vem antes; o que está parado, por último.
+  // What waits for the person comes first; what an agent is still working on needs nobody, so it goes last.
   const groups = [
     { name: t('Needs you'), threads: inState('waiting', 'failed') },
-    { name: t('Working'), threads: inState('running') },
-    { name: t('Idle'), threads: inState('') }
+    { name: t('Idle'), threads: inState('') },
+    { name: t('Working'), threads: inState('running') }
   ].filter(({ threads }) => threads.length > 0)
   // Todo projeto aparece, mesmo sem threads; numa busca, só os que têm o nome.
   const projects = [...new Set([...props.projects, ...props.conversations.filter(({ archived }) => !archived).map(({ cwd }) => cwd)])]
@@ -270,7 +270,7 @@ function Row({ summary, now, selected, beside, unread, bot, onOpen, actions }: R
   if (renaming) return <Rename summary={summary} onDone={() => setRenaming(false)} />
   return (
     <div
-      className={`row ${selected ? 'selected' : beside ? 'beside' : ''} ${unread ? 'unread' : ''}`}
+      className={`row ${selected ? 'selected' : beside ? 'beside' : ''} ${unread ? 'unread' : ''} ${state === 'running' ? 'working' : ''}`}
       onContextMenu={(event) => {
         event.preventDefault()
         setMenu({ x: event.clientX, y: event.clientY })
